@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -90,7 +91,7 @@ class StepsTrackerWidget extends WidgetDefinition<StepsData> {
               CircularProgressIndicator(
                 value: progress,
                 strokeWidth: 8,
-                backgroundColor: Colors.grey.shade200,
+                backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   progress >= 1.0 ? Colors.green : AppTheme.success,
                 ),
@@ -116,7 +117,7 @@ class StepsTrackerWidget extends WidgetDefinition<StepsData> {
             children: [
               const Icon(Icons.local_fire_department, size: 16, color: Colors.orange),
               const SizedBox(width: 4),
-              Text(l10n.stepsStreak(streak: streak), style: AppTheme.labelMedium),
+              Text(l10n.stepsStreak(streak), style: AppTheme.labelMedium),
             ],
           ),
         const SizedBox(height: 4),

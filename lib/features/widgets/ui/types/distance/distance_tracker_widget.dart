@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -86,7 +87,7 @@ class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : Colors.blue,
                         ),
@@ -111,7 +112,7 @@ class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.metricRemaining(remaining: remaining ~/ 1000, unit: l10n.distanceKm),
+                        l10n.metricRemaining(remaining ~/ 1000, l10n.distanceKm),
                         style: AppTheme.bodyMedium,
                       ),
                       const SizedBox(height: 4),

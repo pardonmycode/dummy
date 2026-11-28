@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -60,7 +61,7 @@ class ActiveMinutesTrackerWidget extends WidgetDefinition<Map<String, dynamic>> 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.translateWithParams('active_minutes_value', {'amount': minutes.toString()}), style: AppTheme.titleMedium),
+              Text(l10n.activeMinutesValue(minutes.toString()), style: AppTheme.titleMedium),
               Text(
                 '${(progress * 100).toInt()}%',
                 style: AppTheme.labelMedium.copyWith(color: Colors.teal),
@@ -83,7 +84,7 @@ class ActiveMinutesTrackerWidget extends WidgetDefinition<Map<String, dynamic>> 
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : Colors.teal,
                         ),
@@ -104,7 +105,7 @@ class ActiveMinutesTrackerWidget extends WidgetDefinition<Map<String, dynamic>> 
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.activeMinutesRemaining(remaining: remaining), style: AppTheme.bodyMedium),
+                      Text(l10n.activeMinutesRemaining(remaining), style: AppTheme.bodyMedium),
                       const SizedBox(height: 4),
                       if (remaining > 0)
                         Text(l10n.activeMinutesKeepGoing, style: AppTheme.bodySmall)
@@ -130,7 +131,7 @@ class ActiveMinutesTrackerWidget extends WidgetDefinition<Map<String, dynamic>> 
               itemCount: activities.length,
               itemBuilder: (context, index) {
                 final activity = activities[index];
-                final name = activity['name'] ?? l10n.translate('activity');
+                final name = activity['name'] ?? l10n.activityName;
                 final mins = (activity['minutes'] as num?)?.toInt() ?? 0;
                 final time = activity['time'] ?? '';
 
@@ -150,7 +151,7 @@ class ActiveMinutesTrackerWidget extends WidgetDefinition<Map<String, dynamic>> 
                           ],
                         ),
                       ),
-                      Text(l10n.activeMinutesValue(amount: mins), style: AppTheme.labelMedium),
+                      Text(l10n.activeMinutesValue(mins), style: AppTheme.labelMedium),
                     ],
                   ),
                 );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -64,7 +65,7 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
             children: [
               Text(l10n.tasksTodayLabel, style: AppTheme.titleMedium),
               Text(
-                l10n.tasksCompleted(completed: completed, total: total),
+                l10n.tasksCompleted(completed, total),
                 style: AppTheme.labelMedium.copyWith(color: AppTheme.primary),
               ),
             ],
@@ -74,7 +75,7 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
           if (total > 0)
             LinearProgressIndicator(
               value: (completed / total).clamp(0.0, 1.0),
-              backgroundColor: Colors.grey.shade200,
+              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
               valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
             ),
 

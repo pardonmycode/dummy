@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import "package:widgetly/features/dashboard/ui/views/providers.dart";
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
@@ -71,7 +72,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           fl.GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
           fl.GlobalCupertinoLocalizations.delegate,
@@ -117,7 +118,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           fl.GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
           fl.GlobalCupertinoLocalizations.delegate,
@@ -167,7 +168,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           fl.GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
           fl.GlobalCupertinoLocalizations.delegate,

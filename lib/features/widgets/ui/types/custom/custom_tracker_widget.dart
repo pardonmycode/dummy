@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -74,8 +75,8 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.customCurrent(current: current, unit: unit), style: AppTheme.bodySmall),
-              Text(l10n.customOf(goal: goal, unit: unit), style: AppTheme.bodySmall),
+              Text(l10n.customCurrent(current, unit), style: AppTheme.bodySmall),
+              Text(l10n.customOf(goal, unit), style: AppTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 8),
@@ -94,7 +95,7 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : Colors.purple,
                         ),
@@ -115,7 +116,7 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.customRemaining(remaining: remaining, unit: unit), style: AppTheme.bodyMedium),
+                      Text(l10n.customRemaining(remaining, unit), style: AppTheme.bodyMedium),
                       const SizedBox(height: 4),
                       if (remaining > 0)
                         Text(l10n.customKeepGoing, style: AppTheme.bodySmall)
@@ -161,7 +162,7 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                           ],
                         ),
                       ),
-                      Text(l10n.customAdd(amount: amount), style: AppTheme.labelMedium),
+                      Text(l10n.customAdd(amount), style: AppTheme.labelMedium),
                     ],
                   ),
                 );

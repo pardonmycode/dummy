@@ -1,64 +1,54 @@
 # Widgetly
 
-KI-gesteuerte Widget-App mit flexiblem Dashboard. Nutzer stellen sich ihr UI frei aus Widgets zusammen, die von KI-Analysen und Echtzeitdaten angetrieben werden.
+AI-powered widget dashboard with health tracking, weather, and smart notifications.
 
 ## Features
 
-- **Flexibles Dashboard**: Widgets per Drag & Drop verschieben, Größen ändern
-- **KI-gesteuerte Widgets**: Wetter, Health-Tracker, Events, Briefing und mehr
-- **Schema-basierte Daten**: Jedes Widget hat ein versioniertes JSON-Schema
-- **Dark/Light Mode**: Automatische Theme-Umschaltung
-- **Lokalisierung**: Deutsch und Englisch
-
-## Produkt-Entscheidungen
-
-- **Name:** Widgetly
-- **Zielplattformen:** iOS, Android, Web
-- **Zielgruppe:** Gesundheitsbewusste Menschen (25-45), die persönliche Daten an einem Ort haben wollen
-- **KI-Anbieter:** OpenAI (GPT-4o für komplexe Tasks, GPT-4o-mini für einfache), Claude als Alternative
-- **Backend-Stack:** FastAPI (Python), PostgreSQL, Redis für Cache, Celery für Job-Queue
-- **Karten:** OpenStreetMap + Leaflet (kostenlos, Open Source)
-- **Geschäftsmodell:** Freemium - Basis kostenlos (10 Widgets), Premium für unbegrenzte Widgets und erweiterte KI
-- **KI-Budget:** 500.000 Tokens/Monat für Free, unbegrenzt für Premium
-- **MVP-Widgets:** Wetter, Parties in der Umgebung, Proteine, Kohlenhydrate, Schritte, Tagesbriefing
-- **State Management:** Riverpod
-- **Routing:** go_router
-- **UI:** Material 3 mit Custom Design Tokens
-
-## Architektur
-
-```text
-Flutter-App  ->  Backend/API  ->  KI-Orchestrator  ->  Tools (Wetter, Karten, Web, Health ...)
-    ^                                   |
-    +---- validiertes Widget-JSON <-----+
-```
+- **Flexible Dashboard**: Drag & drop widgets, resize, multiple dashboards
+- **AI-powered Widgets**: Weather, health trackers, events, daily briefing
+- **Schema-based Data**: Versioned JSON schemas for each widget
+- **Dark/Light Mode**: Automatic theme switching with ColorScheme
+- **Localization**: German and English (ARB-based gen-l10n)
 
 ## Tech Stack
 
-- **Frontend**: Flutter 3.27+ (iOS, Android, Web)
-- **State Management**: Riverpod
+- **Frontend**: Flutter 3.50+ (iOS, Android, Web)
+- **State Management**: Riverpod 2.x
 - **Routing**: go_router
-- **Backend**: Supabase (Auth, DB) + FastAPI (KI-Orchestrierung)
-- **Karten**: Mapbox
-- **KI**: OpenAI API (GPT-4 für komplexe Aufgaben, kleinere Modelle für Einfaches)
+- **Backend**: FastAPI (Python) with SQLAlchemy
+- **Database**: SQLite (dev) / PostgreSQL (prod)
+- **Maps**: OpenStreetMap + flutter_map
+- **Localization**: Flutter gen-l10n (ARB)
 
 ## Setup
 
 ```bash
 # Clone repository
-git clone https://github.com/zumazui123-creator/dummy.git
-cd dummy
+git clone https://github.com/zumazui123-creator/widgetly.git
+cd widgetly
 
 # Install dependencies
 flutter pub get
 
-# Configure environment variables
-cp .env.example .env
-# Edit .env with your API keys
-
 # Run the app
 flutter run
 ```
+
+## Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+
+# Set required environment variables
+export SECRET_KEY="your-secret-key"
+export DATABASE_URL="sqlite:///widgetly.db"
+
+# Run the server
+uvicorn app.main:app --reload
+```
+
+The backend exposes a REST API documented at `backend/openapi.json`.
 
 ## Build
 
@@ -84,42 +74,41 @@ flutter test --coverage
 
 # Analyze code
 flutter analyze
+
+# Backend tests
+cd backend && pytest tests/
 ```
 
 ## Project Structure
 
 ```
 lib/
-├── core/           # App-wide configuration, theme, routing
-├── features/       # Feature modules (dashboard, widgets, ai, auth)
-├── models/         # Data models
-├── providers/      # Riverpod providers
-├── services/       # API, storage, auth services
-├── widgets/        # Reusable UI components
+├── core/           # App-wide configuration, theme, routing, i18n
+├── features/       # Feature modules (dashboard, widgets)
+├── generated/      # Generated localization files (do not edit)
+├── l10n/           # ARB localization source files
 └── main.dart       # App entry point
+
+backend/
+├── app/            # FastAPI application
+├── tests/          # Backend tests
+├── openapi.json    # API specification (single source of truth)
+└── requirements.txt
 ```
 
 ## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| SUPABASE_URL | Supabase project URL |
-| SUPABASE_ANON_KEY | Supabase anon key |
-| MAPBOX_TOKEN | Mapbox API token |
-| OPENAI_API_KEY | OpenAI API key |
-| API_BASE_URL | Backend API base URL |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `SECRET_KEY` | JWT secret (required in production) | - |
+| `DATABASE_URL` | Database connection string | `sqlite:///widgetly.db` |
+| `API_BASE_URL` | Backend API base URL | `http://localhost:8000/api` |
 
-## Roadmap
+## Documentation
 
-- [x] Project setup and architecture
-- [x] Theme system (dark/light)
-- [x] Widget framework and registry
-- [ ] Dashboard with drag & drop
-- [ ] Weather widget (end-to-end)
-- [ ] Health tracker widgets
-- [ ] Events/parties map widget
-- [ ] AI orchestrator backend
-- [ ] iOS/Android release builds
+- API spec: `backend/openapi.json`
+- Review history: `docs/reviews/`
+- Project structure: `docs/project-structure.md`
 
 ## License
 

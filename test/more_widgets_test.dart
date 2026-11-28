@@ -9,7 +9,8 @@ import 'package:widgetly/features/widgets/ui/types/heart_rate/heart_rate_tracker
 import 'package:widgetly/features/widgets/ui/types/mood/mood_tracker_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/tasks/tasks_widget.dart';
 import "package:widgetly/features/dashboard/ui/views/providers.dart";
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'test_helpers.dart';
 
 void main() {
@@ -54,7 +55,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
         ],
@@ -94,7 +95,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
         ],
@@ -138,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
         ],
@@ -184,7 +185,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
-          AppLocalizationsDelegate(),
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           fl.GlobalWidgetsLocalizations.delegate,
         ],

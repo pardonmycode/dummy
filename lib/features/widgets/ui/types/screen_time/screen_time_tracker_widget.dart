@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -63,14 +64,14 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('$hours${l10n.screenTimeHours} $minutes${l10n.screenTimeMinutes}', style: AppTheme.titleMedium),
-              Text(l10n.screenTimeGoal(goal: goalHours), style: AppTheme.labelSmall),
+              Text(l10n.screenTimeGoal(goalHours), style: AppTheme.labelSmall),
             ],
           ),
           const SizedBox(height: 8),
 
           LinearProgressIndicator(
             value: (totalMinutes / goalMinutes).clamp(0.0, 1.0),
-            backgroundColor: Colors.grey.shade200,
+            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
           const SizedBox(height: 12),

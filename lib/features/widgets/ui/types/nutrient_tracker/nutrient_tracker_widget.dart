@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/models/tracker_base.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
@@ -147,7 +148,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : AppTheme.primary,
                         ),
@@ -168,7 +169,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.nutrientRemaining(remaining: remaining.toInt(), unit: unit), style: AppTheme.bodyMedium),
+                      Text(l10n.nutrientRemaining(remaining.toInt(), unit), style: AppTheme.bodyMedium),
                       if (streak > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
@@ -176,7 +177,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                             children: [
                               const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
                               const SizedBox(width: 4),
-                              Text(l10n.nutrientStreak(streak: streak), style: AppTheme.labelSmall),
+                              Text(l10n.nutrientStreak(streak), style: AppTheme.labelSmall),
                             ],
                           ),
                         ),
@@ -216,7 +217,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                           ],
                         ),
                       ),
-                      Text(l10n.nutrientMeal(amount: mealValue, unit: unit), style: AppTheme.labelMedium),
+                      Text(l10n.nutrientMeal(mealValue, unit), style: AppTheme.labelMedium),
                     ],
                   ),
                 );

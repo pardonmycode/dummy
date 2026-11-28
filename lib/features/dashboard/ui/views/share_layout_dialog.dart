@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
 import 'providers.dart'

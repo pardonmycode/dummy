@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/i18n/app_localizations.dart';
+import '../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../core/theme/theme.dart';
 import '../../domain/dashboard_notifier.dart';
 import 'widget_providers.dart'

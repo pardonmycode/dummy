@@ -1,5 +1,5 @@
 name: widgetly
-description: "A new Flutter project."
+description: "AI-powered widget dashboard with health tracking, weather, and smart notifications."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -107,6 +107,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Localization (gen-l10n)
+  generate: true
 
   assets:
     - assets/translations/

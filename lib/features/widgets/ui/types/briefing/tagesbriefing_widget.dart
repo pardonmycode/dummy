@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../core/i18n/app_localizations.dart';
+import '../../../../../../generated/app_localizations.dart';
+import '../../../../../../generated/app_localizations_extension.dart';
 import '../../../../../../core/theme/theme.dart';
 import '../../../framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -100,7 +101,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.event,
               title: l10n.appointmentsLabel,
               items: appointments
-                  .map((a) => a['title']?.toString() ?? l10n.translate('appointment'))
+                  .map((a) => a['title']?.toString() ?? l10n.appointmentName)
                   .toList(),
             ),
 
@@ -110,7 +111,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.check_circle,
               title: l10n.tasksToday,
               items: tasks
-                  .map((t) => t['title']?.toString() ?? l10n.translate('task'))
+                  .map((t) => t['title']?.toString() ?? l10n.taskName)
                   .toList(),
             ),
 
@@ -120,7 +121,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.newspaper,
               title: l10n.newsLabel,
               items: news
-                  .map((n) => n['headline']?.toString() ?? l10n.translate('news_item'))
+                  .map((n) => n['headline']?.toString() ?? l10n.newsItem)
                   .toList(),
             ),
 

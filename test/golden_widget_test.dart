@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
@@ -58,7 +59,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [
-            AppLocalizationsDelegate(),
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -109,7 +110,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [
-            AppLocalizationsDelegate(),
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -166,7 +167,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [
-            AppLocalizationsDelegate(),
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -224,7 +225,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [
-            AppLocalizationsDelegate(),
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -281,7 +282,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [
-            AppLocalizationsDelegate(),
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,

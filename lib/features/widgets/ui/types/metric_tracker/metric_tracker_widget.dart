@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetly/core/i18n/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import '../../../framework/widget_data.dart';
@@ -118,7 +119,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : _color,
                         ),
@@ -139,7 +140,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.metricRemaining(remaining: remaining.toInt(), unit: _unit), style: AppTheme.bodyMedium),
+                      Text(l10n.metricRemaining(remaining.toInt(), _unit), style: AppTheme.bodyMedium),
                       const SizedBox(height: 4),
                       if (remaining > 0)
                         Text(l10n.metricKeepGoing, style: AppTheme.bodySmall)
@@ -183,7 +184,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                           ],
                         ),
                       ),
-                      Text(l10n.metricAdd(amount: actValue.toInt(), unit: _unit), style: AppTheme.labelMedium),
+                      Text(l10n.metricAdd(actValue.toInt(), _unit), style: AppTheme.labelMedium),
                     ],
                   ),
                 );

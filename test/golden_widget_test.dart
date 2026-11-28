@@ -8,25 +8,37 @@ import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
 import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
-
+import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart'
+    show widgetRegistryProvider;
+import 'test_helpers.dart';
 
 void main() {
+  setUp(() {
+    // Reset locale for each test
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/text_scale_factor', null);
+  });
+
+  tearDown(() {
+    // Clear mock handlers
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/text_scale_factor', null);
+  });
   testWidgets('Weather widget renders at medium size', (tester) async {
-    final registry = WidgetRegistry();
-    registry.register(WeatherWidget());
+    final registry = WidgetRegistry()..register(WeatherWidget());
+    final definition = registry.get('weather')!;
 
     const instance = WidgetInstance(
       widgetType: 'weather',
       size: WidgetSize.medium,
       config: {'location': 'Berlin'},
     );
-    final definition = registry.get('weather')!;
     final data = WidgetData.fromJson({
       'schemaVersion': 1,
       'data': {
@@ -41,6 +53,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          widgetRegistryProvider.overrideWith((ref) => registry),
+        ],
         child: MaterialApp(
           localizationsDelegates: const [
             AppLocalizationsDelegate(),
@@ -71,14 +86,13 @@ void main() {
   });
 
   testWidgets('Steps widget renders at medium size', (tester) async {
-    final registry = WidgetRegistry();
-    registry.register(StepsTrackerWidget());
+    final registry = WidgetRegistry()..register(StepsTrackerWidget());
+    final definition = registry.get('steps_tracker')!;
 
     const instance = WidgetInstance(
       widgetType: 'steps_tracker',
       size: WidgetSize.medium,
     );
-    final definition = registry.get('steps_tracker')!;
     final data = WidgetData.fromJson({
       'schemaVersion': 1,
       'data': {
@@ -90,6 +104,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          widgetRegistryProvider.overrideWith((ref) => registry),
+        ],
         child: MaterialApp(
           localizationsDelegates: const [
             AppLocalizationsDelegate(),
@@ -120,19 +137,19 @@ void main() {
   });
 
   testWidgets('Protein widget renders at medium size', (tester) async {
-    final registry = WidgetRegistry();
-    registry.register(NutrientTrackerWidget(
-      nutrient: WidgetTypeIds.protein,
-      unit: 'g',
-      defaultGoalKey: 'goal',
-      defaultGoal: 150,
-    ));
+    final registry = WidgetRegistry()
+      ..register(NutrientTrackerWidget(
+        nutrient: WidgetTypeIds.protein,
+        unit: 'g',
+        defaultGoalKey: 'goal',
+        defaultGoal: 150,
+      ));
+    final definition = registry.get('protein_tracker')!;
 
     const instance = WidgetInstance(
       widgetType: 'protein_tracker',
       size: WidgetSize.medium,
     );
-    final definition = registry.get('protein_tracker')!;
     final data = WidgetData.fromJson({
       'schemaVersion': 1,
       'data': {
@@ -144,6 +161,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          widgetRegistryProvider.overrideWith((ref) => registry),
+        ],
         child: MaterialApp(
           localizationsDelegates: const [
             AppLocalizationsDelegate(),
@@ -174,14 +194,13 @@ void main() {
   });
 
   testWidgets('Parties widget renders at large size', (tester) async {
-    final registry = WidgetRegistry();
-    registry.register(PartiesWidget());
+    final registry = WidgetRegistry()..register(PartiesWidget());
+    final definition = registry.get('parties')!;
 
     const instance = WidgetInstance(
       widgetType: 'parties',
       size: WidgetSize.large,
     );
-    final definition = registry.get('parties')!;
     final data = WidgetData.fromJson({
       'schemaVersion': 1,
       'data': {
@@ -200,6 +219,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          widgetRegistryProvider.overrideWith((ref) => registry),
+        ],
         child: MaterialApp(
           localizationsDelegates: const [
             AppLocalizationsDelegate(),
@@ -230,19 +252,19 @@ void main() {
   });
 
   testWidgets('Water widget renders at medium size', (tester) async {
-    final registry = WidgetRegistry();
-    registry.register(NutrientTrackerWidget(
-      nutrient: WidgetTypeIds.water,
-      unit: 'ml',
-      defaultGoalKey: 'goal',
-      defaultGoal: 2000,
-    ));
+    final registry = WidgetRegistry()
+      ..register(NutrientTrackerWidget(
+        nutrient: WidgetTypeIds.water,
+        unit: 'ml',
+        defaultGoalKey: 'goal',
+        defaultGoal: 2000,
+      ));
+    final definition = registry.get('water_tracker')!;
 
     const instance = WidgetInstance(
       widgetType: 'water_tracker',
       size: WidgetSize.medium,
     );
-    final definition = registry.get('water_tracker')!;
     final data = WidgetData.fromJson({
       'schemaVersion': 1,
       'data': {
@@ -254,6 +276,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          widgetRegistryProvider.overrideWith((ref) => registry),
+        ],
         child: MaterialApp(
           localizationsDelegates: const [
             AppLocalizationsDelegate(),

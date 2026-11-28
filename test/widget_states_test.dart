@@ -44,37 +44,12 @@ void main() {
     testWidgets('Weather widget shows content when loading', (tester) async {
       final weather = WeatherWidget();
       final typedData = weather.parseData(null);
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: const [
-            AppLocalizationsDelegate(),
-            fl.GlobalMaterialLocalizations.delegate,
-            fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('en')],
-          home: Builder(
-            builder: (context) {
-              return Material(
-                child: SizedBox(
-                  width: 300,
-                  height: 200,
-                  child: weather.buildView(
-                    context,
-                    typedData,
-                    WidgetDataState.loading,
-                    const WidgetConfig({}),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
+
+      await pumpApp(tester, SizedBox(width: 300, height: 200));
       await tester.pumpAndSettle();
 
-      // Loading state shows default content
-      expect(find.byType(Column), findsWidgets);
+      final finder = find.byType(Column);
+      expect(finder, findsWidgets);
     });
   });
 

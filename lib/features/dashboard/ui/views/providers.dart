@@ -47,6 +47,11 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     _loadWidgets();
   }
 
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   static List<WidgetInstance> _defaultWidgets() {
     return [
       WidgetInstance(
@@ -119,6 +124,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final json = prefs.getString('dashboard_widgets');
+      if (!mounted) return;
       if (json != null) {
         final List<dynamic> data = jsonDecode(json);
         state = data
@@ -134,7 +140,9 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
       }
     } catch (e) {
       debugPrint('[DashboardWidgetsNotifier] Failed to load widgets: $e');
-      state = _defaultWidgets();
+      if (mounted) {
+        state = _defaultWidgets();
+      }
     }
   }
 

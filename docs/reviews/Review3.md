@@ -417,6 +417,13 @@ late final AppLifecycleListener _lifecycle = AppLifecycleListener(
 | `build_runner` in CI | `4bf785e` | `ci.yml` |
 | `mounted`-Checks in `_loadWidgets` | `908e501` | Code |
 | Hermes-Hook `pre_verify` → `flutter test` | `35bd3ae` | Smoke-Test |
+| **M19** `.gitignore` unvollständig | `b60f24a` | Code |
+| **M21** CI `flutter analyze` rot | `b60f24a` | `ci.yml` |
+| **M22** `build_runner` ohne Diff-Prüfung | `b60f24a` | `ci.yml` |
+| **H6** Repository + Auth + sealed Result | `b41d294` | Code + Tests |
+| **M12** Route `/jobs/stats` nicht erreichbar | `29ed77e` | Code + Tests |
+| **M13** Doppelter Pfad `/api/notifications/notifications` | `29ed77e` | Code + Tests |
+| **M15** JWT-Fehlerdetails gehen an Client | `29ed77e` | Code |
 
 ---
 
@@ -433,10 +440,10 @@ Reihenfolge nach Wirkung pro Aufwand. **Jeder Schritt: erst ein Test, der rot is
 | ~~5~~ | ~~Template-/Import-IDs, `id` required~~ | ~~K6~~ | ✅ erledigt |
 | ~~6~~ | ~~Ein State-Modell (UI nutzt dashboardWidgetsProvider)~~ | ~~K1~~ | ✅ erledigt |
 | ~~7~~ | ~~Widget-Tests aussagekräftig~~ | ~~H3~~ | ✅ erledigt |
-| 8 | CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore` | M19, M21, M22 | ~30 min |
-| 9 | Repository + Auth-Header, `Result` sealed | H6 | ~0,5 Tag |
-| 10 | Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI | M12–M18 | ~0,5 Tag |
-| 11 | Aufräumen und Qualität | M1–M11, M20, M23, L1–L7 | nach Bedarf |
+| ~~8~~ | ~~CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore`~~ | ~~M19, M21, M22~~ | ✅ erledigt |
+| ~~9~~ | ~~Repository + Auth-Header, `Result` sealed~~ | ~~H6~~ | ✅ erledigt |
+| ~~10~~ | ~~Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI~~ | ~~M12–M18~~ | Teilweise erledigt (M12, M13, M15) |
+| 11 | Aufräumen und Qualität | M1–M11, M14, M16, M17, M18, M20, M23, L1–L7 | nach Bedarf |
 
 ---
 

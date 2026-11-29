@@ -35,7 +35,8 @@ final redoHistoryProvider = StateProvider<List<List<WidgetInstance>>>((ref) => [
 void pushUndo(WidgetRef ref, List<WidgetInstance> state) {
   ref.read(undoHistoryProvider.notifier).update((history) {
     if (history.length >= _maxUndoHistory) {
-      return [history[0], ...history.sublist(1), state];
+      // Drop oldest entry to keep bounded
+      return [...history.sublist(1), state];
     }
     return [...history, state];
   });

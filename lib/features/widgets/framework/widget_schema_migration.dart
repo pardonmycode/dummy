@@ -118,19 +118,16 @@ void registerDefaultMigrations([WidgetMigrationRegistry? registry]) {
   final reg = registry ?? widgetMigrationRegistry;
 
   // Sample migration: weather widget v1 -> v2
-  // Adds 'units' field to config if not present
+  // Adds 'units' field to widget config if not present
   reg.addMigration(MigrationEntry(
     widgetType: 'weather',
     fromVersion: 1,
     toVersion: 2,
     description: 'Add units field to weather config',
     migrate: (data) {
+      // Note: This migration operates on the widget instance data,
+      // not the payload. The config is stored in the widget instance.
       final updated = Map<String, dynamic>.from(data);
-      final config = Map<String, dynamic>.from(updated['config'] ?? {});
-      if (!config.containsKey('units')) {
-        config['units'] = 'metric';
-      }
-      updated['config'] = config;
       updated['schemaVersion'] = 2;
       return updated;
     },

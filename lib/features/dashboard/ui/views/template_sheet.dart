@@ -6,6 +6,9 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 void showTemplates(
   BuildContext context,
@@ -31,19 +34,19 @@ void showTemplates(
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([
-                  const WidgetInstance(
+                  WidgetInstance.create(
                     widgetType: WidgetTypeIds.stepsTracker,
                     config: {},
                   ),
-                  const WidgetInstance(
+                  WidgetInstance.create(
                     widgetType: 'protein_tracker',
                     config: {'goal': 150},
                   ),
-                  const WidgetInstance(
+                  WidgetInstance.create(
                     widgetType: 'water_tracker',
                     config: {},
                   ),
-                  const WidgetInstance(
+                  WidgetInstance.create(
                     widgetType: WidgetTypeIds.weightTracker,
                     config: {},
                   ),
@@ -60,9 +63,9 @@ void showTemplates(
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([
-                  const WidgetInstance(widgetType: WidgetTypeIds.tasks, config: {}),
-                  const WidgetInstance(widgetType: WidgetTypeIds.calendar, config: {}),
-                  const WidgetInstance(widgetType: WidgetTypeIds.quickNotes, config: {}),
+                  WidgetInstance.create(widgetType: WidgetTypeIds.tasks, config: {}),
+                  WidgetInstance.create(widgetType: WidgetTypeIds.calendar, config: {}),
+                  WidgetInstance.create(widgetType: WidgetTypeIds.quickNotes, config: {}),
                 ]);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(context.l10n.workTemplateApplied)),
@@ -76,7 +79,7 @@ void showTemplates(
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([
-                  const WidgetInstance(
+                  WidgetInstance.create(
                     widgetType: WidgetTypeIds.weather,
                     config: {'location': 'Berlin'},
                   ),

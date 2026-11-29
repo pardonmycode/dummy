@@ -5,6 +5,9 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 void showImportLayoutDialog(
   BuildContext context,
@@ -39,9 +42,11 @@ void showImportLayoutDialog(
                   try {
                     final widgets = (imported['widgets'] as List)
                         .map(
-                          (w) => WidgetInstance.fromJson(
-                            Map<String, dynamic>.from(w as Map),
-                          ),
+                          (w) {
+                            final json = Map<String, dynamic>.from(w as Map);
+                            final instance = WidgetInstance.fromJson(json);
+                            return instance.copyWith(id: _uuid.v4());
+                          },
                         )
                         .toList();
                     ref

@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,6 +78,7 @@ void main() {
           fl.GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en')],
+        locale: const Locale('en'),
         home: Builder(
           builder: (context) {
             return Material(
@@ -98,8 +99,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('7.5h von 8h'), findsOneWidget);
-    expect(find.text('Qualität: 8/10'), findsOneWidget);
+    expect(find.text('7.5h of 8h'), findsOneWidget);
+    expect(find.text('Quality: 8/10'), findsOneWidget);
   });
 
   testWidgets('Weight widget renders with data', (tester) async {
@@ -124,6 +125,7 @@ void main() {
           fl.GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en')],
+        locale: const Locale('en'),
         home: Builder(
           builder: (context) {
             return Material(
@@ -145,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('82.5 kg'), findsOneWidget);
-    expect(find.text('Gewichtsabnahme'), findsOneWidget);
+    expect(find.text('Weight loss'), findsOneWidget);
   });
 
   testWidgets('Tagesbriefing widget renders with data', (tester) async {
@@ -174,6 +176,7 @@ void main() {
           fl.GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en')],
+        locale: const Locale('en'),
         home: Builder(
           builder: (context) {
             return Material(

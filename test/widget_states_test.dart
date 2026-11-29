@@ -46,12 +46,29 @@ void main() {
       final weather = WeatherWidget();
       final typedData = weather.parseData(null);
 
-      await pumpApp(tester, weather.buildView(
-        null,
-        typedData,
-        WidgetDataState.loading,
-        const WidgetConfig({}),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            fl.GlobalMaterialLocalizations.delegate,
+            fl.GlobalWidgetsLocalizations.delegate,
+            fl.GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en')],
+          home: Builder(
+            builder: (context) {
+              return Material(
+                child: weather.buildView(
+                  context,
+                  typedData,
+                  WidgetDataState.loading,
+                  const WidgetConfig({}),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final finder = find.byType(Column);

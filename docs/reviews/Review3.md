@@ -59,8 +59,8 @@ Detaillierter Fahrplan unten.
 
 ### K1: Zwei State-Modelle → Widgets finden ihre Daten nicht
 
-**Status:** ❌ offen (war Review2 N1)  
-**Dateien:** `providers.dart:46`, `dashboard_notifier.dart:13`, `widget_providers.dart:15,55`  
+**Status:** ✅ behoben (Commit `fd8a57f`)  
+**Dateien:** `providers.dart`, `widget_providers.dart`  
 **Reproduzieren:** App mit leeren Daten starten → beide Default-Widgets zeigen Fehler-Zustand.
 
 **Was ist falsch:**

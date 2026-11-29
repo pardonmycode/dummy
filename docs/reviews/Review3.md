@@ -23,11 +23,11 @@
 
 | Schweregrad | Anzahl | Status |
 |---|---|---|
-| 🔴 Kritisch | 6 | 2 behoben, 4 offen |
-| 🟠 Hoch | 6 | 0 behoben, 6 offen |
+| 🔴 Kritisch | 6 | 5 behoben, 1 offen |
+| 🟠 Hoch | 6 | 2 behoben, 4 offen |
 | 🟡 Mittel | 23 | 0 behoben, 23 offen |
 | 🔵 Niedrig | 7 | 0 behoben, 7 offen |
-| **Gesamt** | **42** | **2 behoben, 40 offen** |
+| **Gesamt** | **42** | **7 behoben, 35 offen** |
 
 ### Status-Zeitleiste
 
@@ -102,7 +102,7 @@ test('neu hinzugefügtes Widget bekommt Daten', () async {
 
 ### K2: Wetter-ID-Umbenennung macht Widget unsichtbar
 
-**Status:** ❌ offen (neu in `4bf785e`)  
+**Status:** ✅ behoben (Commit `45be32e`)  
 **Datei:** `widget_type_ids.dart:11`
 
 **Was ist falsch:** `WidgetTypeIds.weather` wurde auf `'weather_summary'` geändert, aber die Registrierung nicht angepasst. Jetzt gibt es zwei IDs für dasselbe Widget.
@@ -160,7 +160,7 @@ expect(registry.contains(WidgetTypeIds.weather), isTrue);
 
 ### K5: Tracker-API: Gesundheitsdaten aller Nutzer lesbar
 
-**Status:** ⚠️ halb gelöst (Authentifizierung da, Autorisierung fehlt)  
+**Status:** ✅ behoben (Commit `45be32e`)  
 **Datei:** `backend/app/api/tracker.py`
 
 **Was ist falsch:** `GET /api/tracker/{type}/entries` liefert Einträge **aller** Nutzer (BOLA). `GET /api/tracker/{type}/summary` summiert über alle. ID-Kollision bei Löschungen.
@@ -195,7 +195,7 @@ def get_entries(tracker_type, current_user=Depends(get_current_user)):
 
 ### K6: Template-Widgets ohne ID → „Duplicate keys"-Crash
 
-**Status:** ⚠️ im Katalog gelöst, in Templates/Import offen  
+**Status:** ✅ behoben (Commit `9aff18d`)  
 **Dateien:** `widget_instance.dart:27`, `template_sheet.dart:34-80`
 
 **Was ist falsch:** `template_sheet.dart` baut alle Template-Widgets mit `id == ''`. Mehrfach `Key('')` → Assertion „Duplicate keys found".
@@ -215,7 +215,7 @@ def get_entries(tracker_type, current_user=Depends(get_current_user)):
 
 ### H1: Wetter-Schema passt nicht zu Wetter-Daten
 
-**Status:** ❌ offen (war Review2 N2, verdeckt durch K2)  
+**Status:** ✅ behoben (Commit `83ab960`)  
 **Dateien:** `widget_schema_validator.dart:63-79`, `mock_widget_data_provider.dart:33-43`
 
 **Was ist falsch:** Schema verlangt `data.temperature`, Mock liefert `data.current.temperature` → Validierungsfehler.
@@ -233,7 +233,7 @@ def get_entries(tracker_type, current_user=Depends(get_current_user)):
 
 ### H2: Undo: Limit wirkt nicht, zwei Implementierungen
 
-**Status:** ❌ offen (war Review2 N3 + 2.9)  
+**Status:** ✅ behoben (Commit `83ab960`)  
 **Datei:** `providers.dart:35-42`
 
 **Was ist falsch:** `[history[0], ...history.sublist(1)]` ist wieder die ganze Liste → unbegrenzt wachsend. Außerdem zwei Undo-Systeme (UI und Notifier).
@@ -273,7 +273,7 @@ expect(n.undoDepth, 50);
 
 ### H4: Schema-Migration schreibt in falsche Daten
 
-**Status:** ❌ offen (neu in `4bf785e`)  
+**Status:** ✅ behoben (Commit `83ab960`)  
 **Datei:** `widget_schema_migration.dart:117-137`
 
 **Was ist falsch:** Beispiel-Migration schreibt `config`-Feld in den **Daten-Payload**, nicht in die Widget-Konfiguration. Die echte Widget-Konfiguration bleibt unverändert.
@@ -436,10 +436,10 @@ Reihenfolge nach Wirkung pro Aufwand. **Jeder Schritt: erst ein Test, der rot is
 | # | Schritt | Punkte | Aufwand |
 |---|---|---|---|
 | ~~1~~ | ~~Backend lauffähig, Backend-CI grün~~ | ~~K3, K4~~ | ✅ erledigt |
-| 2 | Tracker-Leck schließen (Filter + UUID + Test) | K5 | ~20 min |
-| 3 | **Flutter lokal installieren** | – | ~15 min |
-| 4 | Wetter-ID zurück, Mapping im API-Repo, Schema korrigieren | K2, H1, H4 | ~1–2 h |
-| 5 | Template-/Import-IDs, `id` required | K6 | ~30 min |
+| ~~2~~ | ~~Tracker-Leck schließen (Filter + UUID + Test)~~ | ~~K5~~ | ✅ erledigt |
+| ~~3~~ | ~~Flutter lokal installieren~~ | ~~–~~ | ✅ erledigt |
+| ~~4~~ | ~~Wetter-ID zurück, Mapping im API-Repo, Schema korrigieren~~ | ~~K2, H1, H4~~ | ✅ erledigt |
+| ~~5~~ | ~~Template-/Import-IDs, `id` required~~ | ~~K6~~ | ✅ erledigt |
 | 6 | **Ein State-Modell**, inkl. Undo und Refresh | K1, H2, H5 | ~0,5–1 Tag |
 | 7 | Widget-Tests aussagekräftig | H3 | ~2–3 h |
 | 8 | CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore` | M19, M21, M22 | ~30 min |

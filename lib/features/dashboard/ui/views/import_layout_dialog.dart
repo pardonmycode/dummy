@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
+import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
@@ -36,35 +37,38 @@ void showImportLayoutDialog(
               Navigator.pop(ctx);
               final syncService = DashboardSyncService();
               final importResult = syncService.importLayout(controller.text);
-              if (importResult.isSuccess && importResult.value != null) {
-                final imported = importResult.value!;
-                if (imported['widgets'] != null) {
-                  try {
-                    final widgets = (imported['widgets'] as List)
-                        .map(
-                          (w) {
-                            final json = Map<String, dynamic>.from(w as Map);
-                            final instance = WidgetInstance.fromJson(json);
-                            return instance.copyWith(id: _uuid.v4());
-                          },
-                        )
-                        .toList();
-                    ref
-                        .read(dashboardWidgetsProvider.notifier)
-                        .setWidgets(widgets);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.l10n.layoutImported)),
-                    );
-                  } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Import fehlgeschlagen: $e')),
-                    );
+
+              switch (importResult) {
+                case Ok(value: final imported):
+                  if (imported['widgets'] != null) {
+                    try {
+                      final widgets = (imported['widgets'] as List)
+                          .map(
+                            (w) {
+                              final json = Map<String, dynamic>.from(w as Map);
+                              final instance = WidgetInstance.fromJson(json);
+                              return instance.copyWith(id: _uuid.v4());
+                            },
+                          )
+                          .toList();
+                      ref
+                          .read(dashboardWidgetsProvider.notifier)
+                          .setWidgets(widgets);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(context.l10n.layoutImported)),
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Import fehlgeschlagen: $e')),
+                      );
+                    }
                   }
-                }
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(importResult.error ?? 'Ungültiges JSON-Format')),
-                );
+                  break;
+                case Err(error: final e):
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e ?? 'Ungültiges JSON-Format')),
+                  );
+                  break;
               }
             },
             child: Text(context.l10n.importLayout),

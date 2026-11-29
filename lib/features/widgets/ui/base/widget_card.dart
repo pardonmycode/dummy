@@ -8,7 +8,7 @@ import '../../framework/widget_instance.dart';
 import '../../../dashboard/ui/views/providers.dart'
     show
         dashboardWidgetsProvider,
-        mockDataProviderProvider;
+        widgetDataRepositoryProvider;
 import '../../../dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
 import '../components/widget_action_menu.dart';
@@ -170,9 +170,9 @@ class WidgetCard extends ConsumerWidget {
         final typedData = definition.parseData(data);
         body = definition.buildView(context, typedData, state, config,
           onQuickAdd: (type, entry) {
-            // Add entry to mock data provider via provider
-            final provider = ref.read(mockDataProviderProvider);
-            provider.addEntry(
+            // Add entry to data repository via provider
+            final repository = ref.read(widgetDataRepositoryProvider);
+            repository.addEntry(
               instance.widgetType,
               instance.id,
               entry,

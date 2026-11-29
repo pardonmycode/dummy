@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 
 /// Mock widget data provider for development and testing.
 /// Returns sample data for each widget type without network calls.
-class MockWidgetDataProvider {
+class MockWidgetDataProvider implements WidgetDataRepository {
   /// In-memory storage for widget entries (water, steps, etc.)
   final Map<String, List<Map<String, dynamic>>> _entries = {};
 
   /// Add an entry for a widget instance
+  @override
   void addEntry(String widgetType, String instanceId, Map<String, dynamic> entry) {
     final key = '$widgetType:$instanceId';
     if (_entries[key] == null) {
@@ -16,21 +18,17 @@ class MockWidgetDataProvider {
     _entries[key]!.add(entry);
   }
 
-  /// Get entries for a widget instance
-  List<Map<String, dynamic>> getEntries(String widgetType, String instanceId) {
-    final key = '$widgetType:$instanceId';
-    return _entries[key] ?? [];
-  }
-
+  /// Get data for a widget type
+  @override
   Future<Map<String, dynamic>> getData(
     String widgetType,
-    Map<String, dynamic>? config,
+    Map<String, dynamic> config,
   ) async {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 200));
 
     if (widgetType == WidgetTypeIds.weather) {
-      final location = config?['location'] ?? 'Berlin';
+      final location = config['location'] ?? 'Berlin';
       return {
         'schemaVersion': 1,
         'data': {
@@ -70,7 +68,7 @@ class MockWidgetDataProvider {
     }
 
     if (widgetType == 'protein_tracker') {
-      final goal = config?['goal'] ?? 150;
+      final goal = config['goal'] ?? 150;
       return {
         'schemaVersion': 1,
         'data': {
@@ -554,5 +552,14 @@ class MockWidgetDataProvider {
     }
 
     return {};
+  }
+
+  /// Refresh data (same as getData for mock)
+  @override
+  Future<Map<String, dynamic>> refresh(
+    String widgetType,
+    Map<String, dynamic> config,
+  ) async {
+    return getData(widgetType, config);
   }
 }

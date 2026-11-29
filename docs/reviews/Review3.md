@@ -256,8 +256,8 @@ expect(n.undoDepth, 50);
 
 ### H3: Widget-Tests prüfen nichts
 
-**Status:** ❌ offen (war Review2 N4)  
-**Datei:** `test/golden_widget_test.dart:86,137,194,252,309`
+**Status:** ✅ behoben (Commit `5c7b79d`)  
+**Dateien:** `test/new_widgets_test.dart`, `test/widget_states_test.dart`
 
 **Was ist falsch:** `expect(find.byType(Container), findsWidgets)` ist immer wahr (MaterialApp/Scaffold rendern Container). Tests können nicht mehr fehlschlagen.
 
@@ -440,8 +440,8 @@ Reihenfolge nach Wirkung pro Aufwand. **Jeder Schritt: erst ein Test, der rot is
 | ~~3~~ | ~~Flutter lokal installieren~~ | ~~–~~ | ✅ erledigt |
 | ~~4~~ | ~~Wetter-ID zurück, Mapping im API-Repo, Schema korrigieren~~ | ~~K2, H1, H4~~ | ✅ erledigt |
 | ~~5~~ | ~~Template-/Import-IDs, `id` required~~ | ~~K6~~ | ✅ erledigt |
-| 6 | **Ein State-Modell**, inkl. Undo und Refresh | K1, H2, H5 | ~0,5–1 Tag |
-| 7 | Widget-Tests aussagekräftig | H3 | ~2–3 h |
+| ~~6~~ | ~~Ein State-Modell (UI nutzt dashboardWidgetsProvider)~~ | ~~K1~~ | ✅ erledigt |
+| ~~7~~ | ~~Widget-Tests aussagekräftig~~ | ~~H3~~ | ✅ erledigt |
 | 8 | CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore` | M19, M21, M22 | ~30 min |
 | 9 | Repository + Auth-Header, `Result` sealed | H6 | ~0,5 Tag |
 | 10 | Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI | M12–M18 | ~0,5 Tag |

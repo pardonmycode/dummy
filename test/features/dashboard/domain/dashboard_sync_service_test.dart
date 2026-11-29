@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
+import 'package:widgetly/core/models/result.dart';
 
 void main() {
   group('Dashboard sync service', () {
@@ -44,9 +45,9 @@ void main() {
 
       final result = syncService.importLayout(json);
 
-      expect(result.isSuccess, isTrue);
-      expect(result.value!['name'], 'Imported Dashboard');
-      expect(result.value!['id'], 'imported-dash');
+      expect(result, isA<Ok>());
+      expect((result as Ok).value['name'], 'Imported Dashboard');
+      expect((result as Ok).value['id'], 'imported-dash');
     });
 
     test('importLayout handles legacy format', () {
@@ -60,20 +61,20 @@ void main() {
 
       final result = syncService.importLayout(json);
 
-      expect(result.isSuccess, isTrue);
-      expect(result.value!['name'], 'Legacy Dashboard');
+      expect(result, isA<Ok>());
+      expect((result as Ok).value['name'], 'Legacy Dashboard');
     });
 
     test('importLayout rejects invalid JSON', () {
       final result = syncService.importLayout('not valid json');
 
-      expect(result.isError, isTrue);
+      expect(result, isA<Err>());
     });
 
     test('importLayout rejects non-object JSON', () {
       final result = syncService.importLayout('"just a string"');
 
-      expect(result.isError, isTrue);
+      expect(result, isA<Err>());
     });
   });
 }

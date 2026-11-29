@@ -10,7 +10,7 @@ void main() {
     });
 
     test('parties widget returns mock data', () async {
-      final data = await provider.getData('parties', null);
+      final data = await provider.getData('parties', {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['events'], isA<List>());
@@ -18,21 +18,21 @@ void main() {
     });
 
     test('carbs_tracker widget returns mock data', () async {
-      final data = await provider.getData('carbs_tracker', null);
+      final data = await provider.getData('carbs_tracker', {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);
     });
 
     test('water_tracker widget returns mock data', () async {
-      final data = await provider.getData('water_tracker', null);
+      final data = await provider.getData('water_tracker', {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);
     });
 
     test('steps_tracker widget returns mock data', () async {
-      final data = await provider.getData('steps_tracker', null);
+      final data = await provider.getData('steps_tracker', {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);

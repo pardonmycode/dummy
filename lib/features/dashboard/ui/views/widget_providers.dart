@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'providers.dart'
-    show dashboardWidgetsProvider, mockDataProviderProvider;
+    show dashboardWidgetsProvider, widgetDataRepositoryProvider;
 import '../../../widgets/framework/widget_providers.dart';
 import '../../../widgets/framework/widget_schema_migration.dart';
 
@@ -18,8 +18,8 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
       );
     }),
   );
-  final provider = ref.watch(mockDataProviderProvider);
-  var data = await provider.getData(instance.widgetType, instance.config);
+  final repository = ref.watch(widgetDataRepositoryProvider);
+  var data = await repository.getData(instance.widgetType, instance.config);
 
   // Apply schema migrations if needed
   final migrationRegistry = ref.watch(widgetMigrationRegistryProvider);

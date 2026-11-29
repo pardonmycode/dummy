@@ -237,15 +237,15 @@ void main() {
   test('Mock data provider returns correct data for new widgets', () async {
     final provider = MockWidgetDataProvider();
 
-    final sleepData = await provider.getData('sleep_tracker', null);
+    final sleepData = await provider.getData('sleep_tracker', {});
     expect(sleepData['data']['goal'], 8);
     expect(sleepData['data']['slept'], 7.5);
 
-    final weightData = await provider.getData('weight_tracker', null);
+    final weightData = await provider.getData('weight_tracker', {});
     expect(weightData['data']['current'], 82.5);
     expect(weightData['data']['trend'], 'down');
 
-    final briefingData = await provider.getData('tagesbriefing', null);
+    final briefingData = await provider.getData('tagesbriefing', {});
     expect(briefingData['data']['summary'], isNotEmpty);
     expect(briefingData['data']['appointments'].length, 2);
   });

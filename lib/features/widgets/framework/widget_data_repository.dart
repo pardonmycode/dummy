@@ -6,4 +6,7 @@ abstract class WidgetDataRepository {
 
   /// Force a refresh of data for a widget type.
   Future<Map<String, dynamic>> refresh(String widgetType, Map<String, dynamic> config);
+
+  /// Add a manual entry for a widget instance.
+  void addEntry(String widgetType, String instanceId, Map<String, dynamic> entry);
 }

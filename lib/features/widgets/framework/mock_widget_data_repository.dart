@@ -19,6 +19,15 @@ class MockWidgetDataRepository implements WidgetDataRepository {
     return getData(widgetType, config);
   }
 
+  @override
+  void addEntry(String widgetType, String instanceId, Map<String, dynamic> entry) {
+    final key = '$widgetType:$instanceId';
+    if (_entries[key] == null) {
+      _entries[key] = [];
+    }
+    _entries[key]!.add(entry);
+  }
+
   Map<String, dynamic> _getMockData(String widgetType, Map<String, dynamic> config) {
     if (widgetType == WidgetTypeIds.weather) {
       final location = config['location'] ?? 'Berlin';

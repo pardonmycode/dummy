@@ -23,15 +23,15 @@ class DashboardSyncService {
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        return Result.success(true);
+        return Ok(true);
       }
-      return Result.error('Server returned ${response.statusCode}');
+      return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Result.error('Request timed out');
+      return Err('Request timed out');
     } on http.ClientException {
-      return Result.error('No network connection');
+      return Err('No network connection');
     } catch (e) {
-      return Result.error('Sync failed: $e');
+      return Err('Sync failed: $e');
     }
   }
 
@@ -48,15 +48,15 @@ class DashboardSyncService {
         final dashboards = List<Map<String, dynamic>>.from(
           data['dashboards'] ?? [],
         );
-        return Result.success(dashboards);
+        return Ok(dashboards);
       }
-      return Result.error('Server returned ${response.statusCode}');
+      return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Result.error('Request timed out');
+      return Err('Request timed out');
     } on http.ClientException {
-      return Result.error('No network connection');
+      return Err('No network connection');
     } catch (e) {
-      return Result.error('Sync failed: $e');
+      return Err('Sync failed: $e');
     }
   }
 
@@ -73,15 +73,15 @@ class DashboardSyncService {
         final templates = List<Map<String, dynamic>>.from(
           data['templates'] ?? [],
         );
-        return Result.success(templates);
+        return Ok(templates);
       }
-      return Result.error('Server returned ${response.statusCode}');
+      return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Result.error('Request timed out');
+      return Err('Request timed out');
     } on http.ClientException {
-      return Result.error('No network connection');
+      return Err('No network connection');
     } catch (e) {
-      return Result.error('Templates failed: $e');
+      return Err('Templates failed: $e');
     }
   }
 
@@ -98,15 +98,15 @@ class DashboardSyncService {
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        return Result.success(true);
+        return Ok(true);
       }
-      return Result.error('Server returned ${response.statusCode}');
+      return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Result.error('Request timed out');
+      return Err('Request timed out');
     } on http.ClientException {
-      return Result.error('No network connection');
+      return Err('No network connection');
     } catch (e) {
-      return Result.error('Template apply failed: $e');
+      return Err('Template apply failed: $e');
     }
   }
 
@@ -125,7 +125,7 @@ class DashboardSyncService {
     try {
       final decoded = jsonDecode(json);
       if (decoded is! Map) {
-        return Result.error('Invalid JSON format: not an object');
+        return Err('Invalid JSON format: not an object');
       }
 
       // Handle both versioned and legacy formats
@@ -133,17 +133,17 @@ class DashboardSyncService {
         // Versioned format
         final dashboard = decoded['dashboard'];
         if (dashboard is! Map) {
-          return Result.error('Invalid layout: missing dashboard object');
+          return Err('Invalid layout: missing dashboard object');
         }
-        return Result.success(Map<String, dynamic>.from(dashboard));
+        return Ok(Map<String, dynamic>.from(dashboard));
       } else {
         // Legacy format (backward compatible)
-        return Result.success(Map<String, dynamic>.from(decoded));
+        return Ok(Map<String, dynamic>.from(decoded));
       }
     } on FormatException {
-      return Result.error('Invalid JSON format');
+      return Err('Invalid JSON format');
     } catch (e) {
-      return Result.error('Import failed: $e');
+      return Err('Import failed: $e');
     }
   }
 
@@ -152,7 +152,7 @@ class DashboardSyncService {
     // In production, retrieve token from secure storage or auth service
     final headers = {'Content-Type': 'application/json'};
     // TODO: Add actual auth token from AuthService
-    // headers['Authorization'] = '***';
+    // headers['Authorization'] = 'Bearer ***';
     return headers;
   }
 }

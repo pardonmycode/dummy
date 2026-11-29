@@ -10,8 +10,10 @@ import '../../../widgets/framework/widget_definition.dart';
 import '../../../widgets/framework/widget_instance.dart';
 import '../../../widgets/framework/widget_type_ids.dart';
 import '../../../widgets/framework/widget_providers.dart';
+import '../../../widgets/framework/widget_data_repository.dart';
 import '../../../widgets/framework/widget_schema_migration.dart';
 import '../../../widgets/framework/mock_widget_data_provider.dart';
+import '../../../widgets/framework/api_widget_data_repository.dart';
 import 'widget_catalog.dart';
 
 export 'widget_catalog.dart' show widgetRegistryProvider;
@@ -19,13 +21,26 @@ export 'widget_catalog.dart' show widgetRegistryProvider;
 // Singleton Uuid instance
 const _uuid = Uuid();
 
+// Environment variable to switch between mock and API data sources
+const bool _useApi = bool.fromEnvironment('USE_API', defaultValue: false);
+const String _apiBaseUrl =
+    String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:8000/api');
+
 // Dashboard state providers
 final isEditingProvider = StateProvider<bool>((ref) => false);
 final isSyncingProvider = StateProvider<bool>((ref) => false);
 final activeDashboardProvider = StateProvider<String?>((ref) => null);
-final mockDataProviderProvider = Provider<MockWidgetDataProvider>(
-  (ref) => MockWidgetDataProvider(),
-);
+
+/// Repository provider — switches between Mock and API based on USE_API env var.
+/// This is the single source of truth for all widget data.
+final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
+  if (_useApi) {
+    debugPrint('[Provider] Using API data source: $_apiBaseUrl');
+    return ApiWidgetDataRepository(baseUrl: _apiBaseUrl);
+  }
+  debugPrint('[Provider] Using Mock data source');
+  return MockWidgetDataProvider();
+});
 
 // Undo/Redo history — bounded to prevent unbounded growth
 final _maxUndoHistory = 50;

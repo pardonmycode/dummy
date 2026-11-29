@@ -228,6 +228,37 @@ class WidgetCard extends ConsumerWidget {
     );
   }
 
+  Widget _buildLoading() {
+    return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+  }
+
+  Widget _buildError() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 32, color: Colors.red),
+          SizedBox(height: 8),
+          Text('Fehler beim Laden', style: AppTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.inbox, size: 32, color: Colors.grey),
+          SizedBox(height: 8),
+          Text('Keine Daten', style: AppTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
 /// Show configuration form for a widget.
 void showWidgetConfigDialog(
   BuildContext context,
@@ -373,35 +404,4 @@ void showWidgetConfigDialog(
       c.dispose();
     }
   });
-}
-
-  Widget _buildLoading() {
-    return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-  }
-
-  Widget _buildError() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 32, color: Colors.red),
-          SizedBox(height: 8),
-          Text('Fehler beim Laden', style: AppTheme.bodySmall),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmpty() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.inbox, size: 32, color: Colors.grey),
-          SizedBox(height: 8),
-          Text('Keine Daten', style: AppTheme.bodySmall),
-        ],
-      ),
-    );
-  }
 }

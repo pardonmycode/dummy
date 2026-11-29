@@ -7,14 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/core/routing/app_router.dart';
 import 'package:widgetly/core/theme/theme.dart';
-import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show dashboardWidgetsProvider;
 
 void main() {
-  registerDefaultMigrations();
   runApp(const ProviderScope(child: WidgetlyApp()));
 }
 

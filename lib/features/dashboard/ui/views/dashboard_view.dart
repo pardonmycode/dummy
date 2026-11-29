@@ -321,13 +321,6 @@ class DashboardView extends ConsumerWidget {
           state: WidgetDataState.stale,
           config: WidgetConfig(instance.config),
           onConfigure: () {
-            final card = WidgetCard(
-              definition: definition,
-              instance: instance,
-              data: WidgetData.fromJson(cacheSnapshot.value!),
-              state: WidgetDataState.stale,
-              config: WidgetConfig(instance.config),
-            );
             showWidgetConfigDialog(context, ref, definition, instance);
           },
           onRefresh: () {
@@ -389,13 +382,6 @@ class DashboardView extends ConsumerWidget {
       state: WidgetDataState.ready,
       config: WidgetConfig(instance.config),
       onConfigure: () {
-        final card = WidgetCard(
-          definition: definition,
-          instance: instance,
-          data: WidgetData.fromJson(rawJson),
-          state: WidgetDataState.ready,
-          config: WidgetConfig(instance.config),
-        );
         showWidgetConfigDialog(context, ref, definition, instance);
       },
       onRefresh: () {

@@ -222,7 +222,7 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
       name: 'Mein Dashboard',
       widgets: [
         WidgetInstance.create(widgetType: WidgetTypeIds.weather, config: {'location': 'Berlin'}),
-        WidgetInstance.create(widgetType: 'protein_tracker', config: {'goal': 150}),
+        WidgetInstance.create(widgetType: WidgetTypeIds.proteinTracker, config: {'goal': 150}),
       ],
     );
   }

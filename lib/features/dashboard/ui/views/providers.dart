@@ -60,6 +60,8 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     _loadWidgets();
   }
 
+  // Queue to serialize save operations and prevent race conditions
+  Future<void> _saveQueue = Future.value();
 
   static List<WidgetInstance> _defaultWidgets() {
     return [
@@ -71,7 +73,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
       ),
       WidgetInstance(
         id: _uuid.v4(),
-        widgetType: 'protein_tracker',
+        widgetType: WidgetTypeIds.proteinTracker,
         size: WidgetSize.medium,
         config: {'goal': 150},
       ),
@@ -155,7 +157,13 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     }
   }
 
+  /// Save widgets to persistent storage, serializing multiple save calls.
   Future<void> _saveWidgets() async {
+    // Chain saves to prevent race conditions
+    _saveQueue = _saveQueue.then((_) => _doSaveWidgets());
+  }
+
+  Future<void> _doSaveWidgets() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final json = jsonEncode(state.map((w) => w.toJson()).toList());

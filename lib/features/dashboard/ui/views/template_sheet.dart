@@ -35,7 +35,7 @@ void showTemplates(
                     config: {},
                   ),
                   WidgetInstance.create(
-                    widgetType: 'protein_tracker',
+                    widgetType: WidgetTypeIds.proteinTracker,
                     config: {'goal': 150},
                   ),
                   WidgetInstance.create(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:json_schema/json_schema.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 
 /// Validates widget data against a JSON schema.
 class WidgetSchemaValidator {
@@ -89,7 +90,7 @@ Map<String, dynamic> getSchemaForWidget(String widgetType) {
           },
         },
       };
-    case 'protein_tracker':
+    case WidgetTypeIds.proteinTracker:
     case 'carbs_tracker':
     case 'fat_tracker':
     case 'calories_tracker':

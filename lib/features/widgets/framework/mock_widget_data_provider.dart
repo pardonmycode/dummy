@@ -67,7 +67,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
       };
     }
 
-    if (widgetType == 'protein_tracker') {
+    if (widgetType == WidgetTypeIds.proteinTracker) {
       final goal = config['goal'] ?? 150;
       return {
         'schemaVersion': 2,

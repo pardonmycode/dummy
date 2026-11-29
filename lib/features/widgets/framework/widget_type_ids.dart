@@ -29,6 +29,16 @@ class WidgetTypeIds {
   static const String caffeine = 'caffeine';
   static const String water = 'water';
 
+  // Nutrition widget type IDs (derived from nutrient names)
+  static const String proteinTracker = 'protein_tracker';
+  static const String carbsTracker = 'carbs_tracker';
+  static const String fatTracker = 'fat_tracker';
+  static const String caloriesTracker = 'calories_tracker';
+  static const String fiberTracker = 'fiber_tracker';
+  static const String sugarTracker = 'sugar_tracker';
+  static const String caffeineTracker = 'caffeine_tracker';
+  static const String waterTracker = 'water_tracker';
+
   // Productivity
   static const String tasks = 'tasks';
   static const String calendar = 'calendar';

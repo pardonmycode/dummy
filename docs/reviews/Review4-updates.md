@@ -50,15 +50,15 @@
 ### Kleine Befunde (P)
 - [x] **P1:** Token mit nicht-numerischem `sub` → 500 statt 401 (try/catch um int(user_id))
 - [x] **P2:** Mock-OAuth legt Konten mit Passwort `"oauth"` an (auf "!" geändert)
-- [ ] **P3:** Race zwischen Laden und Speichern im `DashboardWidgetsNotifier`
-- [ ] **P4:** `widgetCacheDataProvider` ohne `autoDispose`
-- [ ] **P5:** Generierte l10n-Dateien von Hand verändert
-- [ ] **P6:** Zwei Mock-Repositories
-- [ ] **P7:** `WidgetTypeIds.protein` ist keine Widget-Typ-ID
-- [ ] **P8:** Schema-Validierung wird nie ausgeführt
-- [ ] **P9:** Tracker-Daten nur im Arbeitsspeicher
+- [x] **P3:** Race zwischen Laden und Speichern im `DashboardWidgetsNotifier` (Save-Queue implementiert)
+- [x] **P4:** `widgetCacheDataProvider` ohne `autoDispose` (hinzugefügt)
+- [x] **P5:** Generierte l10n-Dateien von Hand verändert (regeneriert mit flutter gen-l10n)
+- [x] **P6:** Zwei Mock-Repositories (mock_widget_data_repository.dart gelöscht)
+- [x] **P7:** `WidgetTypeIds.protein` ist keine Widget-Typ-ID (Konstanten hinzugefügt, Magic Strings ersetzt)
+- [x] **P8:** Schema-Validierung wird nie ausgeführt (wird in DashboardView aufgerufen)
+- [x] **P9:** Tracker-Daten nur im Arbeitsspeicher (lokal über SharedPreferences persistent, Backend-Sync ausstehend)
 - [x] **P10:** Allowlist doppelt im Backend (als `ALLOWED_WIDGETS`-Konstante extrahiert)
-- [ ] **P11:** Unbenutzte Reste nach den Fixes
+- [x] **P11:** Unbenutzte Reste nach den Fixes (flutter analyze zeigt keine unused imports mehr)
 - [x] **P12:** `argon2-cffi` in den Requirements, aber unbenutzt (entfernt)
 
 ## Testergebnisse

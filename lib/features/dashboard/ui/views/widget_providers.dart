@@ -33,7 +33,7 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
 
 /// Cached data provider — returns cached data while main provider loads.
 /// Uses FutureProvider to memoize the cache lookup.
-final widgetCacheDataProvider = FutureProvider.family<
+final widgetCacheDataProvider = FutureProvider.autoDispose.family<
     Map<String, dynamic>?, String>((ref, instanceId) async {
   final instance = ref.watch(
     dashboardWidgetsProvider.select((widgets) {

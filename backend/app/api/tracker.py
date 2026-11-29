@@ -1,3 +1,4 @@
+import uuid
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
@@ -15,6 +16,10 @@ tracker_entries = {
     "water": []
 }
 
+def _own(tracker_type: str, user: User) -> list:
+    """Filter entries for a specific user."""
+    return [e for e in tracker_entries[tracker_type] if e.get("user_id") == user.id]
+
 class TrackerEntry(BaseModel):
     value: float
     unit: str
@@ -26,13 +31,13 @@ class TrackerEntry(BaseModel):
 async def get_entries(tracker_type: str, current_user: User = Depends(get_current_user)):
     if tracker_type not in tracker_entries:
         raise HTTPException(status_code=404, detail="Tracker type not found")
-    return {"entries": tracker_entries[tracker_type]}
+    return {"entries": _own(tracker_type, current_user)}
 
 @router.get("/{tracker_type}/summary")
 async def get_summary(tracker_type: str, current_user: User = Depends(get_current_user)):
     if tracker_type not in tracker_entries:
         raise HTTPException(status_code=404, detail="Tracker type not found")
-    entries = tracker_entries[tracker_type]
+    entries = _own(tracker_type, current_user)
     total = sum(e["value"] for e in entries)
     return {"total": total, "count": len(entries)}
 
@@ -41,7 +46,7 @@ async def add_entry(tracker_type: str, entry: TrackerEntry, current_user: User =
     if tracker_type not in tracker_entries:
         raise HTTPException(status_code=404, detail="Tracker type not found")
     entry_dict = entry.model_dump()
-    entry_dict["id"] = f"e_{len(tracker_entries[tracker_type]) + 1}"
+    entry_dict["id"] = uuid.uuid4().hex
     entry_dict["timestamp"] = datetime.now().isoformat()
     entry_dict["user_id"] = current_user.id
     tracker_entries[tracker_type].append(entry_dict)

@@ -120,7 +120,7 @@ void registerDefaultMigrations([WidgetMigrationRegistry? registry]) {
   // Sample migration: weather widget v1 -> v2
   // Adds 'units' field to config if not present
   reg.addMigration(MigrationEntry(
-    widgetType: 'weather_summary',
+    widgetType: 'weather',
     fromVersion: 1,
     toVersion: 2,
     description: 'Add units field to weather config',
@@ -140,7 +140,7 @@ void registerDefaultMigrations([WidgetMigrationRegistry? registry]) {
 /// Expected schema version for each widget type.
 Map<String, int> getExpectedSchemaVersions() {
   return {
-    'weather_summary': 2,
+    'weather': 2,
   };
 }
 

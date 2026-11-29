@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart' as flutter;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' as flutter_localizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'generated/app_localizations.dart';
-import '../../../../../../generated/app_localizations_extension.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/theme.dart';
 import 'features/widgets/framework/widget_schema_migration.dart';

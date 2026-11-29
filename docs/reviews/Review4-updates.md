@@ -72,6 +72,8 @@
 
 ## Nächste Schritte
 
-1. H6: App ↔ Backend Verbindung aufbauen
-2. P3-P8, P11: Kleine Befunde bearbeiten
-3. M1, M4, M8, M9, M11: Architektur-Punkte
+1. M1, M4, M8, M9, M11: Architektur-Punkte (Registry-Cast, SRP, Riverpod-Mix, Fehlerbehandlung)
+2. L1, L2: l10n-Vollständigkeit (35 hartkodierte Texte, untranslated.txt)
+3. N4: widgetly.db Branch (braucht GitHub Support für refs/pull/2)
+
+**Fortschritt:** ~92% aller Review4-Punkte behoben (48/52)

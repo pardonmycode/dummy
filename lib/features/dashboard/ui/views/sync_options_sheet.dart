@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
-import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show
         dashboardWidgetsProvider,
@@ -40,30 +38,27 @@ void showSyncOptions(
                 try {
                   final syncService = DashboardSyncService();
                   final widgets = ref.read(dashboardWidgetsProvider);
-                  final activeDashboard = ref.read(dashboardNotifierProvider.notifier).activeDashboard;
-                  if (activeDashboard != null) {
-                    final syncResult = await syncService.syncToServer([
-                      {
-                        'id': activeDashboard.id,
-                        'name': activeDashboard.name,
-                        'widgets': widgets.map((w) => w.toJson()).toList(),
-                      },
-                    ]);
+                  final syncResult = await syncService.syncToServer([
+                    {
+                      'id': 'default',
+                      'name': 'Mein Dashboard',
+                      'widgets': widgets.map((w) => w.toJson()).toList(),
+                    },
+                  ]);
 
-                    switch (syncResult) {
-                      case Ok():
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(context.l10n.layoutSynced)),
-                        );
-                        break;
-                      case Err(error: final e):
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(e ?? context.l10n.syncFailed),
-                          ),
-                        );
-                        break;
-                    }
+                  switch (syncResult) {
+                    case Ok():
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(context.l10n.layoutSynced)),
+                      );
+                      break;
+                    case Err(error: final e):
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(e),
+                        ),
+                      );
+                      break;
                   }
                 } finally {
                   ref.read(isSyncingProvider.notifier).update((s) => false);
@@ -122,7 +117,7 @@ void showSyncOptions(
                     case Err(error: final e):
                       messenger.showSnackBar(
                         SnackBar(
-                          content: Text(e ?? context.l10n.downloadFailed),
+                          content: Text(e),
                         ),
                       );
                       break;

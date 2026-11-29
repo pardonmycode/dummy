@@ -30,7 +30,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
     if (widgetType == WidgetTypeIds.weather) {
       final location = config['location'] ?? 'Berlin';
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'location': location,
           'current': {
@@ -70,7 +70,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
     if (widgetType == 'protein_tracker') {
       final goal = config['goal'] ?? 150;
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': goal,
           'consumed': 95,
@@ -91,7 +91,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'sleep_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {'goal': 8, 'slept': 7.5, 'quality': 8},
         'sources': ['Apple Health'],
         'generatedAt': DateTime.now().toIso8601String(),
@@ -100,7 +100,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'weight_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'current': 82.5,
           'goal': 75.0,
@@ -115,7 +115,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'tagesbriefing') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'summary':
               'Heute ist ein guter Tag für deine Fitness-Ziele. Du hast 2 wichtige Termine und das Wetter ist ideal für deinen geplanten Lauf.',
@@ -139,7 +139,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'body_fat_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {'current': 22.5, 'goal': 18.0, 'start': 25.0, 'trend': 'down'},
         'sources': ['Lokale Einträge'],
         'generatedAt': DateTime.now().toIso8601String(),
@@ -148,7 +148,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'heart_rate_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {'current': 72, 'resting': 62, 'max': 145, 'trend': 'down'},
         'sources': ['Apple Health'],
         'generatedAt': DateTime.now().toIso8601String(),
@@ -157,7 +157,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'mood_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'mood': 4,
           'note': 'Fühle mich gut nach dem Training',
@@ -170,7 +170,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'tasks') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'tasks': [
             {
@@ -195,7 +195,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'stress_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'level': 45,
           'trend': 'down',
@@ -208,7 +208,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'screen_time_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'total': 315,
           'goal': 480,
@@ -226,7 +226,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'medications_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'medications': [
             {
@@ -261,7 +261,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'calendar') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'today': 'Mittwoch, 25. November',
           'events': [
@@ -290,7 +290,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'quick_notes') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'notes': [
             {
@@ -317,7 +317,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'fat_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 70,
           'consumed': 45,
@@ -334,7 +334,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'calorie_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 2000,
           'consumed': 1250,
@@ -356,7 +356,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'fiber_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 30,
           'consumed': 18,
@@ -377,7 +377,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'sugar_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 50,
           'consumed': 32,
@@ -398,7 +398,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'caffeine_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 400,
           'consumed': 250,
@@ -415,7 +415,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'active_minutes_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 60,
           'minutes': 35,
@@ -432,7 +432,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'distance_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 10000,
           'distance': 6500,
@@ -449,7 +449,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'custom_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'name': 'Leseminuten',
           'unit': 'min',
@@ -467,7 +467,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'steps_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 10000,
           'steps': 6847,
@@ -482,7 +482,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'water_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 2000,
           'consumed': 1250,
@@ -500,7 +500,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'carbs_tracker') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'goal': 250,
           'consumed': 145,
@@ -517,7 +517,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
 
     if (widgetType == 'parties') {
       return {
-        'schemaVersion': 1,
+        'schemaVersion': 2,
         'data': {
           'events': [
             {

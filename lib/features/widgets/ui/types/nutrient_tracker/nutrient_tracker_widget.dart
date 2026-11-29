@@ -1,5 +1,5 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/models/tracker_base.dart';
 import 'package:widgetly/core/theme/theme.dart';
@@ -124,7 +124,15 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$consumed$unit ${l10n.nutrientOf} $goal$unit', style: AppTheme.titleMedium),
+              Expanded(
+                child: Text(
+                  '${NumberFormat.decimalPattern().format(consumed)}$unit ${l10n.nutrientOf} ${NumberFormat.decimalPattern().format(goal)}$unit',
+                  style: AppTheme.titleMedium,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '${(progress * 100).toInt()}%',
                 style: AppTheme.labelMedium.copyWith(color: AppTheme.primary),
@@ -156,7 +164,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('$consumed', style: AppTheme.titleSmall),
+                          Text('${NumberFormat.decimalPattern().format(consumed)}', style: AppTheme.titleSmall),
                           Text(unit, style: AppTheme.labelSmall),
                         ],
                       ),

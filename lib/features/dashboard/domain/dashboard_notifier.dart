@@ -6,7 +6,6 @@ import 'package:uuid/uuid.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart' show WidgetSize;
-import 'package:widgetly/features/widgets/framework/widget_background_refresh.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard.dart';
 
 const _uuid = Uuid();
@@ -15,10 +14,7 @@ const _uuid = Uuid();
 class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
   static const String _storageKey = 'dashboards';
   static const String _activeIdKey = 'active_dashboard_id';
-  static const int _maxUndoSteps = 50;
 
-  final List<List<WidgetInstance>> _undoStack = [];
-  final List<List<WidgetInstance>> _redoStack = [];
   String? _activeId;
 
   @override
@@ -77,10 +73,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
     return activeDashboard ?? ds.first;
   }
 
-  bool get canUndo => _undoStack.isNotEmpty;
-
-  bool get canRedo => _redoStack.isNotEmpty;
-
   // --- Dashboard management ---
 
   void setActive(String id) {
@@ -121,7 +113,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
 
   void addActiveWidget(WidgetInstance widget) {
     final active = _activeOrFirst;
-    pushUndo();
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -132,23 +123,11 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
         .toList();
     state = AsyncValue.data(ds);
     _saveDashboards(ds);
-
-    // Register background refresh callback for this widget
-    widgetBackgroundRefresh.register(
-      instanceId: widget.id,
-      onRefresh: () async {
-        // Trigger data refresh via provider invalidation
-        // In a full implementation, this would invalidate the widgetDataProvider
-        debugPrint('Background refresh triggered for ${widget.id}');
-      },
-    );
   }
 
   void removeActiveWidget(int index) {
     final active = _activeOrFirst;
     if (index < 0 || index >= active.widgets.length) return;
-    pushUndo();
-    final removed = active.widgets[index];
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -161,9 +140,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
         .toList();
     state = AsyncValue.data(ds);
     _saveDashboards(ds);
-
-    // Unregister background refresh callback for removed widget
-    widgetBackgroundRefresh.unregister(removed.id);
   }
 
   void moveActiveWidget(int fromIndex, int toIndex) {
@@ -174,7 +150,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
         toIndex >= active.widgets.length) {
       return;
     }
-    pushUndo();
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -193,7 +168,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
   void resizeActiveWidget(int index, WidgetSize size) {
     final active = _activeOrFirst;
     if (index < 0 || index >= active.widgets.length) return;
-    pushUndo();
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -211,7 +185,6 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
   void updateActiveWidgetConfig(int index, Map<String, dynamic> config) {
     final active = _activeOrFirst;
     if (index < 0 || index >= active.widgets.length) return;
-    pushUndo();
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -229,56 +202,10 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
   /// Replace all widgets on the active dashboard (for templates, import, etc.)
   void setAllActiveWidgets(List<WidgetInstance> widgets) {
     final active = _activeOrFirst;
-    pushUndo();
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
             return d.copyWith(widgets: List.from(widgets));
-          }
-          return d;
-        })
-        .toList();
-    state = AsyncValue.data(ds);
-    _saveDashboards(ds);
-  }
-
-  // --- Undo/Redo ---
-
-  void pushUndo() {
-    final active = _activeOrFirst;
-    _undoStack.add(List<WidgetInstance>.from(active.widgets));
-    if (_undoStack.length > _maxUndoSteps) {
-      _undoStack.removeAt(0);
-    }
-    _redoStack.clear();
-  }
-
-  void undo() {
-    if (_undoStack.isEmpty) return;
-    final previous = _undoStack.removeLast();
-    final active = _activeOrFirst;
-    _redoStack.add(List<WidgetInstance>.from(active.widgets));
-    final ds = dashboards
-        .map((d) {
-          if (d.id == active.id) {
-            return d.copyWith(widgets: previous);
-          }
-          return d;
-        })
-        .toList();
-    state = AsyncValue.data(ds);
-    _saveDashboards(ds);
-  }
-
-  void redo() {
-    if (_redoStack.isEmpty) return;
-    final next = _redoStack.removeLast();
-    final active = _activeOrFirst;
-    _undoStack.add(List<WidgetInstance>.from(active.widgets));
-    final ds = dashboards
-        .map((d) {
-          if (d.id == active.id) {
-            return d.copyWith(widgets: next);
           }
           return d;
         })

@@ -1,15 +1,9 @@
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uuid/uuid.dart';
 
-import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
-import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider, widgetCacheDataProvider;
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
@@ -19,7 +13,6 @@ import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/widgets/framework/widget_schema_validator.dart';
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
-import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/sync_options_sheet.dart';
@@ -50,7 +43,6 @@ class DashboardView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final scheme = theme.colorScheme;
     final bg = scheme.surfaceContainerHighest;
     final widgets = ref.watch(dashboardWidgetsProvider);
@@ -336,7 +328,7 @@ class DashboardView extends ConsumerWidget {
               state: WidgetDataState.stale,
               config: WidgetConfig(instance.config),
             );
-            card.showConfigForm(context, ref, instance);
+            showWidgetConfigDialog(context, ref, definition, instance);
           },
           onRefresh: () {
             ref.invalidate(widgetDataProvider(instance.id));
@@ -404,7 +396,7 @@ class DashboardView extends ConsumerWidget {
           state: WidgetDataState.ready,
           config: WidgetConfig(instance.config),
         );
-        card.showConfigForm(context, ref, instance);
+        showWidgetConfigDialog(context, ref, definition, instance);
       },
       onRefresh: () {
         ref.invalidate(widgetDataProvider(instance.id));

@@ -5,25 +5,27 @@ import 'package:flutter_localizations/flutter_localizations.dart' as flutter_loc
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/routing/app_router.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
-import 'package:widgetly/features/widgets/framework/widget_background_refresh.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
+    show widgetDataProvider;
+import 'package:widgetly/features/dashboard/ui/views/providers.dart'
+    show dashboardWidgetsProvider;
 
 void main() {
   registerDefaultMigrations();
   runApp(const ProviderScope(child: WidgetlyApp()));
 }
 
-class WidgetlyApp extends StatefulWidget {
+class WidgetlyApp extends ConsumerStatefulWidget {
   const WidgetlyApp({super.key});
 
   @override
-  State<WidgetlyApp> createState() => _WidgetlyAppState();
+  ConsumerState<WidgetlyApp> createState() => _WidgetlyAppState();
 }
 
-class _WidgetlyAppState extends State<WidgetlyApp> with WidgetsBindingObserver {
+class _WidgetlyAppState extends ConsumerState<WidgetlyApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -33,14 +35,16 @@ class _WidgetlyAppState extends State<WidgetlyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widgetBackgroundRefresh.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      widgetBackgroundRefresh.refreshAllOnResume();
+      // Refresh all widgets when app resumes
+      for (final w in ref.read(dashboardWidgetsProvider)) {
+        ref.invalidate(widgetDataProvider(w.id));
+      }
     }
   }
 

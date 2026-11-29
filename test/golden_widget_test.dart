@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
@@ -17,7 +16,6 @@ import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart'
     show widgetRegistryProvider;
-import 'test_helpers.dart';
 
 void main() {
   setUp(() {
@@ -83,7 +81,8 @@ void main() {
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.byType(Container), findsWidgets);
+    expect(find.byType(WidgetCard), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
   testWidgets('Steps widget renders at medium size', (tester) async {
@@ -134,7 +133,8 @@ void main() {
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.byType(Container), findsWidgets);
+    expect(find.byType(WidgetCard), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
   testWidgets('Protein widget renders at medium size', (tester) async {
@@ -191,7 +191,8 @@ void main() {
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.byType(Container), findsWidgets);
+    expect(find.byType(WidgetCard), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
   testWidgets('Parties widget renders at large size', (tester) async {
@@ -249,7 +250,8 @@ void main() {
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.byType(Container), findsWidgets);
+    expect(find.byType(WidgetCard), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
   testWidgets('Water widget renders at medium size', (tester) async {
@@ -306,6 +308,7 @@ void main() {
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.byType(Container), findsWidgets);
+    expect(find.byType(WidgetCard), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 }

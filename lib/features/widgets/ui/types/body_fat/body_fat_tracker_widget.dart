@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
@@ -78,7 +77,7 @@ class BodyFatTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0).toDouble(),
-            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
           ),
           const SizedBox(height: 4),

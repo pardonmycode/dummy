@@ -23,13 +23,13 @@ class DashboardSyncService {
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        return Ok(true);
+        return const Ok(true);
       }
       return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Err('Request timed out');
+      return const Err('Request timed out');
     } on http.ClientException {
-      return Err('No network connection');
+      return const Err('No network connection');
     } catch (e) {
       return Err('Sync failed: $e');
     }
@@ -52,9 +52,9 @@ class DashboardSyncService {
       }
       return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Err('Request timed out');
+      return const Err('Request timed out');
     } on http.ClientException {
-      return Err('No network connection');
+      return const Err('No network connection');
     } catch (e) {
       return Err('Sync failed: $e');
     }
@@ -77,9 +77,9 @@ class DashboardSyncService {
       }
       return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Err('Request timed out');
+      return const Err('Request timed out');
     } on http.ClientException {
-      return Err('No network connection');
+      return const Err('No network connection');
     } catch (e) {
       return Err('Templates failed: $e');
     }
@@ -98,13 +98,13 @@ class DashboardSyncService {
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        return Ok(true);
+        return const Ok(true);
       }
       return Err('Server returned ${response.statusCode}');
     } on TimeoutException {
-      return Err('Request timed out');
+      return const Err('Request timed out');
     } on http.ClientException {
-      return Err('No network connection');
+      return const Err('No network connection');
     } catch (e) {
       return Err('Template apply failed: $e');
     }
@@ -125,7 +125,7 @@ class DashboardSyncService {
     try {
       final decoded = jsonDecode(json);
       if (decoded is! Map) {
-        return Err('Invalid JSON format: not an object');
+        return const Err('Invalid JSON format: not an object');
       }
 
       // Handle both versioned and legacy formats
@@ -133,7 +133,7 @@ class DashboardSyncService {
         // Versioned format
         final dashboard = decoded['dashboard'];
         if (dashboard is! Map) {
-          return Err('Invalid layout: missing dashboard object');
+          return const Err('Invalid layout: missing dashboard object');
         }
         return Ok(Map<String, dynamic>.from(dashboard));
       } else {
@@ -141,7 +141,7 @@ class DashboardSyncService {
         return Ok(Map<String, dynamic>.from(decoded));
       }
     } on FormatException {
-      return Err('Invalid JSON format');
+      return const Err('Invalid JSON format');
     } catch (e) {
       return Err('Import failed: $e');
     }

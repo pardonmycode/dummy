@@ -24,7 +24,7 @@ void main() {
 
     test('MockWidgetDataRepository supports refresh', () async {
       final repo = MockWidgetDataRepository();
-      final data1 = await repo.getData('weather', {});
+      await repo.getData('weather', {});
       final data2 = await repo.refresh('weather', {});
       expect(data2, isNotNull);
     });

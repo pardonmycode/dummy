@@ -19,8 +19,8 @@ class WidgetSchemaValidator {
       }
 
       return validation.errors.map((error) {
-        final path = error.instancePath ?? '';
-        final message = error.message ?? 'Ungültiger Wert';
+        final path = error.instancePath;
+        final message = error.message;
         return 'Feld "$path": $message';
       }).toList();
     } catch (e) {

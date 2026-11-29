@@ -10,7 +10,7 @@ class AppConfig {
   static String get apiBaseUrl {
     switch (environment) {
       case Environment.dev:
-        return 'http://localhost:8092/api';
+        return 'http://localhost:8000/api';
       case Environment.staging:
         return 'https://staging-api.widgetly.app';
       case Environment.prod:

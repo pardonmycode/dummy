@@ -17,6 +17,19 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+# Single source of truth for allowed widget types
+ALLOWED_WIDGETS = frozenset({
+    'weather_summary', 'party_recommendations', 'health_insights',
+    'meal_suggestions', 'protein_tracker', 'carbs_tracker',
+    'water_tracker', 'steps_tracker', 'sleep_tracker', 'weight_tracker',
+    'body_fat_tracker', 'heart_rate_tracker', 'mood_tracker',
+    'stress_tracker', 'screen_time_tracker', 'medications_tracker',
+    'tasks', 'calendar', 'quick_notes', 'fat_tracker', 'calorie_tracker',
+    'fiber_tracker', 'sugar_tracker', 'caffeine_tracker',
+    'active_minutes_tracker', 'distance_tracker', 'custom_tracker',
+    'budget', 'stocks', 'opnv', 'news', 'tagesbriefing'
+})
+
 class RefreshRequest(BaseModel):
     force: Optional[bool] = False
 
@@ -35,44 +48,16 @@ class WidgetIdRequest(BaseModel):
     @classmethod
     def validate_widget_id(cls, v):
         """Validate widget_id is a known type or matches the pattern."""
-        allowed_widgets = {
-            'weather_summary', 'party_recommendations', 'health_insights',
-            'meal_suggestions', 'protein_tracker', 'carbs_tracker',
-            'water_tracker', 'steps_tracker', 'sleep_tracker', 'weight_tracker',
-            'body_fat_tracker', 'heart_rate_tracker', 'mood_tracker',
-            'stress_tracker', 'screen_time_tracker', 'medications_tracker',
-            'tasks', 'calendar', 'quick_notes', 'fat_tracker', 'calorie_tracker',
-            'fiber_tracker', 'sugar_tracker', 'caffeine_tracker',
-            'active_minutes_tracker', 'distance_tracker', 'custom_tracker',
-            'budget', 'stocks', 'opnv', 'news', 'tagesbriefing'
-        }
-        # Allow both exact match and pattern match for extensibility
-        if v not in allowed_widgets:
+        if v not in ALLOWED_WIDGETS:
             raise ValueError(f"Unknown widget type: {v}")
         return v
 
 def validate_widget_type(widget_id: str) -> None:
     """Validate widget_id is a known type."""
-    allowed_widgets = {
-        'weather_summary', 'party_recommendations', 'health_insights',
-        'meal_suggestions', 'protein_tracker', 'carbs_tracker',
-        'water_tracker', 'steps_tracker', 'sleep_tracker', 'weight_tracker',
-        'body_fat_tracker', 'heart_rate_tracker', 'mood_tracker',
-        'stress_tracker', 'screen_time_tracker', 'medications_tracker',
-        'tasks', 'calendar', 'quick_notes', 'fat_tracker', 'calorie_tracker',
-        'fiber_tracker', 'sugar_tracker', 'caffeine_tracker',
-        'active_minutes_tracker', 'distance_tracker', 'custom_tracker',
-        'budget', 'stocks', 'opnv', 'news', 'tagesbriefing'
-    }
-    if widget_id not in allowed_widgets:
+    if widget_id not in ALLOWED_WIDGETS:
         raise HTTPException(
             status_code=400,
             detail=f"Unknown widget type: {widget_id}"
-        )
-    if len(widget_id) > 100:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Widget type too long: {len(widget_id)} chars"
         )
 
 @router.get("/{widget_id}/data")

@@ -4,17 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
-import 'package:widgetly/features/dashboard/domain/dashboard.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
-import 'package:widgetly/features/widgets/framework/widget_providers.dart';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
-import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
-import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart';
 
 export 'widget_catalog.dart' show widgetRegistryProvider;
 
@@ -43,7 +38,7 @@ final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
 });
 
 // Undo/Redo history — bounded to prevent unbounded growth
-final _maxUndoHistory = 50;
+const _maxUndoHistory = 50;
 final undoHistoryProvider = StateProvider<List<List<WidgetInstance>>>((ref) => []);
 final redoHistoryProvider = StateProvider<List<List<WidgetInstance>>>((ref) => []);
 
@@ -65,10 +60,6 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     _loadWidgets();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   static List<WidgetInstance> _defaultWidgets() {
     return [

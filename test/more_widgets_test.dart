@@ -10,7 +10,6 @@ import 'package:widgetly/features/widgets/ui/types/mood/mood_tracker_widget.dart
 import 'package:widgetly/features/widgets/ui/types/tasks/tasks_widget.dart';
 import "package:widgetly/features/dashboard/ui/views/providers.dart";
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'test_helpers.dart';
 
 void main() {

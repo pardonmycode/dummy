@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show dashboardWidgetsProvider, widgetDataRepositoryProvider;
 import 'package:widgetly/features/widgets/framework/widget_providers.dart';
-import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
 
 /// Memoized data provider — caches the Future per widget instance
 /// so rebuilds don't trigger new fetches. Uses select to only watch
@@ -20,15 +19,6 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
   );
   final repository = ref.watch(widgetDataRepositoryProvider);
   var data = await repository.getData(instance.widgetType, instance.config);
-
-  // Apply schema migrations if needed
-  final migrationRegistry = ref.watch(widgetMigrationRegistryProvider);
-  final expectedVersion = getExpectedVersion(instance.widgetType);
-  data = await migrationRegistry.migrateData(
-    widgetType: instance.widgetType,
-    data: data,
-    targetVersion: expectedVersion,
-  );
 
   // Save to local cache
   final cache = ref.watch(widgetLocalCacheProvider);

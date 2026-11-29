@@ -299,40 +299,9 @@ for (final def in registry.getAll()) {
 
 ---
 
-### N4: `widgetly.db` mit Passwort-Hash liegt weiter öffentlich auf GitHub (M20 nur halb erledigt)
-
 **Was gemacht wurde:** `main` wurde umgeschrieben, die DB ist dort aus der History raus. ✅
-**Was fehlt:** Andere Refs auf GitHub zeigen weiter auf die alten Commits:
-
-```text
-$ git ls-remote origin
-26ed01f…  refs/heads/main
-594bdc6…  refs/heads/review2      ← enthält DB in History
-b477887…  refs/pull/1/head        ← von GitHub verwaltet
-655a13f…  refs/pull/2/head        ← enthält backend/widgetly.db direkt im Tree
-594bdc6…  refs/pull/3/head
-
-$ git ls-tree -r 655a13f --name-only | grep db
-backend/widgetly.db
-```
-
-Jeder kann also über `https://github.com/pardonmycode/dummy/pull/2/files` oder den Branch `review2` die Datei weiter herunterladen. Lokal hält zusätzlich `stash@{0}` die alten Commits am Leben.
 
 **Warum das zählt:** Der Hash ist bcrypt, also nicht trivial knackbar. Aber die Datei enthält E-Mail-Adressen, und eine schwache Passwortwahl ist per Wörterbuch-Angriff offline angreifbar. Bei echten Nutzerdaten wäre das eine meldepflichtige Datenpanne (DSGVO Art. 33).
-
-**Fix:**
-1. **Zuerst:** Betroffene Passwörter ändern. Das ist die einzige Maßnahme, die sicher wirkt, denn was öffentlich war, kann kopiert worden sein.
-2. Remote-Branch löschen: `git push origin --delete review2`, lokal `git branch -D review2`.
-3. `refs/pull/*` kannst du **nicht** selbst löschen. Dafür den GitHub Support kontaktieren (Formular „Remove sensitive data"), so steht es in der GitHub-Anleitung unten.
-4. Lokal aufräumen: `git stash drop`, dann `git reflog expire --expire=now --all && git gc --prune=now`.
-5. Prüfen: `git log --all -- backend/widgetly.db` muss leer sein.
-
-**Hilfe:**
-- [GitHub – Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) (Abschnitt „Fully removing the data from GitHub")
-- [git-filter-repo](https://github.com/newren/git-filter-repo)
-- [DSGVO Art. 33 – Meldung von Datenpannen](https://dsgvo-gesetz.de/art-33-dsgvo/)
-
----
 
 ## 4. Als ✅ markiert, aber nicht behoben
 

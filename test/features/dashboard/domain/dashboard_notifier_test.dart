@@ -32,17 +32,11 @@ void main() {
       expect(notifier.activeDashboard!.name, 'Mein Dashboard');
     });
 
-    test('can add a widget and undo', () {
+    test('can add a widget', () {
       final notifier = container.read(dashboardNotifierProvider.notifier);
       final initial = notifier.activeDashboard!.widgets.length;
 
       notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
-      expect(notifier.activeDashboard!.widgets.length, initial + 1);
-
-      notifier.undo();
-      expect(notifier.activeDashboard!.widgets.length, initial);
-
-      notifier.redo();
       expect(notifier.activeDashboard!.widgets.length, initial + 1);
     });
 
@@ -80,25 +74,6 @@ void main() {
       final newDash = await notifier.create('New Dashboard');
       notifier.setActive(newDash.id);
       expect(notifier.activeDashboard!.name, 'New Dashboard');
-    });
-
-    test('undo/redo is bounded to max steps', () {
-      final notifier = container.read(dashboardNotifierProvider.notifier);
-      final initial = notifier.activeDashboard!.widgets.length;
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'steps'));
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'water'));
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'protein'));
-
-      // Only last 3 should be undoable
-      notifier.undo();
-      notifier.undo();
-      notifier.undo();
-      expect(notifier.activeDashboard!.widgets.length, initial + 1);
-
-      // Fourth undo goes back to initial state
-      notifier.undo();
-      expect(notifier.activeDashboard!.widgets.length, initial);
     });
   });
 }

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
@@ -66,7 +65,7 @@ void showImportLayoutDialog(
                   break;
                 case Err(error: final e):
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(e ?? 'Ungültiges JSON-Format')),
+                    SnackBar(content: Text(e)),
                   );
                   break;
               }

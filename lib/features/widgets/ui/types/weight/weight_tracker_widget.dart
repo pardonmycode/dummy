@@ -94,7 +94,7 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           // Progress bar
           LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0).toDouble(),
-            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
           const SizedBox(height: 4),

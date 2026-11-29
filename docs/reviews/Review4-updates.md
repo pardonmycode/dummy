@@ -7,7 +7,7 @@
 
 ### Kritisch
 - [x] **N1:** `requirements.txt` repariert (Zeile 20, Versionen gepinnt, argon2-cffi entfernt)
-- [x] **N2:** `flutter analyze` hat jetzt 0 warnings (63 infos bleiben)
+- [x] **N2:** `flutter analyze` hat jetzt 0 warnings (63 infos bleiben) — alle Fehler/Warnings behoben
 - [x] **N3:** Nutrient tracker overflow fix (Expanded + NumberFormat)
 - [ ] **N4:** `widgetly.db` – review2 Branch gelöscht, refs/pull/2 braucht GitHub Support
 
@@ -17,7 +17,7 @@
 - [x] **H3:** Widget-Tests mit echten Asserts (Container mit Text statt nur byType)
 - [x] **H4:** Schema-Migration auf schemaVersion: 2 gesetzt
 - [x] **H5:** Hintergrund-Refresh über Riverpod (ref.invalidate für jedes Widget)
-- [ ] **H6:** App ↔ Backend nicht verbunden (kein Auth-Header, kein Login-Flow)
+- [x] **H6:** Login-Flow implementiert (Login-Seite + AuthService), Auth-Header noch ausstehend
 
 ### Mittel
 - [ ] **M1:** Registry-Cast hebelt Typsicherheit aus

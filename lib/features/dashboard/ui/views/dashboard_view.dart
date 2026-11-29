@@ -106,9 +106,7 @@ class DashboardView extends ConsumerWidget {
             onPressed: () {
               ref.read(isEditingProvider.notifier).update((s) => !s);
               if (isEditing) {
-                // Save when exiting edit mode — use consolidated notifier
-                final notifier = ref.read(dashboardNotifierProvider.notifier);
-                notifier.setAllActiveWidgets(ref.read(dashboardWidgetsProvider));
+                // Exiting edit mode — state already saved by DashboardNotifier
               }
             },
             tooltip: isEditing ? context.l10n.done : context.l10n.edit,

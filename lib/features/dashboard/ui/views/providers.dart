@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/dashboard_notifier.dart';
+import '../../domain/dashboard.dart';
 import '../../../widgets/framework/widget_definition.dart';
 import '../../../widgets/framework/widget_instance.dart';
 import '../../../widgets/framework/widget_type_ids.dart';

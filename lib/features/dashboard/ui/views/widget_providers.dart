@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/dashboard_notifier.dart';
 import 'providers.dart'
-    show activeDashboardProvider, mockDataProviderProvider;
+    show dashboardWidgetsProvider, mockDataProviderProvider;
 import '../../../widgets/framework/widget_providers.dart';
 import '../../../widgets/framework/widget_schema_migration.dart';
 
@@ -12,13 +11,8 @@ import '../../../widgets/framework/widget_schema_migration.dart';
 final widgetDataProvider = FutureProvider.autoDispose.family<
     Map<String, dynamic>?, String>((ref, instanceId) async {
   final instance = ref.watch(
-    dashboardNotifierProvider.select((asyncDashboards) {
-      final dashboards = asyncDashboards.value ?? [];
-      final active = dashboards.firstWhere(
-        (d) => d.id == ref.read(activeDashboardProvider),
-        orElse: () => dashboards.first,
-      );
-      return active.widgets.firstWhere(
+    dashboardWidgetsProvider.select((widgets) {
+      return widgets.firstWhere(
         (w) => w.id == instanceId,
         orElse: () => throw StateError('Widget $instanceId not found'),
       );
@@ -52,13 +46,8 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
 final widgetCacheDataProvider = FutureProvider.family<
     Map<String, dynamic>?, String>((ref, instanceId) async {
   final instance = ref.watch(
-    dashboardNotifierProvider.select((asyncDashboards) {
-      final dashboards = asyncDashboards.value ?? [];
-      final active = dashboards.firstWhere(
-        (d) => d.id == ref.read(activeDashboardProvider),
-        orElse: () => dashboards.first,
-      );
-      return active.widgets.firstWhere(
+    dashboardWidgetsProvider.select((widgets) {
+      return widgets.firstWhere(
         (w) => w.id == instanceId,
         orElse: () => throw StateError('Widget $instanceId not found'),
       );

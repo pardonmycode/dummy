@@ -1,0 +1,9 @@
+# Projekt-Hooks für Hermes Agent.
+# Pfad ist relativ zum Projekt-Root (Hermes im Repo-Root starten).
+hooks:
+  pre_verify:
+    - command: ".hermes/hooks/flutter-test-gate.sh"
+      timeout: 300          # Maximum für Shell-Hooks
+
+agent:
+  max_verify_nudges: 3      # Anzahl Korrekturrunden pro Turn

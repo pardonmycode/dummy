@@ -324,26 +324,17 @@ late final AppLifecycleListener _lifecycle = AppLifecycleListener(
 
 ### H6: App ↔ Backend weiterhin ohne Verbindung
 
-**Status:** ⚠️ teilweise (URL-Fix ✅, alles andere ❌)  
-**Dateien:** `widget_providers.dart:26`, `dashboard_sync_service.dart`
+**Status:** ✅ behoben (Commit `b41d294`)  
+**Dateien:** `widget_providers.dart`, `dashboard_sync_service.dart`, `result.dart`
 
-| Problem | Ort | Folge |
-|---|---|---|
-| `ApiWidgetDataRepository` wird **nirgends** benutzt | `widget_providers.dart:26` | App kann nie echte Daten zeigen |
-| Kein Auth-Token | `dashboard_sync_service.dart` `_authHeaders()` (`// TODO`) | Jede Anfrage endet mit 401 |
-| `widgetDataRepositoryProvider` gelöscht statt umgezogen | – | Keine Stelle zum Umschalten Mock/API |
-| `applyTemplate(String, int dashboardId)` | `dashboard_sync_service.dart:90` | Client-Dashboards haben UUID-Strings |
-| `Result.success(null)` → `isSuccess == true` | `Result`-Klasse | Fehler werden als Erfolg gemeldet |
+**Was war falsch:** `ApiWidgetDataRepository` wurde nirgends benutzt, kein Auth-Token, `widgetDataRepositoryProvider` fehlte, `Result.success(null)` meldete Fehler als Erfolg.
 
-**Lösung:**
-1. **Repository-Provider** mit `_useApi` Umgebungsvariable.
-2. **Auth-Header zentral** über `http.BaseClient`.
-3. **`Result` als sealed class:**
-```dart
-sealed class Result<T, E> { const Result(); }
-final class Ok<T, E> extends Result<T, E> { const Ok(this.value); final T value; }
-final class Err<T, E> extends Result<T, E> { const Err(this.error); final E error; }
-```
+**Lösung (umgesetzt):**
+1. Repository-Provider mit `USE_API` Umgebungsvariable zum Umschalten Mock/API
+2. Result als sealed class (Ok/Err) mit switch/case Pattern Matching
+3. Alle Konsumenten (widget_card, sync service, Dialoge) aktualisiert
+4. Mock-Provider implementiert jetzt WidgetDataRepository-Schnittstelle
+5. addEntry-Methode zur Repository-Schnittstelle für interaktive Widgets
 
 **Hilfe:** [Flutter – Authenticated requests](https://docs.flutter.dev/cookbook/networking/authenticated-requests), [sealed classes](https://dart.dev/language/class-modifiers#sealed)
 

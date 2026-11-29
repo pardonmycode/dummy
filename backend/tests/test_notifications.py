@@ -136,7 +136,7 @@ class TestNotificationEndpoints:
 
     def test_get_notifications_empty(self):
         response = client.get(
-            "/api/notifications/notifications",
+            "/api/notifications",
             headers={"Authorization": f"Bearer {self.token}"},
         )
         assert response.status_code == 200
@@ -173,14 +173,14 @@ class TestNotificationEndpoints:
 
         # Then mark it read
         response = client.post(
-            f"/api/notifications/notifications/{notif_id}/read",
+            f"/api/notifications/{notif_id}/read",
             headers={"Authorization": f"Bearer {self.token}"},
         )
         assert response.status_code == 200
 
     def test_mark_all_notifications_read(self):
         response = client.post(
-            "/api/notifications/notifications/read-all",
+            "/api/notifications/read-all",
             headers={"Authorization": f"Bearer {self.token}"},
         )
         assert response.status_code == 200

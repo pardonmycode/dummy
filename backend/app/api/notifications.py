@@ -103,7 +103,7 @@ def get_user_preferences(db: Session, user_id: int) -> dict:
 
 
 # In-app notification endpoints
-@router.get("/notifications", response_model=dict)
+@router.get("", response_model=dict)
 async def list_notifications(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -122,7 +122,7 @@ async def list_notifications(
     }
 
 
-@router.post("/notifications/{notification_id}/read")
+@router.post("/{notification_id}/read")
 async def mark_notification_read(
     notification_id: int,
     db: Session = Depends(get_db),
@@ -140,7 +140,7 @@ async def mark_notification_read(
     return {"status": "ok"}
 
 
-@router.post("/notifications/read-all")
+@router.post("/read-all")
 async def mark_all_notifications_read(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -154,7 +154,7 @@ async def mark_all_notifications_read(
     return {"status": "ok"}
 
 
-@router.delete("/notifications/{notification_id}")
+@router.delete("/{notification_id}")
 async def delete_notification(
     notification_id: int,
     db: Session = Depends(get_db),

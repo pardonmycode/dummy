@@ -253,15 +253,6 @@ async def submit_widget_job(widget_id: str, db: Session = Depends(get_db), user=
     return {"job_id": job_id, "status": "submitted"}
 
 
-@router.get("/jobs/{job_id}")
-async def get_job_status(job_id: str, user=Depends(get_current_user)):
-    """Get the status of a widget job."""
-    job = job_queue.get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
-    return job.to_dict()
-
-
 @router.get("/jobs")
 async def list_user_jobs(user=Depends(get_current_user)):
     """List recent jobs for the user."""
@@ -273,3 +264,12 @@ async def list_user_jobs(user=Depends(get_current_user)):
 async def get_queue_stats(user=Depends(get_current_user)):
     """Get queue statistics."""
     return {"pending_jobs": job_queue.queue_size()}
+
+
+@router.get("/jobs/{job_id}")
+async def get_job_status(job_id: str, user=Depends(get_current_user)):
+    """Get the status of a widget job."""
+    job = job_queue.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job.to_dict()

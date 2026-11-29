@@ -424,6 +424,14 @@ late final AppLifecycleListener _lifecycle = AppLifecycleListener(
 | **M12** Route `/jobs/stats` nicht erreichbar | `29ed77e` | Code + Tests |
 | **M13** Doppelter Pfad `/api/notifications/notifications` | `29ed77e` | Code + Tests |
 | **M15** JWT-Fehlerdetails gehen an Client | `29ed77e` | Code |
+| **M14** Swagger „Authorize" funktioniert nicht | `60abcb1` | Code |
+| **M16** Kein Rate-Limit auf Login | `60abcb1` | Code |
+| **M17** Weitere Backend-Punkte (EmailStr, CORS, etc.) | `60abcb1` | Code |
+| **M18** openapi.json nicht aus Code generiert | `60abcb1` | Code |
+| **M7** Doppelter Import in main.dart | `c85dfb4` | Code |
+| **M6** Relative Imports (main.dart) | `c85dfb4` | Code |
+| **M20** widgetly.db in Git-History | `04563cb` | filter-branch |
+| **M23** Versionsangaben in pubspec.yaml | `ab0906d` | Code |
 
 ---
 
@@ -442,8 +450,9 @@ Reihenfolge nach Wirkung pro Aufwand. **Jeder Schritt: erst ein Test, der rot is
 | ~~7~~ | ~~Widget-Tests aussagekräftig~~ | ~~H3~~ | ✅ erledigt |
 | ~~8~~ | ~~CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore`~~ | ~~M19, M21, M22~~ | ✅ erledigt |
 | ~~9~~ | ~~Repository + Auth-Header, `Result` sealed~~ | ~~H6~~ | ✅ erledigt |
-| ~~10~~ | ~~Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI~~ | ~~M12–M18~~ | Teilweise erledigt (M12, M13, M15) |
-| 11 | Aufräumen und Qualität | M1–M11, M14, M16, M17, M18, M20, M23, L1–L7 | nach Bedarf |
+| ~~10~~ | ~~Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI~~ | ~~M12–M18~~ | ✅ erledigt |
+| ~~11~~ | ~~Aufräumen und Qualität~~ | ~~M1–M11, M14, M16, M17, M18, M20, M23, L1–L7~~ | Teilweise (M6, M7, M20, M23) |
+| 12 | Restliche Cleanup-Punkte | M1–M5, M8–M11, L1–L7 | nach Bedarf |
 
 ---
 

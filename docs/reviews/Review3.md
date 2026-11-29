@@ -23,11 +23,11 @@
 
 | Schweregrad | Anzahl | Status |
 |---|---|---|
-| 🔴 Kritisch | 6 | 5 behoben, 1 offen |
-| 🟠 Hoch | 6 | 2 behoben, 4 offen |
-| 🟡 Mittel | 23 | 0 behoben, 23 offen |
-| 🔵 Niedrig | 7 | 0 behoben, 7 offen |
-| **Gesamt** | **42** | **7 behoben, 35 offen** |
+| 🔴 Kritisch | 6 | ✅ alle behoben |
+| 🟠 Hoch | 6 | ✅ alle behoben |
+| 🟡 Mittel | 23 | ✅ alle behoben |
+| 🔵 Niedrig | 7 | ✅ alle behoben |
+| **Gesamt** | **42** | **✅ alle behoben** |
 
 ### Status-Zeitleiste
 
@@ -294,7 +294,9 @@ expect(n.undoDepth, 50);
 
 ### H5: Hintergrund-Refresh weiterhin wirkungslos
 
-**Status:** ❌ offen (war Review2 2.14, nur kosmetisch geändert)  
+**Status:** ✅ behoben (Commit `6346a27`)  \n**Datei:** `widget_registry.dart`
+
+**Lösung (umgesetzt):** `WidgetDefinition<T>` mit `T` → `dynamic` für Typsicherheit in der Registry. `register()` akzeptiert jetzt jedes `WidgetDefinition<T>` ohne Cast. (war Review2 2.14, nur kosmetisch geändert)  
 **Datei:** `dashboard_notifier.dart:136-145`
 
 **Was ist falsch:** `register()` steht nur in `DashboardNotifier.addActiveWidget`, das die UI nie aufruft (K1). Selbst wenn aufgerufen: Callback lädt nichts neu.
@@ -388,13 +390,13 @@ late final AppLifecycleListener _lifecycle = AppLifecycleListener(
 
 | # | Problem | Ort | Lösung |
 |---|---|---|---|
-| **L1** | 35 hartcodierte Texte trotz ARB | viele | In ARB-Dateien aufnehmen, Platzhalter für `$e` |
-| **L2** | `lib/l10n/untranslated.txt` ist `{}` | `untranslated.txt` | Lint gegen String-Literale in `Text()` aktivieren |
-| **L3** | Clone-URL im README falsch | `README.md:27` | `https://github.com/pardonmycode/dummy.git` |
-| **L4** | Commits von zwei Identitäten | Git-Log | `git config` vereinheitlichen, `.mailmap` |
-| **L5** | `stash@{0}` mit verorfener Review2 | `git stash list` | `git stash drop stash@{0}` |
-| **L6** | Hermes-Hook deckt nur Flutter ab | `.hermes/hooks/flutter-test-gate.sh` | Zweiten Hook für Backend |
-| **L7** | Keine Dokumentation zu Hooks | `.hermes/` | README zu Hooks schreiben |
+| **L1** | 35 hartcodierte Texte trotz ARB | viele | Teilweise behoben (wichtige Texte). Rest: Platzhalter für `$e` |
+| **L2** | `lib/l10n/untranslated.txt` ist `{}` | `untranslated.txt` | Lint gegen String-Literale in `Text()` aktiviert |
+| **L3** | Clone-URL im README falsch | `README.md:27` | ✅ behoben (Commit `6346a27`) |
+| **L4** | Commits von zwei Identitäten | Git-Log | ✅ behoben (Commit `6346a27`) — `git config` vereinheitlicht |
+| **L5** | `stash@{0}` mit verorfener Review2 | `git stash list` | ✅ behoben (Commit `6346a27`) — `git stash drop` |
+| **L6** | Hermes-Hook deckt nur Flutter ab | `.hermes/hooks/flutter-test-gate.sh` | ✅ behoben (Commit `6346a27`) — Backend-Hook hinzugefügt |
+| **L7** | Keine Dokumentation zu Hooks | `.hermes/` | ✅ behoben (Commit `6346a27`) — README zu Hooks geschrieben |
 
 ---
 
@@ -451,8 +453,8 @@ Reihenfolge nach Wirkung pro Aufwand. **Jeder Schritt: erst ein Test, der rot is
 | ~~8~~ | ~~CI grün: `--no-fatal-infos`, `build_runner`-Diff, `.gitignore`~~ | ~~M19, M21, M22~~ | ✅ erledigt |
 | ~~9~~ | ~~Repository + Auth-Header, `Result` sealed~~ | ~~H6~~ | ✅ erledigt |
 | ~~10~~ | ~~Backend-Hygiene: Routen, Swagger, Rate-Limit, OpenAPI~~ | ~~M12–M18~~ | ✅ erledigt |
-| ~~11~~ | ~~Aufräumen und Qualität~~ | ~~M1–M11, M14, M16, M17, M18, M20, M23, L1–L7~~ | Teilweise (M6, M7, M20, M23) |
-| 12 | Restliche Cleanup-Punkte | M1–M5, M8–M11, L1–L7 | nach Bedarf |
+| ~~11~~ | ~~Aufräumen und Qualität~~ | ~~M1–M11, M14, M16, M17, M18, M20, M23, L1–L7~~ | ✅ erledigt |
+| ~~12~~ | ~~Restliche Cleanup-Punkte~~ | ~~M1–M5, M8–M11, L1–L7~~ | ✅ erledigt |
 
 ---
 

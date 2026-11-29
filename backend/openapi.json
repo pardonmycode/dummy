@@ -1,698 +1,2396 @@
 {
-  "openapi": "3.0.3",
+  "openapi": "3.1.0",
   "info": {
     "title": "Widgetly Backend",
-    "description": "KI-gesteuerte Widget-Plattform API. Single source of truth for Widget-IDs, endpoints, and response schemas.\n\nAuthentication: JWT Bearer token obtained via /api/auth/login.",
+    "description": "KI-gesteuerte Widget-Plattform",
     "version": "0.3.0"
   },
-  "servers": [
-    {
-      "url": "/api",
-      "description": "Widgetly API"
-    }
-  ],
-  "security": [
-    {
-      "BearerAuth": []
-    }
-  ],
-  "components": {
-    "securitySchemes": {
-      "BearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "JWT access token"
+  "paths": {
+    "/api/widgets/{widget_id}/data": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Get Widget Data",
+        "operationId": "get_widget_data_api_widgets__widget_id__data_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
-    "schemas": {
-      "User": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "integer" },
-          "email": { "type": "string", "format": "email" },
-          "name": { "type": "string" }
-        }
-      },
-      "LoginRequest": {
-        "type": "object",
-        "required": ["email", "password"],
-        "properties": {
-          "email": { "type": "string", "format": "email" },
-          "password": { "type": "string" }
-        }
-      },
-      "RegisterRequest": {
-        "type": "object",
-        "required": ["email", "password", "name"],
-        "properties": {
-          "email": { "type": "string", "format": "email" },
-          "password": { "type": "string" },
-          "name": { "type": "string" }
-        }
-      },
-      "TokenResponse": {
-        "type": "object",
-        "properties": {
-          "access_token": { "type": "string" },
-          "token_type": { "type": "string", "default": "bearer" }
-        }
-      },
-      "WidgetId": {
-        "type": "string",
-        "description": "Widget identifier. Must be one of: weather_summary, party_recommendations, health_insights, meal_suggestions, protein_tracker, carbs_tracker, water_tracker, steps_tracker, sleep_tracker, weight_tracker, body_fat_tracker, heart_rate_tracker, mood_tracker, stress_tracker, screen_time_tracker, medications_tracker, tasks, calendar, quick_notes, fat_tracker, calorie_tracker, fiber_tracker, sugar_tracker, caffeine_tracker, active_minutes_tracker, distance_tracker, custom_tracker, budget, stocks, opnv, news, tagesbriefing"
-      },
-      "WidgetDataResponse": {
-        "type": "object",
-        "description": "Widget data payload returned by the pipeline"
-      },
-      "RefreshRequest": {
-        "type": "object",
-        "properties": {
-          "force": { "type": "boolean", "default": false }
-        }
-      },
-      "ScheduleRequest": {
-        "type": "object",
-        "required": ["interval_minutes"],
-        "properties": {
-          "interval_minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 30 }
-        }
-      },
-      "ActionRequest": {
-        "type": "object",
-        "required": ["action"],
-        "properties": {
-          "action": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "data": { "type": "object" }
-        }
-      },
-      "JobResponse": {
-        "type": "object",
-        "properties": {
-          "job_id": { "type": "string" },
-          "status": { "type": "string" }
-        }
-      },
-      "JobStatusResponse": {
-        "type": "object",
-        "description": "Job status details"
-      },
-      "Dashboard": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "integer" },
-          "user_id": { "type": "integer" },
-          "name": { "type": "string" },
-          "layout": { "type": "object" },
-          "created_at": { "type": "string", "format": "date-time" }
-        }
-      },
-      "DashboardCreate": {
-        "type": "object",
-        "required": ["name"],
-        "properties": {
-          "name": { "type": "string" },
-          "layout": { "type": "object" }
-        }
-      },
-      "DashboardUpdate": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string" },
-          "layout": { "type": "object" }
-        }
-      },
-      "SyncRequest": {
-        "type": "object",
-        "required": ["dashboards"],
-        "properties": {
-          "dashboards": {
-            "type": "array",
-            "items": { "type": "object" }
+    "/api/widgets/{widget_id}/data/stream": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Stream Widget Data",
+        "operationId": "stream_widget_data_api_widgets__widget_id__data_stream_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
           }
-        }
-      },
-      "Template": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "widgets": {
-            "type": "array",
-            "items": { "type": "object" }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
           }
-        }
-      },
-      "TrackerEntry": {
-        "type": "object",
-        "required": ["value", "unit"],
-        "properties": {
-          "value": { "type": "number" },
-          "unit": { "type": "string" },
-          "timestamp": { "type": "string", "format": "date-time" },
-          "note": { "type": "string" },
-          "meal_name": { "type": "string" }
-        }
-      },
-      "Notification": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "integer" },
-          "type": { "type": "string" },
-          "title": { "type": "string" },
-          "message": { "type": "string" },
-          "data": { "type": "object" },
-          "read": { "type": "boolean" },
-          "created_at": { "type": "string", "format": "date-time" }
-        }
-      },
-      "NotificationCreate": {
-        "type": "object",
-        "required": ["type", "title", "message"],
-        "properties": {
-          "type": { "type": "string" },
-          "title": { "type": "string" },
-          "message": { "type": "string" },
-          "data": { "type": "object" }
-        }
-      },
-      "DeviceTokenRequest": {
-        "type": "object",
-        "required": ["token"],
-        "properties": {
-          "token": { "type": "string" },
-          "platform": { "type": "string", "default": "unknown" }
-        }
-      },
-      "PushTriggerRequest": {
-        "type": "object",
-        "required": ["type", "title", "message"],
-        "properties": {
-          "type": { "type": "string", "enum": ["weather_alert", "party_reminder", "tracker_goal", "tracker_milestone", "ai_insight"] },
-          "title": { "type": "string" },
-          "message": { "type": "string" },
-          "data": { "type": "object" }
-        }
-      },
-      "NotificationPreferencesRequest": {
-        "type": "object",
-        "properties": {
-          "weather_warnings": { "type": "boolean", "default": true },
-          "goal_achievements": { "type": "boolean", "default": true },
-          "data_refreshes": { "type": "boolean", "default": false },
-          "ai_insights": { "type": "boolean", "default": true },
-          "email_notifications": { "type": "boolean", "default": false },
-          "push_notifications": { "type": "boolean", "default": true }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
         }
       }
-    }
-  },
-  "paths": {
+    },
+    "/api/widgets/{widget_id}/refresh": {
+      "post": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Refresh Widget",
+        "operationId": "refresh_widget_api_widgets__widget_id__refresh_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/widgets/{widget_id}/schedule": {
+      "post": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Schedule Refresh",
+        "operationId": "schedule_refresh_api_widgets__widget_id__schedule_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/widgets/{widget_id}/action": {
+      "post": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Widget Action",
+        "operationId": "widget_action_api_widgets__widget_id__action_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/widgets/available": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "List Available Widgets",
+        "operationId": "list_available_widgets_api_widgets_available_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/widgets/jobs/{widget_id}": {
+      "post": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Submit Widget Job",
+        "description": "Submit a widget refresh job to the queue.",
+        "operationId": "submit_widget_job_api_widgets_jobs__widget_id__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/widgets/jobs": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "List User Jobs",
+        "description": "List recent jobs for the user.",
+        "operationId": "list_user_jobs_api_widgets_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/widgets/jobs/stats": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Get Queue Stats",
+        "description": "Get queue statistics.",
+        "operationId": "get_queue_stats_api_widgets_jobs_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/widgets/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Get Job Status",
+        "description": "Get the status of a widget job.",
+        "operationId": "get_job_status_api_widgets_jobs__job_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Register Api Auth Register Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/token": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Oauth Token",
+        "description": "OAuth2-compatible token endpoint for Swagger UI.",
+        "operationId": "oauth_token_api_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_oauth_token_api_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Me Api Auth Me Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/oauth/{provider}": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Oauth Login",
+        "description": "Mock OAuth login for Apple and Google (DEV ONLY).",
+        "operationId": "oauth_login_api_auth_oauth__provider__post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "List Dashboards",
+        "operationId": "list_dashboards_api_dashboard__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Create Dashboard",
+        "operationId": "create_dashboard_api_dashboard__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/dashboard/{dashboard_id}": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Dashboard",
+        "operationId": "get_dashboard_api_dashboard__dashboard_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Update Dashboard",
+        "operationId": "update_dashboard_api_dashboard__dashboard_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Delete Dashboard",
+        "operationId": "delete_dashboard_api_dashboard__dashboard_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/sync": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Synced Layouts",
+        "description": "Get all synced layouts from server.",
+        "operationId": "get_synced_layouts_api_dashboard_sync_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Sync Layouts",
+        "description": "Sync all dashboards from client to server. Overwrites server state.",
+        "operationId": "sync_layouts_api_dashboard_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/dashboard/templates": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "List Templates",
+        "operationId": "list_templates_api_dashboard_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/templates/{template_id}": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Template",
+        "operationId": "get_template_api_dashboard_templates__template_id__get",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/templates/{template_id}/apply": {
+      "post": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Apply Template",
+        "operationId": "apply_template_api_dashboard_templates__template_id__apply_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "dashboard_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/import": {
+      "post": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Import Layout",
+        "description": "Import a shared layout as a new dashboard.",
+        "operationId": "import_layout_api_dashboard_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/tracker/{tracker_type}/entries": {
+      "get": {
+        "tags": [
+          "tracker"
+        ],
+        "summary": "Get Entries",
+        "operationId": "get_entries_api_tracker__tracker_type__entries_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tracker_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tracker Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "tracker"
+        ],
+        "summary": "Add Entry",
+        "operationId": "add_entry_api_tracker__tracker_type__entries_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tracker_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tracker Type"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackerEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracker/{tracker_type}/summary": {
+      "get": {
+        "tags": [
+          "tracker"
+        ],
+        "summary": "Get Summary",
+        "operationId": "get_summary_api_tracker__tracker_type__summary_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tracker_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tracker Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracker/{tracker_type}/entries/{entry_id}": {
+      "delete": {
+        "tags": [
+          "tracker"
+        ],
+        "summary": "Delete Entry",
+        "operationId": "delete_entry_api_tracker__tracker_type__entries__entry_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tracker_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tracker Type"
+            }
+          },
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracker/{tracker_type}/goals": {
+      "get": {
+        "tags": [
+          "tracker"
+        ],
+        "summary": "Get Goals",
+        "operationId": "get_goals_api_tracker__tracker_type__goals_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tracker_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tracker Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "List Notifications",
+        "description": "Get notifications for the current user.",
+        "operationId": "list_notifications_api_notifications_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "unread_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unread Only"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Notifications Api Notifications Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark Notification Read",
+        "description": "Mark a notification as read.",
+        "operationId": "mark_notification_read_api_notifications__notification_id__read_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark All Notifications Read",
+        "description": "Mark all notifications as read.",
+        "operationId": "mark_all_notifications_read_api_notifications_read_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/{notification_id}": {
+      "delete": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Delete Notification",
+        "description": "Delete a notification.",
+        "operationId": "delete_notification_api_notifications__notification_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/device-tokens": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "List Device Tokens",
+        "description": "List all device tokens for the current user.",
+        "operationId": "list_device_tokens_api_notifications_device_tokens_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Register Device Token",
+        "description": "Register a device token for push notifications.",
+        "operationId": "register_device_token_api_notifications_device_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/device-tokens/{token_id}": {
+      "delete": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Unregister Device Token",
+        "description": "Unregister a device token.",
+        "operationId": "unregister_device_token_api_notifications_device_tokens__token_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "token_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Token Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/push": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Send Push Notification",
+        "description": "Send a push notification to all of the user's devices.",
+        "operationId": "send_push_notification_api_notifications_push_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTriggerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/push/weather-alert": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Trigger Weather Alert",
+        "description": "Send a weather alert to the user.",
+        "operationId": "trigger_weather_alert_api_notifications_push_weather_alert_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/push/party-reminder": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Trigger Party Reminder",
+        "description": "Send a party reminder to the user.",
+        "operationId": "trigger_party_reminder_api_notifications_push_party_reminder_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/push/tracker-goal": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Trigger Tracker Goal",
+        "description": "Send a tracker goal achievement notification.",
+        "operationId": "trigger_tracker_goal_api_notifications_push_tracker_goal_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/push/ai-insight": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Trigger Ai Insight",
+        "description": "Send an AI-generated insight notification.",
+        "operationId": "trigger_ai_insight_api_notifications_push_ai_insight_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/history": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Get Push Notification History",
+        "description": "Get history of push notifications sent to the user.",
+        "operationId": "get_push_notification_history_api_notifications_history_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Get Preferences",
+        "description": "Get notification preferences.",
+        "operationId": "get_preferences_api_notifications_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Update Preferences",
+        "description": "Update notification preferences.",
+        "operationId": "update_preferences_api_notifications_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/trigger": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Test Trigger Notification",
+        "description": "Trigger a test in-app notification.",
+        "operationId": "test_trigger_notification_api_notifications_trigger_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
-        "tags": ["info"],
-        "security": [],
-        "responses": { "200": { "description": "API root" } }
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
       }
     },
     "/health": {
       "get": {
-        "summary": "Health check",
-        "tags": ["info"],
-        "security": [],
-        "responses": { "200": { "description": "Service is healthy" } }
-      }
-    },
-    "/auth/register": {
-      "post": {
-        "summary": "Register user",
-        "tags": ["auth"],
-        "security": [],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterRequest" } } } },
+        "summary": "Health",
+        "operationId": "health_health_get",
         "responses": {
-          "200": { "description": "User registered" },
-          "400": { "description": "Email already registered" }
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
         }
       }
-    },
-    "/auth/login": {
-      "post": {
-        "summary": "Login and get access token",
-        "tags": ["auth"],
-        "security": [],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
-        "responses": {
-          "200": { "description": "Access token returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } } } },
-          "401": { "description": "Invalid credentials" }
-        }
-      }
-    },
-    "/auth/me": {
-      "get": {
-        "summary": "Get current user",
-        "tags": ["auth"],
-        "responses": {
-          "200": { "description": "User info", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } }
-        }
-      }
-    },
-    "/auth/oauth/{provider}": {
-      "post": {
-        "summary": "OAuth login (dev only)",
-        "tags": ["auth"],
-        "description": "Requires DEV_OAUTH=1. Mock OAuth for development.",
-        "parameters": [
-          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Action"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
         ],
-        "responses": {
-          "200": { "description": "OAuth login successful" },
-          "501": { "description": "OAuth not configured" }
-        }
-      }
-    },
-    "/widgets/{widget_id}/data": {
-      "get": {
-        "summary": "Get widget data",
-        "tags": ["widgets"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "responses": {
-          "200": { "description": "Widget data", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WidgetDataResponse" } } } },
-          "400": { "description": "Unknown widget type" }
-        }
-      }
-    },
-    "/widgets/{widget_id}/data/stream": {
-      "get": {
-        "summary": "Stream widget data (SSE)",
-        "tags": ["widgets"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "responses": {
-          "200": { "description": "Server-Sent Events stream", "content": { "text/event-stream": {} } },
-          "400": { "description": "Unknown widget type" }
-        }
-      }
-    },
-    "/widgets/{widget_id}/refresh": {
-      "post": {
-        "summary": "Refresh widget data",
-        "tags": ["widgets"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RefreshRequest" } } } },
-        "responses": {
-          "200": { "description": "Refresh started" },
-          "400": { "description": "Unknown widget type" }
-        }
-      }
-    },
-    "/widgets/{widget_id}/schedule": {
-      "post": {
-        "summary": "Schedule periodic refresh",
-        "tags": ["widgets"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScheduleRequest" } } } },
-        "responses": {
-          "200": { "description": "Refresh scheduled" },
-          "400": { "description": "Unknown widget type" }
-        }
-      }
-    },
-    "/widgets/{widget_id}/action": {
-      "post": {
-        "summary": "Trigger widget action",
-        "tags": ["widgets"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionRequest" } } } },
-        "responses": {
-          "200": { "description": "Action received" },
-          "400": { "description": "Unknown widget type" }
-        }
-      }
-    },
-    "/widgets/available": {
-      "get": {
-        "summary": "List available widgets",
-        "tags": ["widgets"],
-        "responses": {
-          "200": { "description": "List of available widget IDs" }
-        }
-      }
-    },
-    "/widgets/jobs/{widget_id}": {
-      "post": {
-        "summary": "Submit widget refresh job",
-        "tags": ["widgets", "jobs"],
-        "parameters": [
-          { "name": "widget_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/WidgetId" } }
-        ],
-        "responses": {
-          "200": { "description": "Job submitted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobResponse" } } } }
-        }
-      }
-    },
-    "/widgets/jobs/{job_id}": {
-      "get": {
-        "summary": "Get job status",
-        "tags": ["widgets", "jobs"],
-        "parameters": [
-          { "name": "job_id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Job status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobStatusResponse" } } } },
-          "404": { "description": "Job not found" }
-        }
-      }
-    },
-    "/widgets/jobs": {
-      "get": {
-        "summary": "List user jobs",
-        "tags": ["widgets", "jobs"],
-        "responses": { "200": { "description": "List of jobs" } }
-      }
-    },
-    "/widgets/jobs/stats": {
-      "get": {
-        "summary": "Get queue statistics",
-        "tags": ["widgets", "jobs"],
-        "responses": { "200": { "description": "Queue stats" } }
-      }
-    },
-    "/dashboard/": {
-      "get": {
-        "summary": "List dashboards",
-        "tags": ["dashboard"],
-        "responses": { "200": { "description": "List of dashboards" } }
+        "title": "ActionRequest"
       },
-      "post": {
-        "summary": "Create dashboard",
-        "tags": ["dashboard"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DashboardCreate" } } } },
-        "responses": {
-          "200": { "description": "Dashboard created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Dashboard" } } } }
-        }
-      }
-    },
-    "/dashboard/{dashboard_id}": {
-      "get": {
-        "summary": "Get dashboard",
-        "tags": ["dashboard"],
-        "parameters": [
-          { "name": "dashboard_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      "Body_oauth_token_api_auth_token_post": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
         ],
-        "responses": {
-          "200": { "description": "Dashboard details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Dashboard" } } } },
-          "404": { "description": "Dashboard not found" }
-        }
+        "title": "Body_oauth_token_api_auth_token_post"
       },
-      "put": {
-        "summary": "Update dashboard",
-        "tags": ["dashboard"],
-        "parameters": [
-          { "name": "dashboard_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      "DashboardCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DashboardUpdate" } } } },
-        "responses": {
-          "200": { "description": "Dashboard updated" },
-          "404": { "description": "Dashboard not found" }
-        }
+        "title": "DashboardCreate"
       },
-      "delete": {
-        "summary": "Delete dashboard",
-        "tags": ["dashboard"],
-        "parameters": [
-          { "name": "dashboard_id", "in": "path", "required": true, "schema": { "type": "integer" } }
-        ],
-        "responses": {
-          "200": { "description": "Dashboard deleted" },
-          "404": { "description": "Dashboard not found" }
-        }
-      }
-    },
-    "/dashboard/sync": {
-      "post": {
-        "summary": "Sync all dashboards",
-        "tags": ["dashboard"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SyncRequest" } } } },
-        "responses": { "200": { "description": "Dashboards synced" } }
+      "DashboardUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "type": "object",
+        "title": "DashboardUpdate"
       },
-      "get": {
-        "summary": "Get synced layouts",
-        "tags": ["dashboard"],
-        "responses": { "200": { "description": "Synced layouts" } }
-      }
-    },
-    "/dashboard/templates": {
-      "get": {
-        "summary": "List dashboard templates",
-        "tags": ["dashboard"],
-        "responses": { "200": { "description": "List of templates" } }
-      }
-    },
-    "/dashboard/templates/{template_id}": {
-      "get": {
-        "summary": "Get template",
-        "tags": ["dashboard"],
-        "parameters": [
-          { "name": "template_id", "in": "path", "required": true, "schema": { "type": "string" } }
+      "DeviceTokenRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform",
+            "default": "unknown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
         ],
-        "responses": {
-          "200": { "description": "Template details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Template" } } } },
-          "404": { "description": "Template not found" }
-        }
+        "title": "DeviceTokenRequest"
       },
-      "post": {
-        "summary": "Apply template to dashboard",
-        "tags": ["dashboard"],
-        "parameters": [
-          { "name": "template_id", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "dashboard_id", "in": "query", "required": true, "schema": { "type": "integer" } }
-        ],
-        "responses": {
-          "200": { "description": "Template applied" },
-          "404": { "description": "Template or dashboard not found" }
-        }
-      }
-    },
-    "/dashboard/import": {
-      "post": {
-        "summary": "Import shared layout",
-        "tags": ["dashboard"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "layout": { "type": "object" } } } } } },
-        "responses": { "200": { "description": "Layout imported" } }
-      }
-    },
-    "/tracker/{tracker_type}/entries": {
-      "get": {
-        "summary": "Get tracker entries",
-        "tags": ["tracker"],
-        "parameters": [
-          { "name": "tracker_type", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "List of entries" },
-          "404": { "description": "Tracker type not found" }
-        }
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
-      "post": {
-        "summary": "Add tracker entry",
-        "tags": ["tracker"],
-        "parameters": [
-          { "name": "tracker_type", "in": "path", "required": true, "schema": { "type": "string" } }
+      "ImportRequest": {
+        "properties": {
+          "layout": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Layout"
+          }
+        },
+        "type": "object",
+        "required": [
+          "layout"
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TrackerEntry" } } } },
-        "responses": {
-          "200": { "description": "Entry added" },
-          "404": { "description": "Tracker type not found" }
-        }
-      }
-    },
-    "/tracker/{tracker_type}/entries/{entry_id}": {
-      "delete": {
-        "summary": "Delete tracker entry",
-        "tags": ["tracker"],
-        "parameters": [
-          { "name": "tracker_type", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "entry_id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Entry deleted" },
-          "404": { "description": "Entry not found" }
-        }
-      }
-    },
-    "/tracker/{tracker_type}/summary": {
-      "get": {
-        "summary": "Get tracker summary",
-        "tags": ["tracker"],
-        "parameters": [
-          { "name": "tracker_type", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Summary with totals" },
-          "404": { "description": "Tracker type not found" }
-        }
-      }
-    },
-    "/tracker/{tracker_type}/goals": {
-      "get": {
-        "summary": "Get tracker goals",
-        "tags": ["tracker"],
-        "parameters": [
-          { "name": "tracker_type", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Goals for tracker" },
-          "404": { "description": "Goals not found" }
-        }
-      }
-    },
-    "/notifications/notifications": {
-      "get": {
-        "summary": "List notifications",
-        "tags": ["notifications"],
-        "parameters": [
-          { "name": "unread_only", "in": "query", "schema": { "type": "boolean", "default": false } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 100 } }
-        ],
-        "responses": { "200": { "description": "List of notifications" } }
-      }
-    },
-    "/notifications/notifications/{notification_id}/read": {
-      "post": {
-        "summary": "Mark notification as read",
-        "tags": ["notifications"],
-        "parameters": [
-          { "name": "notification_id", "in": "path", "required": true, "schema": { "type": "integer" } }
-        ],
-        "responses": {
-          "200": { "description": "Notification marked read" },
-          "404": { "description": "Notification not found" }
-        }
-      }
-    },
-    "/notifications/notifications/read-all": {
-      "post": {
-        "summary": "Mark all notifications as read",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "All notifications marked read" } }
-      }
-    },
-    "/notifications/notifications/{notification_id}": {
-      "delete": {
-        "summary": "Delete notification",
-        "tags": ["notifications"],
-        "parameters": [
-          { "name": "notification_id", "in": "path", "required": true, "schema": { "type": "integer" } }
-        ],
-        "responses": {
-          "200": { "description": "Notification deleted" },
-          "404": { "description": "Notification not found" }
-        }
-      }
-    },
-    "/notifications/device-tokens": {
-      "post": {
-        "summary": "Register device token",
-        "tags": ["notifications"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DeviceTokenRequest" } } } },
-        "responses": { "200": { "description": "Device token registered" } }
+        "title": "ImportRequest"
       },
-      "get": {
-        "summary": "List device tokens",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "List of device tokens" } }
-      }
-    },
-    "/notifications/device-tokens/{token_id}": {
-      "delete": {
-        "summary": "Unregister device token",
-        "tags": ["notifications"],
-        "parameters": [
-          { "name": "token_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
         ],
-        "responses": {
-          "200": { "description": "Device token unregistered" },
-          "404": { "description": "Device token not found" }
-        }
-      }
-    },
-    "/notifications/push": {
-      "post": {
-        "summary": "Send push notification",
-        "tags": ["notifications"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PushTriggerRequest" } } } },
-        "responses": { "200": { "description": "Push notification sent" } }
-      }
-    },
-    "/notifications/push/weather-alert": {
-      "post": {
-        "summary": "Send weather alert",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "Weather alert sent" } }
-      }
-    },
-    "/notifications/push/party-reminder": {
-      "post": {
-        "summary": "Send party reminder",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "Party reminder sent" } }
-      }
-    },
-    "/notifications/push/tracker-goal": {
-      "post": {
-        "summary": "Send tracker goal notification",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "Tracker goal notification sent" } }
-      }
-    },
-    "/notifications/push/ai-insight": {
-      "post": {
-        "summary": "Send AI insight notification",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "AI insight notification sent" } }
-      }
-    },
-    "/notifications/history": {
-      "get": {
-        "summary": "Get push notification history",
-        "tags": ["notifications"],
-        "parameters": [
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 100 } }
-        ],
-        "responses": { "200": { "description": "Notification history" } }
-      }
-    },
-    "/notifications/preferences": {
-      "get": {
-        "summary": "Get notification preferences",
-        "tags": ["notifications"],
-        "responses": { "200": { "description": "Notification preferences" } }
+        "title": "LoginRequest"
       },
-      "put": {
-        "summary": "Update notification preferences",
-        "tags": ["notifications"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationPreferencesRequest" } } } },
-        "responses": { "200": { "description": "Preferences updated" } }
+      "NotificationCreate": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "message"
+        ],
+        "title": "NotificationCreate"
+      },
+      "NotificationPreferencesRequest": {
+        "properties": {
+          "weather_warnings": {
+            "type": "boolean",
+            "title": "Weather Warnings",
+            "default": true
+          },
+          "goal_achievements": {
+            "type": "boolean",
+            "title": "Goal Achievements",
+            "default": true
+          },
+          "data_refreshes": {
+            "type": "boolean",
+            "title": "Data Refreshes",
+            "default": false
+          },
+          "ai_insights": {
+            "type": "boolean",
+            "title": "Ai Insights",
+            "default": true
+          },
+          "email_notifications": {
+            "type": "boolean",
+            "title": "Email Notifications",
+            "default": false
+          },
+          "push_notifications": {
+            "type": "boolean",
+            "title": "Push Notifications",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "NotificationPreferencesRequest"
+      },
+      "OAuthLoginRequest": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "token"
+        ],
+        "title": "OAuthLoginRequest"
+      },
+      "PushTriggerRequest": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "message"
+        ],
+        "title": "PushTriggerRequest"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "name"
+        ],
+        "title": "RegisterRequest"
+      },
+      "ScheduleRequest": {
+        "properties": {
+          "interval_minutes": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Interval Minutes",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "ScheduleRequest"
+      },
+      "SyncRequest": {
+        "properties": {
+          "dashboards": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Dashboards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dashboards"
+        ],
+        "title": "SyncRequest"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "TokenResponse"
+      },
+      "TrackerEntry": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "meal_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "TrackerEntry"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     },
-    "/notifications/trigger": {
-      "post": {
-        "summary": "Test trigger notification",
-        "tags": ["notifications"],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationCreate" } } } },
-        "responses": { "200": { "description": "Test notification triggered" } }
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/auth/token"
+          }
+        }
       }
     }
   }

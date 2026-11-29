@@ -13,4 +13,5 @@ alembic==1.13.2
 apscheduler==3.10.4
 slowapi==0.1.9
 pytest==8.3.2
-pytest-asyncio==0.24.0
+pytest-asyncio==0.24.0email-validator
+python-multipart

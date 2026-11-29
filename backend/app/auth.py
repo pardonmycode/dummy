@@ -1,19 +1,26 @@
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Form, Request
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 import jwt
 from jwt.exceptions import InvalidTokenError
 import bcrypt
 from sqlalchemy.orm import Session
+import logging
+from slowapi import Limiter
 
 from app.config import settings
 from app.models import User, get_db
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+
+# Rate limiter for auth endpoints
+auth_limiter = Limiter(key_func=lambda request: request.client.host)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
@@ -34,8 +41,7 @@ def decode_token(token: str) -> dict:
     try:
         return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except InvalidTokenError as e:
-        import logging
-        logging.getLogger(__name__).warning(f"JWT decode error: {e}")
+        logger.warning(f"JWT decode error: {e}")
         raise HTTPException(status_code=401, detail="Invalid token")
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
@@ -49,12 +55,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 class LoginRequest(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
 class RegisterRequest(BaseModel):
-    email: str
-    password: str
+    email: EmailStr
+    password: str = Field(..., min_length=8)
     name: str
 
 class TokenResponse(BaseModel):
@@ -77,10 +83,30 @@ async def register(request: RegisterRequest, db: Session = Depends(get_db)):
     db.refresh(user)
     return {"message": "User registered", "user_id": user.id}
 
+@router.post("/token")
+@auth_limiter.limit("5/minute")
+async def oauth_token(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    """OAuth2-compatible token endpoint for Swagger UI."""
+    user = db.query(User).filter(User.email == username).first()
+    if not user or not verify_password(password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    token = create_access_token(data={"sub": str(user.id), "email": user.email})
+    return {"access_token": token, "token_type": "bearer"}
+
 @router.post("/login", response_model=TokenResponse)
-async def login(request: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == request.email).first()
-    if not user or not verify_password(request.password, user.password_hash):
+@auth_limiter.limit("5/minute")
+async def login(
+    request: Request,
+    request_body: LoginRequest,
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.email == request_body.email).first()
+    if not user or not verify_password(request_body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     token = create_access_token(data={"sub": str(user.id), "email": user.email})

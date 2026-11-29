@@ -1,6 +1,5 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'dart:io';
 import 'dart:async';
 
 import '../../../../core/config/app_config.dart';
@@ -29,7 +28,7 @@ class DashboardSyncService {
       return Result.error('Server returned ${response.statusCode}');
     } on TimeoutException {
       return Result.error('Request timed out');
-    } on SocketException {
+    } on http.ClientException {
       return Result.error('No network connection');
     } catch (e) {
       return Result.error('Sync failed: $e');
@@ -54,7 +53,7 @@ class DashboardSyncService {
       return Result.error('Server returned ${response.statusCode}');
     } on TimeoutException {
       return Result.error('Request timed out');
-    } on SocketException {
+    } on http.ClientException {
       return Result.error('No network connection');
     } catch (e) {
       return Result.error('Sync failed: $e');
@@ -79,7 +78,7 @@ class DashboardSyncService {
       return Result.error('Server returned ${response.statusCode}');
     } on TimeoutException {
       return Result.error('Request timed out');
-    } on SocketException {
+    } on http.ClientException {
       return Result.error('No network connection');
     } catch (e) {
       return Result.error('Templates failed: $e');
@@ -104,7 +103,7 @@ class DashboardSyncService {
       return Result.error('Server returned ${response.statusCode}');
     } on TimeoutException {
       return Result.error('Request timed out');
-    } on SocketException {
+    } on http.ClientException {
       return Result.error('No network connection');
     } catch (e) {
       return Result.error('Template apply failed: $e');

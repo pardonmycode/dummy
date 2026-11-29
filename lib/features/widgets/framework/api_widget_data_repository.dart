@@ -12,7 +12,7 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
 
   @override
   Future<Map<String, dynamic>> getData(String widgetType, Map<String, dynamic> config) async {
-    final url = Uri.parse('$baseUrl/api/widgets/$widgetType');
+    final url = Uri.parse('$baseUrl/widgets/$widgetType/data');
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {

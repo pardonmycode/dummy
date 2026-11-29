@@ -3,6 +3,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/main.dart' show WidgetlyApp;
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import "package:widgetly/features/dashboard/ui/views/providers.dart";
@@ -25,7 +26,7 @@ void main() {
               return DashboardWidgetsNotifier()..setWidgets([
                 const WidgetInstance(
                     id: 'widget-small',
-                    widgetType: 'weather',
+                    widgetType: WidgetTypeIds.weather,
                     size: WidgetSize.small),
                 const WidgetInstance(
                     id: 'widget-medium',
@@ -33,7 +34,7 @@ void main() {
                     size: WidgetSize.medium),
                 const WidgetInstance(
                     id: 'widget-large',
-                    widgetType: 'weather',
+                    widgetType: 'parties',
                     size: WidgetSize.large),
               ]);
             }),

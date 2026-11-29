@@ -14,7 +14,7 @@ void main() {
         'id': 'test-dash',
         'name': 'Test Dashboard',
         'widgets': [
-          {'id': 'a', 'widgetType': 'weather'},
+          {'id': 'a', 'widgetType': 'weather_summary'},
           {'id': 'b', 'widgetType': 'steps_tracker'},
         ],
       };

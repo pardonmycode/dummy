@@ -19,7 +19,6 @@ import 'app_localizations_en.dart';
 ///
 /// ```dart
 /// import 'generated/app_localizations.dart';
-import '../../../../../../generated/app_localizations_extension.dart';
 ///
 /// return MaterialApp(
 ///   localizationsDelegates: AppLocalizations.localizationsDelegates,

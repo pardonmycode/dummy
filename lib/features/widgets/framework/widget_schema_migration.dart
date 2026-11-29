@@ -114,16 +114,34 @@ class WidgetMigrationRegistry {
 final widgetMigrationRegistry = WidgetMigrationRegistry();
 
 /// Register built-in schema migrations.
-/// Currently no migrations needed — schema versioning happens at the API boundary.
 void registerDefaultMigrations([WidgetMigrationRegistry? registry]) {
-  // No client-side migrations needed.
-  // Schema versioning belongs at the API boundary (see issue 3.7).
+  final reg = registry ?? widgetMigrationRegistry;
+
+  // Sample migration: weather widget v1 -> v2
+  // Adds 'units' field to config if not present
+  reg.addMigration(MigrationEntry(
+    widgetType: 'weather_summary',
+    fromVersion: 1,
+    toVersion: 2,
+    description: 'Add units field to weather config',
+    migrate: (data) {
+      final updated = Map<String, dynamic>.from(data);
+      final config = Map<String, dynamic>.from(updated['config'] ?? {});
+      if (!config.containsKey('units')) {
+        config['units'] = 'metric';
+      }
+      updated['config'] = config;
+      updated['schemaVersion'] = 2;
+      return updated;
+    },
+  ));
 }
 
 /// Expected schema version for each widget type.
-/// All widgets use schema version 1 — no client-side migrations needed.
 Map<String, int> getExpectedSchemaVersions() {
-  return {};
+  return {
+    'weather_summary': 2,
+  };
 }
 
 /// Get expected schema version for a widget type.

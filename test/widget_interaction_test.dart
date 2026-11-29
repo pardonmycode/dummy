@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/dashboard/ui/views/dashboard_view.dart';
@@ -18,7 +19,7 @@ void main() {
   group('Widget instance serialization', () {
     test('WidgetInstance can be serialized and deserialized', () {
       const instance = WidgetInstance(
-        widgetType: 'weather',
+        widgetType: WidgetTypeIds.weather,
         size: WidgetSize.medium,
         config: {'location': 'Berlin'},
       );
@@ -26,7 +27,7 @@ void main() {
       final json = instance.toJson();
       final restored = WidgetInstance.fromJson(json);
 
-      expect(restored.widgetType, 'weather');
+      expect(restored.widgetType, WidgetTypeIds.weather);
       expect(restored.size, WidgetSize.medium);
       expect(restored.config['location'], 'Berlin');
     });
@@ -34,16 +35,16 @@ void main() {
     test('WidgetInstance handles missing fields', () {
       // Should not throw with minimal data
       final instance = WidgetInstance.fromJson({
-        'widgetType': 'weather',
+        'widgetType': WidgetTypeIds.weather,
       });
 
-      expect(instance.widgetType, 'weather');
+      expect(instance.widgetType, WidgetTypeIds.weather);
       expect(instance.config, isNotNull);
     });
 
     test('WidgetInstance clone creates new ID', () {
       const instance = WidgetInstance(
-        widgetType: 'weather',
+        widgetType: WidgetTypeIds.weather,
         config: {'location': 'Berlin'},
       );
 
@@ -62,11 +63,11 @@ void main() {
       
       // Default has 2 widgets, adding 1 makes 3
       final initialCount = container.read(dashboardWidgetsProvider).length;
-      notifier.addWidget('weather');
+      notifier.addWidget(WidgetTypeIds.weather);
       expect(container.read(dashboardWidgetsProvider).length, initialCount + 1);
       expect(
         container.read(dashboardWidgetsProvider).last.widgetType,
-        'weather',
+        WidgetTypeIds.weather,
       );
 
       container.dispose();
@@ -76,7 +77,7 @@ void main() {
       final container = ProviderContainer();
       final notifier = container.read(dashboardWidgetsProvider.notifier);
 
-      notifier.addWidget('weather');
+      notifier.addWidget(WidgetTypeIds.weather);
       final id = container.read(dashboardWidgetsProvider).last.id;
       notifier.removeWidget(id);
 
@@ -94,7 +95,7 @@ void main() {
       final container = ProviderContainer();
       final notifier = container.read(dashboardWidgetsProvider.notifier);
 
-      notifier.addWidget('weather', config: {'location': 'Berlin'});
+      notifier.addWidget(WidgetTypeIds.weather, config: {'location': 'Berlin'});
       
       // Get widgets and update last one
       final widgets = container.read(dashboardWidgetsProvider);
@@ -112,7 +113,7 @@ void main() {
       final container = ProviderContainer();
       final notifier = container.read(dashboardWidgetsProvider.notifier);
 
-      notifier.addWidget('weather');
+      notifier.addWidget(WidgetTypeIds.weather);
       final widgets = container.read(dashboardWidgetsProvider);
       final id = widgets.last.id;
       notifier.duplicateWidget(id);
@@ -120,9 +121,9 @@ void main() {
       expect(
         container
             .read(dashboardWidgetsProvider)
-            .where((w) => w.widgetType == 'weather')
+            .where((w) => w.widgetType == WidgetTypeIds.weather)
             .length,
-        widgets.where((w) => w.widgetType == 'weather').length + 1,
+        widgets.where((w) => w.widgetType == WidgetTypeIds.weather).length + 1,
       );
 
       container.dispose();

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 
 void main() {
@@ -35,7 +36,7 @@ void main() {
       final notifier = container.read(dashboardNotifierProvider.notifier);
       final initial = notifier.activeDashboard!.widgets.length;
 
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'weather'));
+      notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
       expect(notifier.activeDashboard!.widgets.length, initial + 1);
 
       notifier.undo();
@@ -47,12 +48,12 @@ void main() {
 
     test('can move widget within active dashboard', () {
       final notifier = container.read(dashboardNotifierProvider.notifier);
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'weather'));
+      notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'steps_tracker'));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'water_tracker'));
 
       final widgets = notifier.activeDashboard!.widgets;
-      expect(widgets[widgets.length - 3].widgetType, 'weather');
+      expect(widgets[widgets.length - 3].widgetType, WidgetTypeIds.weather);
       expect(widgets[widgets.length - 2].widgetType, 'steps_tracker');
       expect(widgets[widgets.length - 1].widgetType, 'water_tracker');
 
@@ -60,12 +61,12 @@ void main() {
       final moved = notifier.activeDashboard!.widgets;
       expect(moved[moved.length - 3].widgetType, 'steps_tracker');
       expect(moved[moved.length - 2].widgetType, 'water_tracker');
-      expect(moved[moved.length - 1].widgetType, 'weather');
+      expect(moved[moved.length - 1].widgetType, WidgetTypeIds.weather);
     });
 
     test('can remove active widget', () {
       final notifier = container.read(dashboardNotifierProvider.notifier);
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'weather'));
+      notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'steps_tracker'));
 
       final initial = notifier.activeDashboard!.widgets.length;
@@ -84,7 +85,7 @@ void main() {
     test('undo/redo is bounded to max steps', () {
       final notifier = container.read(dashboardNotifierProvider.notifier);
       final initial = notifier.activeDashboard!.widgets.length;
-      notifier.addActiveWidget(WidgetInstance.create(widgetType: 'weather'));
+      notifier.addActiveWidget(WidgetInstance.create(widgetType: WidgetTypeIds.weather));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'steps'));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'water'));
       notifier.addActiveWidget(WidgetInstance.create(widgetType: 'protein'));

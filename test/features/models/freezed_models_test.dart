@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
@@ -10,14 +11,14 @@ void main() {
     test('WidgetInstance has freezed copyWith and equality', () {
       const instance = WidgetInstance(
         id: 'test-id',
-        widgetType: 'weather',
+        widgetType: WidgetTypeIds.weather,
         size: WidgetSize.medium,
       );
 
       // Freezed provides copyWith
       final updated = instance.copyWith(size: WidgetSize.large);
       expect(updated.id, equals('test-id'));
-      expect(updated.widgetType, equals('weather'));
+      expect(updated.widgetType, equals(WidgetTypeIds.weather));
       expect(updated.size, equals(WidgetSize.large));
 
       // Freezed provides structural equality
@@ -75,7 +76,7 @@ void main() {
         id: 'test-dash-id',
         name: 'Health Dashboard',
         widgets: [
-          WidgetInstance(widgetType: 'weather', size: WidgetSize.medium),
+          WidgetInstance(widgetType: WidgetTypeIds.weather, size: WidgetSize.medium),
           WidgetInstance(widgetType: 'steps_tracker', size: WidgetSize.small),
         ],
       );
@@ -85,7 +86,7 @@ void main() {
 
       expect(decoded.name, equals('Health Dashboard'));
       expect(decoded.widgets.length, equals(2));
-      expect(decoded.widgets[0].widgetType, equals('weather'));
+      expect(decoded.widgets[0].widgetType, equals(WidgetTypeIds.weather));
     });
 
     test('WidgetData JSON roundtrip with DateTime', () {

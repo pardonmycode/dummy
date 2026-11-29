@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import "package:widgetly/features/dashboard/ui/views/providers.dart";
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 
 void main() {
@@ -19,7 +20,7 @@ void main() {
 
     test('move widget down by one position works', () {
       final widgets = [
-        const WidgetInstance(id: 'a', widgetType: 'weather'),
+        const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
         const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
         const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
       ];
@@ -38,7 +39,7 @@ void main() {
 
     test('move widget up by one position works', () {
       final widgets = [
-        const WidgetInstance(id: 'a', widgetType: 'weather'),
+        const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
         const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
         const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
       ];
@@ -55,7 +56,7 @@ void main() {
 
     test('move widget to end works', () {
       final widgets = [
-        const WidgetInstance(id: 'a', widgetType: 'weather'),
+        const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
         const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
         const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
       ];
@@ -72,7 +73,7 @@ void main() {
 
     test('move widget to beginning works', () {
       final widgets = [
-        const WidgetInstance(id: 'a', widgetType: 'weather'),
+        const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
         const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
         const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
       ];

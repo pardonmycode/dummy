@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../../widgets/framework/widget_instance.dart';
+import '../../widgets/framework/widget_type_ids.dart';
 import '../../widgets/framework/widget_definition.dart' show WidgetSize;
+import '../../widgets/framework/widget_background_refresh.dart';
 import 'dashboard.dart';
 
 const _uuid = Uuid();
@@ -130,12 +132,23 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
         .toList();
     state = AsyncValue.data(ds);
     _saveDashboards(ds);
+
+    // Register background refresh callback for this widget
+    widgetBackgroundRefresh.register(
+      instanceId: widget.id,
+      onRefresh: () async {
+        // Trigger data refresh via provider invalidation
+        // In a full implementation, this would invalidate the widgetDataProvider
+        debugPrint('Background refresh triggered for ${widget.id}');
+      },
+    );
   }
 
   void removeActiveWidget(int index) {
     final active = _activeOrFirst;
     if (index < 0 || index >= active.widgets.length) return;
     pushUndo();
+    final removed = active.widgets[index];
     final ds = dashboards
         .map((d) {
           if (d.id == active.id) {
@@ -148,6 +161,9 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
         .toList();
     state = AsyncValue.data(ds);
     _saveDashboards(ds);
+
+    // Unregister background refresh callback for removed widget
+    widgetBackgroundRefresh.unregister(removed.id);
   }
 
   void moveActiveWidget(int fromIndex, int toIndex) {
@@ -278,7 +294,7 @@ class DashboardNotifier extends AsyncNotifier<List<Dashboard>> {
       id: _uuid.v4(),
       name: 'Mein Dashboard',
       widgets: [
-        WidgetInstance.create(widgetType: 'weather', config: {'location': 'Berlin'}),
+        WidgetInstance.create(widgetType: WidgetTypeIds.weather, config: {'location': 'Berlin'}),
         WidgetInstance.create(widgetType: 'protein_tracker', config: {'goal': 150}),
       ],
     );

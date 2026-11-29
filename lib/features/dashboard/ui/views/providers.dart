@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/dashboard_notifier.dart';
 import '../../../widgets/framework/widget_definition.dart';
 import '../../../widgets/framework/widget_instance.dart';
+import '../../../widgets/framework/widget_type_ids.dart';
 import '../../../widgets/framework/widget_providers.dart';
 import '../../../widgets/framework/widget_schema_migration.dart';
 import '../../../widgets/framework/mock_widget_data_provider.dart';
@@ -56,7 +57,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     return [
       WidgetInstance(
         id: _uuid.v4(),
-        widgetType: 'weather',
+        widgetType: WidgetTypeIds.weather,
         size: WidgetSize.medium,
         config: {'location': 'Berlin'},
       ),

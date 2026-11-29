@@ -7,9 +7,9 @@ import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
 import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
@@ -36,7 +36,7 @@ void main() {
     final definition = registry.get('weather')!;
 
     const instance = WidgetInstance(
-      widgetType: 'weather',
+      widgetType: WidgetTypeIds.weather,
       size: WidgetSize.medium,
       config: {'location': 'Berlin'},
     );

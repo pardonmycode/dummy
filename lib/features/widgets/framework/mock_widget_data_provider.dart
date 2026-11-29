@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 
 /// Mock widget data provider for development and testing.
 /// Returns sample data for each widget type without network calls.
@@ -28,7 +29,7 @@ class MockWidgetDataProvider {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 200));
 
-    if (widgetType == 'weather') {
+    if (widgetType == WidgetTypeIds.weather) {
       final location = config?['location'] ?? 'Berlin';
       return {
         'schemaVersion': 1,

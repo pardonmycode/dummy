@@ -8,7 +8,7 @@ class WidgetTypeIds {
   WidgetTypeIds._();
 
   // Weather
-  static const String weather = 'weather';
+  static const String weather = 'weather_summary';
 
   // Health & Fitness
   static const String stepsTracker = 'steps_tracker';

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
@@ -16,7 +17,7 @@ void main() {
 
       // Add widgets
       const weather = WidgetInstance(
-        widgetType: 'weather',
+        widgetType: WidgetTypeIds.weather,
         size: WidgetSize.small,
       );
       const steps = WidgetInstance(

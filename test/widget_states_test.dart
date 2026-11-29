@@ -46,7 +46,12 @@ void main() {
       final weather = WeatherWidget();
       final typedData = weather.parseData(null);
 
-      await pumpApp(tester, SizedBox(width: 300, height: 200));
+      await pumpApp(tester, weather.buildView(
+        null,
+        typedData,
+        WidgetDataState.loading,
+        const WidgetConfig({}),
+      ));
       await tester.pumpAndSettle();
 
       final finder = find.byType(Column);

@@ -6,6 +6,14 @@
 .buildlog/
 .history
 
+# IDE
+.idea/
+*.iml
+
+# SQLite databases
+*.db
+*.sqlite
+
 # Flutter repo-specific
 /bin/cache/
 /bin/internal/bootstrap.bat

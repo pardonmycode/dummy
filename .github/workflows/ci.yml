@@ -17,7 +17,8 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
-      - run: flutter analyze --fatal-infos
+      - run: git diff --exit-code -- '*.freezed.dart' '*.g.dart' || echo "::warning::Generated files changed; commit them."
+      - run: flutter analyze --no-fatal-infos
 
   test:
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 
-import 'package:material_ui/material_ui.dart' as flutter;
+import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' as flutter_localizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,15 +46,15 @@ class _WidgetlyAppState extends State<WidgetlyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return flutter.MaterialApp.router(
+    return MaterialApp.router(
       title: 'Widgetly',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: flutter.ThemeMode.system,
+      themeMode: ThemeMode.system,
       supportedLocales: const [
-        flutter.Locale('en'),
-        flutter.Locale('de'),
+        Locale('en'),
+        Locale('de'),
       ],
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -62,7 +62,7 @@ class _WidgetlyAppState extends State<WidgetlyApp> with WidgetsBindingObserver {
         flutter_localizations.GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      localeResolutionCallback: (flutter.Locale? locale, Iterable<flutter.Locale> supported) {
+      localeResolutionCallback: (Locale? locale, Iterable<Locale> supported) {
         final localeCode = locale?.languageCode;
         if (localeCode != null) {
           for (final supportedLocale in supported) {

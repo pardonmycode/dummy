@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart' as flutter;
+import 'package:material_ui/material_ui.dart'
+    show Color, Colors, TextStyle, FontWeight, BoxShadow, Offset, Brightness,
+           ColorScheme, BorderRadius, BorderSide, EdgeInsets;
 
 /// Design tokens for the Widgetly app.
 class AppTheme {

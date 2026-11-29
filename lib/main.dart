@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
-import 'core/routing/app_router.dart';
-import 'core/theme/theme.dart';
-import 'features/widgets/framework/widget_schema_migration.dart';
-import 'features/widgets/framework/widget_background_refresh.dart';
+import 'package:widgetly/core/routing/app_router.dart';
+import 'package:widgetly/core/theme/theme.dart';
+import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
+import 'package:widgetly/features/widgets/framework/widget_background_refresh.dart';
 
 void main() {
   registerDefaultMigrations();

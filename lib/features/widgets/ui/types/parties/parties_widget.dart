@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../../../../generated/app_localizations.dart';
-import '../../../../../../generated/app_localizations_extension.dart';
-import '../../../../../../core/theme/theme.dart';
-import '../../../framework/widget_definition.dart';
-import '../../../framework/widget_data.dart';
-import '../../../ui/components/design_system.dart';
-import '../../../parties/data/party_event.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
+import 'package:widgetly/core/theme/theme.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/ui/components/design_system.dart';
+import 'package:widgetly/features/widgets/parties/data/party_event.dart';
 
 /// Parties widget - shows nearby events/parties on a map.
 /// Uses typed PartiesData model for event data.

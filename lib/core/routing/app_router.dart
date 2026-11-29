@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 
-import '../../features/dashboard/ui/views/dashboard_view.dart';
-import '../../features/widgets/presentation/pages/widget_catalog_page.dart';
-import '../../features/settings/presentation/pages/settings_page.dart';
+import 'package:widgetly/features/dashboard/ui/views/dashboard_view.dart';
+import 'package:widgetly/features/widgets/presentation/pages/widget_catalog_page.dart';
+import 'package:widgetly/features/settings/presentation/pages/settings_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/dashboard',

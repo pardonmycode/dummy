@@ -6,24 +6,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../generated/app_localizations.dart';
-import '../../../../../../generated/app_localizations_extension.dart';
-import '../../../../core/theme/theme.dart';
-import '../../domain/dashboard_notifier.dart';
-import 'widget_providers.dart'
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
+import 'package:widgetly/core/theme/theme.dart';
+import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider, widgetCacheDataProvider;
-import '../../../widgets/framework/widget_definition.dart';
-import '../../../widgets/framework/widget_data.dart';
-import '../../../widgets/framework/widget_instance.dart';
-import '../../../widgets/framework/widget_registry.dart';
-import '../../../widgets/framework/widget_schema_validator.dart';
-import '../../../widgets/ui/base/widget_card.dart';
-import 'providers.dart';
-import 'widget_catalog.dart';
-import 'share_layout_dialog.dart';
-import 'import_layout_dialog.dart';
-import 'sync_options_sheet.dart';
-import 'template_sheet.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/framework/widget_registry.dart';
+import 'package:widgetly/features/widgets/framework/widget_schema_validator.dart';
+import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
+import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart';
+import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
+import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';
+import 'package:widgetly/features/dashboard/ui/views/sync_options_sheet.dart';
+import 'package:widgetly/features/dashboard/ui/views/template_sheet.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_catalog_sheet.dart';
 
 // Responsive grid configuration
 class ResponsiveGridConfig {
@@ -311,7 +312,7 @@ class DashboardView extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     WidgetInstance instance,
-    WidgetDefinition<Object> definition,
+    WidgetDefinition<dynamic> definition,
   ) {
     // Watch the provider directly instead of using FutureBuilder
     // so that invalidation triggers a refresh
@@ -458,46 +459,7 @@ class DashboardView extends ConsumerWidget {
   }
 
   void _showWidgetCatalog(BuildContext context, WidgetRef ref) {
-    final registry = ref.read(widgetRegistryProvider);
-    final widgets = registry.getAll();
-    final currentWidgets = ref.read(dashboardWidgetsProvider);
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.l10n.addWidgets, style: AppTheme.titleMedium),
-              const SizedBox(height: 16),
-              ...widgets.map((def) {
-                return ListTile(
-                  leading: Icon(def.icon, color: def.color),
-                  title: Text(def.name),
-                  subtitle: Text(def.description),
-                  trailing: const Icon(Icons.add, color: AppTheme.primary),
-                  onTap: () {
-                    final current = ref.read(dashboardWidgetsProvider);
-                    pushUndo(ref, current);
-                    ref
-                        .read(dashboardWidgetsProvider.notifier)
-                        .addWidget(def.id);
-                    Navigator.pop(context);
-                  },
-                );
-              }),
-            ],
-          ),
-        );
-      },
-    );
+    showWidgetCatalogSheet(context, ref);
   }
 
   void _shareLayout(BuildContext context, WidgetRef ref) {

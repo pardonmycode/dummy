@@ -1,22 +1,21 @@
-import 'widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
 /// Central registry for all widget types.
 class WidgetRegistry {
-  final Map<String, WidgetDefinition<Object>> _widgets = {};
+  final Map<String, WidgetDefinition<dynamic>> _widgets = {};
 
   /// Register a widget type.
   void register<T>(WidgetDefinition<T> widget) {
     if (_widgets.containsKey(widget.id)) {
       throw StateError('Widget with id "${widget.id}" is already registered.');
     }
-    // Cast to WidgetDefinition<Object> — the type system doesn't support
-    // covariant assignment, but this is safe because we only read back
-    // via get(id) which returns the concrete type.
-    _widgets[widget.id] = widget as WidgetDefinition<Object>;
+    // Store as WidgetDefinition<dynamic> — T is only used for parseData/buildView
+    // which are called through dynamic dispatch.
+    _widgets[widget.id] = widget as WidgetDefinition<dynamic>;
   }
 
   /// Get a widget definition by id.
-  WidgetDefinition<Object>? get(String id) {
+  WidgetDefinition<dynamic>? get(String id) {
     return _widgets[id];
   }
 
@@ -26,12 +25,12 @@ class WidgetRegistry {
   }
 
   /// Get all registered widgets.
-  List<WidgetDefinition<Object>> getAll() {
+  List<WidgetDefinition<dynamic>> getAll() {
     return List.unmodifiable(_widgets.values);
   }
 
   /// Get widgets by category.
-  List<WidgetDefinition<Object>> getByCategory(String category) {
+  List<WidgetDefinition<dynamic>> getByCategory(String category) {
     return _widgets.values.where((w) => w.category == category).toList();
   }
 

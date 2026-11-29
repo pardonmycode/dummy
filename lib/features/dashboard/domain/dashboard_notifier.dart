@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
-import '../../widgets/framework/widget_instance.dart';
-import '../../widgets/framework/widget_type_ids.dart';
-import '../../widgets/framework/widget_definition.dart' show WidgetSize;
-import '../../widgets/framework/widget_background_refresh.dart';
-import 'dashboard.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart' show WidgetSize;
+import 'package:widgetly/features/widgets/framework/widget_background_refresh.dart';
+import 'package:widgetly/features/dashboard/domain/dashboard.dart';
 
 const _uuid = Uuid();
 

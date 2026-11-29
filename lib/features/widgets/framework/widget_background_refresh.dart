@@ -1,5 +1,5 @@
 import 'package:widgetly/core/logging/app_logger.dart';
-import 'widget_definition.dart' show RefreshInterval;
+import 'package:widgetly/features/widgets/framework/widget_definition.dart' show RefreshInterval;
 
 /// Simple logger function for background refresh.
 void _log(String message) {

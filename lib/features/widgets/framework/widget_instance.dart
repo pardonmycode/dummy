@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:uuid/uuid.dart';
-import 'widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
 part 'widget_instance.freezed.dart';
 part 'widget_instance.g.dart';

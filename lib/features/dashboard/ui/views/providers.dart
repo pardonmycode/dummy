@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/dashboard_notifier.dart';
-import '../../domain/dashboard.dart';
-import '../../../widgets/framework/widget_definition.dart';
-import '../../../widgets/framework/widget_instance.dart';
-import '../../../widgets/framework/widget_type_ids.dart';
-import '../../../widgets/framework/widget_providers.dart';
-import '../../../widgets/framework/widget_data_repository.dart';
-import '../../../widgets/framework/widget_schema_migration.dart';
-import '../../../widgets/framework/mock_widget_data_provider.dart';
-import '../../../widgets/framework/api_widget_data_repository.dart';
-import 'widget_catalog.dart';
+import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
+import 'package:widgetly/features/dashboard/domain/dashboard.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/framework/widget_providers.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
+import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
+import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
+import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
+import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart';
 
 export 'widget_catalog.dart' show widgetRegistryProvider;
 

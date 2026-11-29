@@ -6,7 +6,7 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_notifier.dart';
-import 'providers.dart'
+import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show
         dashboardWidgetsProvider,
         isSyncingProvider;

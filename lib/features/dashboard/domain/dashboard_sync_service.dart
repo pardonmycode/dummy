@@ -2,8 +2,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/models/result.dart';
+import 'package:widgetly/core/config/app_config.dart';
+import 'package:widgetly/core/models/result.dart';
 
 /// Service for syncing dashboard layouts with the backend.
 /// Uses Result pattern for proper error handling.

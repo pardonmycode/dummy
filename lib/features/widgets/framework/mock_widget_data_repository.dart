@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'widget_data_repository.dart';
-import 'widget_type_ids.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 
 /// Mock implementation of WidgetDataRepository for development and testing.
 class MockWidgetDataRepository implements WidgetDataRepository {

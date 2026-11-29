@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/theme.dart';
+import 'package:widgetly/core/theme/theme.dart';
 
 /// A styled list tile for item rows.
 class ListTileItem extends StatelessWidget {

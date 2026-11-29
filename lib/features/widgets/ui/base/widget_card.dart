@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/theme.dart';
-import '../../framework/widget_definition.dart';
-import '../../framework/widget_data.dart';
-import '../../framework/widget_instance.dart';
-import '../../../dashboard/ui/views/providers.dart'
+import 'package:widgetly/core/theme/theme.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show
         dashboardWidgetsProvider,
         widgetDataRepositoryProvider;
-import '../../../dashboard/ui/views/widget_providers.dart'
+import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
-import '../components/widget_action_menu.dart';
+import 'package:widgetly/features/widgets/ui/components/widget_action_menu.dart';
 
 /// Base card wrapper for all widgets with header, states, and actions.
 class WidgetCard extends ConsumerWidget {
-  final WidgetDefinition<Object> definition;
+  final WidgetDefinition<dynamic> definition;
   final WidgetInstance instance;
   final WidgetData? data;
   final WidgetDataState state;

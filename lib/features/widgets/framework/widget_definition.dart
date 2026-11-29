@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'widget_data.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
 
 /// Widget size variants for responsive layouts.
 enum WidgetSize {

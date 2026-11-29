@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 
 part 'dashboard.freezed.dart';
 part 'dashboard.g.dart';

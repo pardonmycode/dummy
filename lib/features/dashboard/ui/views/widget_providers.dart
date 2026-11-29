@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'providers.dart'
+import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show dashboardWidgetsProvider, widgetDataRepositoryProvider;
-import '../../../widgets/framework/widget_providers.dart';
-import '../../../widgets/framework/widget_schema_migration.dart';
+import 'package:widgetly/features/widgets/framework/widget_providers.dart';
+import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
 
 /// Memoized data provider — caches the Future per widget instance
 /// so rebuilds don't trigger new fetches. Uses select to only watch

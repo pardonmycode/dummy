@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
 /// Standardized action menu for all widget cards.
 /// Provides consistent actions: open details, share, save favorite, refresh, configure, remove.

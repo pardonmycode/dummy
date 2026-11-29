@@ -1,31 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../framework/widget_registry.dart';
-import '../../framework/widget_definition.dart';
-import '../../framework/widget_data.dart';
-import '../../framework/widget_type_ids.dart';
-import '../../../dashboard/ui/views/providers.dart';
-import '../../ui/types/weather/weather_widget.dart';
-import '../../ui/types/parties/parties_widget.dart';
-import '../../ui/types/steps/steps_tracker_widget.dart';
-import '../../ui/types/sleep/sleep_tracker_widget.dart';
-import '../../ui/types/weight/weight_tracker_widget.dart';
-import '../../ui/types/briefing/tagesbriefing_widget.dart';
-import '../../ui/types/body_fat/body_fat_tracker_widget.dart';
-import '../../ui/types/heart_rate/heart_rate_tracker_widget.dart';
-import '../../ui/types/mood/mood_tracker_widget.dart';
-import '../../ui/types/tasks/tasks_widget.dart';
-import '../../ui/types/stress/stress_tracker_widget.dart';
-import '../../ui/types/screen_time/screen_time_tracker_widget.dart';
-import '../../ui/types/medications/medications_tracker_widget.dart';
-import '../../ui/types/calendar/calendar_widget.dart';
-import '../../ui/types/quick_notes/quick_notes_widget.dart';
-import '../../ui/types/active_minutes/active_minutes_tracker_widget.dart';
-import '../../ui/types/distance/distance_tracker_widget.dart';
-import '../../ui/types/custom/custom_tracker_widget.dart';
+import 'package:widgetly/features/widgets/framework/widget_registry.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/sleep/sleep_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/weight/weight_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/briefing/tagesbriefing_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/body_fat/body_fat_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/heart_rate/heart_rate_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/mood/mood_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/tasks/tasks_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/stress/stress_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/screen_time/screen_time_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/medications/medications_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/calendar/calendar_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/quick_notes/quick_notes_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/active_minutes/active_minutes_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/distance/distance_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/custom/custom_tracker_widget.dart';
 
-import '../../ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
 
 class WidgetCatalogPage extends ConsumerStatefulWidget {
   const WidgetCatalogPage({super.key});
@@ -119,8 +119,8 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
     return cats;
   }
 
-  List<WidgetDefinition<Object>> get filteredWidgets {
-    List<WidgetDefinition<Object>> widgets;
+  List<WidgetDefinition<dynamic>> get filteredWidgets {
+    List<WidgetDefinition<dynamic>> widgets;
     if (_selectedCategory != null) {
       widgets = registry.getByCategory(_selectedCategory!);
     } else {
@@ -250,7 +250,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
     );
   }
 
-  Widget _buildCatalogItem(BuildContext context, WidgetDefinition<Object> widget) {
+  Widget _buildCatalogItem(BuildContext context, WidgetDefinition<dynamic> widget) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -309,7 +309,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
     );
   }
 
-  void _showPreview(BuildContext context, WidgetDefinition<Object> widget) {
+  void _showPreview(BuildContext context, WidgetDefinition<dynamic> widget) {
     final mockData = _getMockData(widget.id);
     final widgetData = WidgetData.fromJson(mockData);
 

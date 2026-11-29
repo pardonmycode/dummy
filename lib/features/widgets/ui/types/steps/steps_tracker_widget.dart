@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../generated/app_localizations.dart';
-import '../../../../../../generated/app_localizations_extension.dart';
-import '../../../../../../core/theme/theme.dart';
-import '../../../framework/widget_definition.dart';
-import '../../../framework/widget_data.dart';
-import '../../../steps/data/steps_data.dart';
+import 'package:widgetly/generated/app_localizations.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
+import 'package:widgetly/core/theme/theme.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/steps/data/steps_data.dart';
 
 /// Steps tracker widget using typed StepsData model.
 class StepsTrackerWidget extends WidgetDefinition<StepsData> {

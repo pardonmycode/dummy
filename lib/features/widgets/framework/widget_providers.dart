@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'widget_local_cache.dart';
-import 'widget_schema_migration.dart';
-import 'widget_background_refresh.dart';
+import 'package:widgetly/features/widgets/framework/widget_local_cache.dart';
+import 'package:widgetly/features/widgets/framework/widget_schema_migration.dart';
+import 'package:widgetly/features/widgets/framework/widget_background_refresh.dart';
 
 /// Provider for the widget local cache.
 final widgetLocalCacheProvider = Provider<WidgetLocalCache>((ref) {

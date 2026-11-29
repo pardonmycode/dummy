@@ -24,7 +24,7 @@ AI-powered widget dashboard with health tracking, weather, and smart notificatio
 
 ```bash
 # Clone repository
-git clone https://github.com/zumazui123-creator/widgetly.git
+git clone https://github.com/pardonmycode/dummy.git
 cd widgetly
 
 # Install dependencies

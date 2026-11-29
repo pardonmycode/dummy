@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'widget_data_repository.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 
 /// API-backed implementation of WidgetDataRepository.
 /// Requires the backend API to be available at the given base URL.

@@ -5,12 +5,7 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show
-        dashboardWidgetsProvider,
-        widgetDataRepositoryProvider;
-import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
-    show widgetDataProvider;
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/widgets/ui/components/widget_action_menu.dart';
 
 /// Base card wrapper for all widgets with header, states, and actions.
@@ -26,6 +21,7 @@ class WidgetCard extends ConsumerWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onShare;
   final VoidCallback? onSave;
+  final void Function(String type, Map<String, dynamic> entry)? onQuickAdd;
   final List<String>? validationErrors;
 
   const WidgetCard({
@@ -41,6 +37,7 @@ class WidgetCard extends ConsumerWidget {
     this.onOpen,
     this.onShare,
     this.onSave,
+    this.onQuickAdd,
     this.validationErrors,
   });
 
@@ -169,17 +166,7 @@ class WidgetCard extends ConsumerWidget {
         // Parse typed data before building view
         final typedData = definition.parseData(data);
         body = definition.buildView(context, typedData, state, config,
-          onQuickAdd: (type, entry) {
-            // Add entry to data repository via provider
-            final repository = ref.read(widgetDataRepositoryProvider);
-            repository.addEntry(
-              instance.widgetType,
-              instance.id,
-              entry,
-            );
-            // Refresh the widget data
-            ref.invalidate(widgetDataProvider(instance.id));
-          },
+          onQuickAdd: onQuickAdd,
         );
     }
 
@@ -260,12 +247,12 @@ class WidgetCard extends ConsumerWidget {
 }
 
 /// Show configuration form for a widget.
-void showWidgetConfigDialog(
-  BuildContext context,
-  WidgetRef ref,
-  WidgetDefinition<dynamic> definition,
-  WidgetInstance instance,
-) {
+void showWidgetConfigDialog({
+  required BuildContext context,
+  required WidgetDefinition<dynamic> definition,
+  required WidgetInstance instance,
+  required void Function(String id, Map<String, dynamic> config) onConfigSaved,
+}) {
   final configFields = definition.configFields;
   if (configFields.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -388,9 +375,7 @@ void showWidgetConfigDialog(
                     config[field.key] = value;
                   }
                 }
-                ref
-                    .read(dashboardWidgetsProvider.notifier)
-                    .updateConfig(instance.id, config);
+                onConfigSaved(instance.id, config);
                 Navigator.pop(ctx);
               }
             },

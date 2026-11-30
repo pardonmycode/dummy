@@ -12,6 +12,7 @@ import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/widgets/framework/widget_schema_validator.dart';
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';
@@ -313,7 +314,16 @@ class DashboardView extends ConsumerWidget {
           state: WidgetDataState.stale,
           config: WidgetConfig(instance.config),
           onConfigure: () {
-            showWidgetConfigDialog(context, ref, definition, instance);
+            showWidgetConfigDialog(
+              context: context,
+              definition: definition,
+              instance: instance,
+              onConfigSaved: (id, config) {
+                ref
+                    .read(dashboardWidgetsProvider.notifier)
+                    .updateConfig(id, config);
+              },
+            );
           },
           onRefresh: () {
             ref.invalidate(widgetDataProvider(instance.id));
@@ -374,7 +384,16 @@ class DashboardView extends ConsumerWidget {
       state: WidgetDataState.ready,
       config: WidgetConfig(instance.config),
       onConfigure: () {
-        showWidgetConfigDialog(context, ref, definition, instance);
+        showWidgetConfigDialog(
+          context: context,
+          definition: definition,
+          instance: instance,
+          onConfigSaved: (id, config) {
+            ref
+                .read(dashboardWidgetsProvider.notifier)
+                .updateConfig(id, config);
+          },
+        );
       },
       onRefresh: () {
         ref.invalidate(widgetDataProvider(instance.id));

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,9 +29,9 @@ Future<void> pumpApp(WidgetTester tester, Widget widget) async {
     MaterialApp(
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        fl.GlobalMaterialLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
         fl.GlobalWidgetsLocalizations.delegate,
-        fl.GlobalCupertinoLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en')],
       home: Scaffold(body: widget),

@@ -156,7 +156,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? Colors.green : AppTheme.primary,
                         ),
@@ -164,7 +164,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('${NumberFormat.decimalPattern().format(consumed)}', style: AppTheme.titleSmall),
+                          Text(NumberFormat.decimalPattern().format(consumed), style: AppTheme.titleSmall),
                           Text(unit, style: AppTheme.labelSmall),
                         ],
                       ),

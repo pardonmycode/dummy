@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:widgetly/generated/app_localizations.dart';
+import 'app_localizations.dart';
 
-extension AppLocalizationsX on BuildContext {
-  AppLocalizations get l10n {
-    return AppLocalizations.of(this);
-  }
+extension AppLocalizationsExtension on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
 }

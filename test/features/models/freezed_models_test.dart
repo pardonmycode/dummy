@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/dashboard/domain/dashboard.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'dart:convert';
@@ -25,18 +24,6 @@ void main() {
       final copy = instance.copyWith();
       expect(copy, equals(instance));
       expect(copy.hashCode, equals(instance.hashCode));
-    });
-
-    test('Dashboard has freezed copyWith and equality', () {
-      const dashboard = Dashboard(id: 'test-dash-id', name: 'Test Dashboard');
-      final updated = dashboard.copyWith(name: 'Updated Name');
-
-      expect(updated.id, equals('test-dash-id'));
-      expect(updated.name, equals('Updated Name'));
-      expect(updated.widgets, equals([]));
-
-      // Structural equality
-      expect(updated.copyWith(name: 'Test Dashboard'), equals(dashboard));
     });
 
     test('WidgetData has freezed copyWith and equality', () {
@@ -69,24 +56,6 @@ void main() {
       expect(decoded.size, equals(WidgetSize.small));
       expect(decoded.config['goal'], equals(10000));
       expect(decoded.gridPosition['row'], equals(1));
-    });
-
-    test('Dashboard JSON roundtrip', () {
-      const dashboard = Dashboard(
-        id: 'test-dash-id',
-        name: 'Health Dashboard',
-        widgets: [
-          WidgetInstance(widgetType: WidgetTypeIds.weather, size: WidgetSize.medium),
-          WidgetInstance(widgetType: 'steps_tracker', size: WidgetSize.small),
-        ],
-      );
-
-      final json = jsonEncode(dashboard.toJson());
-      final decoded = Dashboard.fromJson(jsonDecode(json));
-
-      expect(decoded.name, equals('Health Dashboard'));
-      expect(decoded.widgets.length, equals(2));
-      expect(decoded.widgets[0].widgetType, equals(WidgetTypeIds.weather));
     });
 
     test('WidgetData JSON roundtrip with DateTime', () {

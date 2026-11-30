@@ -44,9 +44,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -78,9 +78,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -116,9 +116,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -163,9 +163,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -211,9 +211,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -253,9 +253,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(
@@ -295,9 +295,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            fl.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             fl.GlobalWidgetsLocalizations.delegate,
-            fl.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en')],
           home: Builder(

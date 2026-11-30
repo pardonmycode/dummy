@@ -3,15 +3,41 @@ import 'dart:convert';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 
 /// API-backed implementation of WidgetDataRepository.
-/// Requires the backend API to be available at the given base URL.
+/// Uses a shared HTTP client to avoid connection pool exhaustion.
 class ApiWidgetDataRepository implements WidgetDataRepository {
   final String baseUrl;
-  final http.Client _client;
+  late final http.Client _client;
+  final bool _ownsClient;
 
   ApiWidgetDataRepository({
     required this.baseUrl,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  })  : _ownsClient = client != null {
+    if (client != null) {
+      _client = client;
+    } else {
+      _client = _getSharedClient();
+    }
+  }
+
+  static http.Client? _sharedClient;
+  static bool _isSharedClientInitialized = false;
+
+  static http.Client _getSharedClient() {
+    if (!_isSharedClientInitialized) {
+      _sharedClient = http.Client();
+      _isSharedClientInitialized = true;
+    }
+    return _sharedClient!;
+  }
+
+  static void disposeSharedClient() {
+    if (_isSharedClientInitialized) {
+      _sharedClient?.close();
+      _sharedClient = null;
+      _isSharedClientInitialized = false;
+    }
+  }
 
   @override
   Future<Map<String, dynamic>> getData(
@@ -23,7 +49,7 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
       final response = await _client.get(
         url,
         headers: {'Content-Type': 'application/json'},
-      );
+      ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body);
         // API returns {data: {...}} wrapper
@@ -55,6 +81,11 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
   }
 
   void dispose() {
-    _client.close();
+    // Only close if we own the client (not shared)
+    if (_ownsClient) {
+      _client.close();
+    }
+    // Shared client is disposed via ApiWidgetDataRepository.disposeSharedClient()
+    // at app shutdown
   }
 }

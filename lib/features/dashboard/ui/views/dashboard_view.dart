@@ -12,6 +12,7 @@ import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_card_builder.dart'
     show buildWidgetCard;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/ui/views/pagination_provider.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/sync_options_sheet.dart';
@@ -150,29 +151,50 @@ class DashboardView extends ConsumerWidget {
     double screenWidth,
   ) {
     final columns = ResponsiveGridConfig.getColumns(screenWidth);
+    final pagination = ref.watch(paginationStateProvider);
+    final paginatedWidgets =
+        ref.read(paginationStateProvider.notifier).getPaginatedWidgets();
 
     return SingleChildScrollView(
-      child: StaggeredGrid.count(
-        crossAxisCount: columns,
-        mainAxisSpacing: AppTheme.spacingSm,
-        crossAxisSpacing: AppTheme.spacingSm,
-        children: widgets.map((instance) {
-          final definition = registry.get(instance.widgetType);
-          if (definition == null) {
-            return _buildStaggeredTile(
-              instance.widgetType,
-              instance.size,
-              columns,
-              _buildPlaceholder(instance.widgetType),
-            );
-          }
-          return _buildStaggeredTile(
-            instance.id,
-            instance.size,
-            columns,
-            buildWidgetCard(context, ref, instance, definition),
-          );
-        }).toList(),
+      child: Column(
+        children: [
+          StaggeredGrid.count(
+            crossAxisCount: columns,
+            mainAxisSpacing: AppTheme.spacingSm,
+            crossAxisSpacing: AppTheme.spacingSm,
+            children: paginatedWidgets.map((instance) {
+              final definition = registry.get(instance.widgetType);
+              if (definition == null) {
+                return _buildStaggeredTile(
+                  instance.widgetType,
+                  instance.size,
+                  columns,
+                  _buildPlaceholder(instance.widgetType),
+                );
+              }
+              return _buildStaggeredTile(
+                instance.id,
+                instance.size,
+                columns,
+                buildWidgetCard(context, ref, instance, definition),
+              );
+            }).toList(),
+          ),
+          if (pagination.hasMore && pagination.isLoading)
+            const Padding(
+              padding: EdgeInsets.all(AppTheme.spacingMd),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          if (pagination.hasMore && !pagination.isLoading)
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.spacingMd),
+              child: ElevatedButton(
+                onPressed: () =>
+                    ref.read(paginationStateProvider.notifier).nextPage(),
+                child: const Text('Mehr laden'),
+              ),
+            ),
+        ],
       ),
     );
   }

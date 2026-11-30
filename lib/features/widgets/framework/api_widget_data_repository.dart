@@ -1,44 +1,25 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/widgets/framework/api_errors.dart';
+import 'package:widgetly/core/services/auth_service.dart';
+import 'package:widgetly/core/services/auth_client.dart';
 
 /// API-backed implementation of WidgetDataRepository.
-/// Uses a shared HTTP client to avoid connection pool exhaustion.
+/// Uses an AuthClient that automatically adds the Authorization header.
 class ApiWidgetDataRepository implements WidgetDataRepository {
   final String baseUrl;
-  late final http.Client _client;
-  final bool _ownsClient;
+  final AuthService _authService;
+  late final AuthClient _client;
 
   ApiWidgetDataRepository({
     required this.baseUrl,
-    http.Client? client,
-  })  : _ownsClient = client == null {
-    if (client != null) {
-      _client = client;
-    } else {
-      _client = _getSharedClient();
-    }
-  }
-
-  static http.Client? _sharedClient;
-  static bool _isSharedClientInitialized = false;
-
-  static http.Client _getSharedClient() {
-    if (!_isSharedClientInitialized) {
-      _sharedClient = http.Client();
-      _isSharedClientInitialized = true;
-    }
-    return _sharedClient!;
-  }
-
-  static void disposeSharedClient() {
-    if (_isSharedClientInitialized) {
-      _sharedClient?.close();
-      _sharedClient = null;
-      _isSharedClientInitialized = false;
-    }
+    required AuthService authService,
+    AuthClient? client,
+  }) : _authService = authService {
+    _client = client ?? AuthClient(_authService);
   }
 
   @override
@@ -52,6 +33,7 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         url,
         headers: {'Content-Type': 'application/json'},
       ).timeout(const Duration(seconds: 10));
+
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body);
         // API returns {data: {...}} wrapper
@@ -60,20 +42,24 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         }
         return body is Map ? Map<String, dynamic>.from(body) : {};
       }
+
       throw ApiHttpError(
         statusCode: response.statusCode,
         widgetType: widgetType,
         body: response.body,
       );
-    } on FormatException catch (_) {
-      throw ApiParseError(widgetType: widgetType, cause: e);
-    } on ApiTimeout {
-      rethrow;
+    } on TimeoutException catch (e) {
+      throw ApiTimeout(
+        timeout: const Duration(seconds: 10),
+        widgetType: widgetType,
+      );
     } on ApiHttpError {
       rethrow;
-    } on TimeoutException catch (_) {
-      throw ApiTimeout(timeout: const Duration(seconds: 10), widgetType: widgetType);
-    } catch (_) {
+    } on ApiTimeout {
+      rethrow;
+    } on ApiParseError {
+      rethrow;
+    } catch (e) {
       throw Exception('Failed to fetch $widgetType data: $e');
     }
   }
@@ -87,17 +73,40 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
   }
 
   @override
-  void addEntry(String widgetType, String instanceId, Map<String, dynamic> entry) {
-    // API backend doesn't support synchronous addEntry
-    // In a real implementation, this would POST to the API
+  void addEntry(
+    String widgetType,
+    String instanceId,
+    Map<String, dynamic> entry,
+  ) {
+    // Fire and forget — API call happens in background
+    unawaited(_addEntryImpl(widgetType, instanceId, entry));
+  }
+
+  Future<void> _addEntryImpl(
+    String widgetType,
+    String instanceId,
+    Map<String, dynamic> entry,
+  ) async {
+    final url = Uri.parse('$baseUrl/tracker/$widgetType/entries');
+    try {
+      final response = await _client.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'widget_id': instanceId,
+          'entry': entry,
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        debugPrint('[API] Failed to add entry ($response.statusCode): ${response.body}');
+      }
+    } catch (e) {
+      debugPrint('[API] Failed to add entry for $widgetType: $e');
+    }
   }
 
   void dispose() {
-    // Only close if we own the client (not shared)
-    if (_ownsClient) {
-      _client.close();
-    }
-    // Shared client is disposed via ApiWidgetDataRepository.disposeSharedClient()
-    // at app shutdown
+    _client.close();
   }
 }

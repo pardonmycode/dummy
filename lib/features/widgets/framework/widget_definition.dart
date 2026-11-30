@@ -92,6 +92,20 @@ abstract class WidgetDefinition<T> {
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   });
+
+  /// Build widget UI directly from raw WidgetData without knowing the type parameter.
+  /// Internally calls parseData then buildView — use this when the caller doesn't
+  /// need to (or can't) specify the concrete data type.
+  Widget buildViewFromData(
+    BuildContext context,
+    WidgetData? data,
+    WidgetDataState state,
+    WidgetConfig config, {
+    void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
+  }) {
+    final typed = parseData(data);
+    return buildView(context, typed, state, config, onQuickAdd: onQuickAdd);
+  }
 }
 
 /// Configuration field definition for widget forms.

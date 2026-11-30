@@ -19,6 +19,7 @@ router = APIRouter()
 
 # Single source of truth for allowed widget types
 ALLOWED_WIDGETS = frozenset({
+    # Backend canonical names
     'weather_summary', 'party_recommendations', 'health_insights',
     'meal_suggestions', 'protein_tracker', 'carbs_tracker',
     'water_tracker', 'steps_tracker', 'sleep_tracker', 'weight_tracker',
@@ -27,7 +28,9 @@ ALLOWED_WIDGETS = frozenset({
     'tasks', 'calendar', 'quick_notes', 'fat_tracker', 'calorie_tracker',
     'fiber_tracker', 'sugar_tracker', 'caffeine_tracker',
     'active_minutes_tracker', 'distance_tracker', 'custom_tracker',
-    'budget', 'stocks', 'opnv', 'news', 'tagesbriefing'
+    'budget', 'stocks', 'opnv', 'news', 'tagesbriefing',
+    # Frontend aliases (mapped to canonical names in pipeline)
+    'weather', 'parties', 'calories_tracker',
 })
 
 class RefreshRequest(BaseModel):

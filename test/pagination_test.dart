@@ -12,9 +12,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('pagination: no load more with 2 widgets', () {
+  test('pagination: no load more with 2 widgets', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
+
+    // Wait for initial async load
+    await Future.delayed(const Duration(milliseconds: 100));
 
     // Set 2 widgets directly on the notifier
     final notifier = container.read(dashboardWidgetsProvider.notifier);
@@ -23,17 +26,17 @@ void main() {
       WidgetInstance(id: '2', widgetType: WidgetTypeIds.proteinTracker, size: WidgetSize.medium),
     ]);
 
-    // Wait for async load to finish
-    Future.delayed(const Duration(milliseconds: 100));
-
     // With 2 widgets, should not show load more
     final hasMore = container.read(hasMoreWidgetsProvider);
     expect(hasMore, false, reason: 'Should not show load more with only 2 widgets');
   });
 
-  test('pagination: load more appears with 20 widgets', () {
+  test('pagination: load more appears with 20 widgets', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
+
+    // Wait for initial async load
+    await Future.delayed(const Duration(milliseconds: 100));
 
     // Set 20 widgets
     final notifier = container.read(dashboardWidgetsProvider.notifier);
@@ -57,9 +60,12 @@ void main() {
     expect(visible.length, 20, reason: 'All 20 should be visible after load more');
   });
 
-  test('pagination: visible count increases on load more', () {
+  test('pagination: visible count increases on load more', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
+
+    // Wait for initial async load
+    await Future.delayed(const Duration(milliseconds: 100));
 
     // Set 30 widgets (enough for 3 pages)
     final notifier = container.read(dashboardWidgetsProvider.notifier);

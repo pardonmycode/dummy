@@ -153,22 +153,20 @@ class WidgetCard extends ConsumerWidget {
         body = _buildEmpty(context);
         break;
       case WidgetDataState.offline:
-        // Parse typed data for offline state too
-        final typedOfflineData = definition.parseData(data);
+        // Use buildViewFromData — no need to know the type parameter
         body = Column(
           children: [
             const Icon(Icons.cloud_off, size: 32, color: Colors.grey),
             const SizedBox(height: 8),
             Text(context.l10n.offlineCached, style: AppTheme.bodySmall),
             const SizedBox(height: 8),
-            definition.buildView(context, typedOfflineData, state, config),
+            definition.buildViewFromData(context, data, state, config),
           ],
         );
         break;
       default:
-        // Parse typed data before building view
-        final typedData = definition.parseData(data);
-        body = definition.buildView(context, typedData, state, config,
+        // Use buildViewFromData — no need to know the type parameter
+        body = definition.buildViewFromData(context, data, state, config,
           onQuickAdd: onQuickAdd,
         );
     }

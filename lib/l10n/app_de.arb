@@ -268,9 +268,18 @@
   "weightToGoal": "Noch {kg} kg abnehmen",
   "steps_label": "Schritte",
   "source": "Quelle: {name}",
+  "widgetType": "Widget: {type}",
+  "@widgetType": { "placeholders": { "type": { "type": "String" } } },
   "unknown": "Unbekannt",
   "errorLoading": "Fehler beim Laden",
   "noData": "Keine Daten",
   "pleaseEnter": "Bitte eingeben",
-  "invalidNumber": "Ungültige Zahl"
+  "invalidNumber": "Ungültige Zahl",
+  "loadMore": "Mehr laden",
+  "widgetType": "Widget: {type}",
+  "email": "Email",
+  "password": "Passwort",
+  "sourceLabel": "Quelle: ",
+  "shareLayout": "Layout teilen",
+  "importLayoutTooltip": "Layout importieren"
 }

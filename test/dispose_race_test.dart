@@ -13,6 +13,9 @@ void main() {
     test('save queue does not run after dispose', () async {
       final container = ProviderContainer();
 
+      // Wait for initial load
+      await container.read(dashboardWidgetsProvider.future);
+
       // Create the notifier
       final notifier = container.read(dashboardWidgetsProvider.notifier);
 
@@ -32,14 +35,16 @@ void main() {
     test('load does not mutate state after dispose', () async {
       final container = ProviderContainer();
 
-      final notifier = container.read(dashboardWidgetsProvider.notifier);
-      // Force a save to queue up
-      notifier.addWidget('weather');
+      // Wait for initial load
+      await container.read(dashboardWidgetsProvider.future);
 
-      // Dispose before load completes
+      // Force a save to queue up
+      container.read(dashboardWidgetsProvider.notifier).addWidget('weather');
+
+      // Dispose before save completes
       container.dispose();
 
-      // Wait for load to complete
+      // Wait for save to complete
       await Future.delayed(const Duration(milliseconds: 100));
 
       // Should not throw

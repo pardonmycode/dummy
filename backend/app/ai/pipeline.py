@@ -44,14 +44,22 @@ def determine_model(widget_id: str, user_context: Dict) -> str:
     if ai_killed:
         return "fallback"
     
+    # Map frontend aliases to canonical names for routing
+    alias_map = {
+        'weather': 'weather_summary',
+        'parties': 'party_recommendations',
+        'calories_tracker': 'calorie_tracker',
+    }
+    canonical_id = alias_map.get(widget_id, widget_id)
+    
     # Simple widget types
     simple_widgets = ["weather_summary"]
-    if widget_id in simple_widgets:
+    if canonical_id in simple_widgets:
         return "gpt-4o-mini"
     
     # Complex widget types (analysis, recommendations)
     complex_widgets = ["party_recommendations", "health_insights", "meal_suggestions"]
-    if widget_id in complex_widgets:
+    if canonical_id in complex_widgets:
         return "gpt-4o"
     
     # Default to complex model
@@ -119,7 +127,15 @@ async def run_widget_pipeline(widget_id: str, user_context: Dict, location: Opti
         
         # Get AI provider
         provider = get_provider()
-        prompt_config = get_prompt(widget_id)
+        
+        # Use canonical ID for prompt lookup (handles frontend aliases)
+        alias_map = {
+            'weather': 'weather_summary',
+            'parties': 'party_recommendations',
+            'calories_tracker': 'calorie_tracker',
+        }
+        canonical_id = alias_map.get(widget_id, widget_id)
+        prompt_config = get_prompt(canonical_id)
         
         # Build messages
         messages = [
@@ -318,19 +334,27 @@ def _sanitize_input(text: str, max_length: int = 1000) -> str:
 
 def build_user_message(widget_id: str, user_context: Dict, location: Optional[str]) -> str:
     """Build the user message for the AI with security sanitization."""
-    if widget_id == "weather_summary":
+    # Map frontend aliases to canonical names for message building
+    alias_map = {
+        'weather': 'weather_summary',
+        'parties': 'party_recommendations',
+        'calories_tracker': 'calorie_tracker',
+    }
+    canonical_id = alias_map.get(widget_id, widget_id)
+    
+    if canonical_id == "weather_summary":
         loc = sanitize_text(location or user_context.get('location', 'Berlin'))
         return f"Wetter in {loc} bitte."
-    elif widget_id == "party_recommendations":
+    elif canonical_id == "party_recommendations":
         loc = sanitize_text(location or user_context.get('location', 'Berlin'))
         return f"Partys in {loc} heute Abend."
-    elif widget_id == "health_insights":
+    elif canonical_id == "health_insights":
         tracker_data = user_context.get('tracker', {})
         tracker_json = json.dumps(tracker_data)
         if len(tracker_json) >= 5000:
             tracker_json = tracker_json[:5000] + "..."
         return f"Einsichten für meine Tracker-Daten: {tracker_json}"
-    elif widget_id == "meal_suggestions":
+    elif canonical_id == "meal_suggestions":
         goals = user_context.get('goals', {})
         goals_json = json.dumps(goals)
         if len(goals_json) >= 5000:

@@ -36,15 +36,16 @@ void showSyncOptions(
                 final messenger = ScaffoldMessenger.of(context);
                 final syncedText = context.l10n.layoutSynced;
                 Navigator.pop(ctx);
-                ref.read(isSyncingProvider.notifier).update((s) => true);
+                ref.read(isSyncingProvider.notifier).setSyncing(true);
                 try {
                   final syncService = DashboardSyncService();
                   final widgets = ref.read(dashboardWidgetsProvider);
+                  final widgetList = widgets?.value?.widgets ?? [];
                   final syncResult = await syncService.syncToServer([
                     {
                       'id': 'default',
                       'name': 'Mein Dashboard',
-                      'widgets': widgets.map((w) => w.toJson()).toList(),
+                      'widgets': widgetList.map((w) => w.toJson()).toList(),
                     },
                   ]);
 
@@ -63,7 +64,7 @@ void showSyncOptions(
                       break;
                   }
                 } finally {
-                  ref.read(isSyncingProvider.notifier).update((s) => false);
+                  ref.read(isSyncingProvider.notifier).setSyncing(false);
                 }
               },
             ),
@@ -76,7 +77,7 @@ void showSyncOptions(
                 final downloadedText = context.l10n.layoutDownloaded;
                 final noLayoutText = context.l10n.noLayoutOnServer;
                 Navigator.pop(ctx);
-                ref.read(isSyncingProvider.notifier).update((s) => true);
+                ref.read(isSyncingProvider.notifier).setSyncing(true);
                 try {
                   final syncService = DashboardSyncService();
                   final syncResult = await syncService.syncFromServer();
@@ -105,7 +106,9 @@ void showSyncOptions(
                           } catch (e) {
                             messenger.showSnackBar(
                               SnackBar(
-                                content: Text('Download fehlgeschlagen: $e'),
+                                content: Text(
+                                  context.l10n.downloadFailed(e.toString()),
+                                ),
                               ),
                             );
                           }
@@ -127,7 +130,7 @@ void showSyncOptions(
                       break;
                   }
                 } finally {
-                  ref.read(isSyncingProvider.notifier).update((s) => false);
+                  ref.read(isSyncingProvider.notifier).setSyncing(false);
                 }
               },
             ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 
 /// A styled list tile for item rows.
@@ -272,9 +273,9 @@ class SourceSection extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Quelle: ', style: AppTheme.caption),
+          Text(context.l10n.sourceLabel, style: AppTheme.caption),
           ...sources.map(
-            (s) => SourceChip(name: s['name']?.toString() ?? 'Unbekannt'),
+            (s) => SourceChip(name: s['name']?.toString() ?? context.l10n.unknown),
           ),
         ],
       ),

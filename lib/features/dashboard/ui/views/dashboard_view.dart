@@ -50,11 +50,27 @@ class DashboardView extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final bg = scheme.surfaceContainerHighest;
-    final widgets = ref.watch(dashboardWidgetsProvider);
+    final dashboardState = ref.watch(dashboardWidgetsProvider);
     final registry = ref.watch(widgetRegistryProvider);
     final isEditing = ref.watch(isEditingProvider);
 
-    return Scaffold(
+    // P3: Use .when() to handle loading state with a spinner
+    return dashboardState.when(
+      loading: () => Scaffold(
+        backgroundColor: bg,
+        appBar: AppBar(title: Text(context.l10n.myDashboard)),
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, stack) => Scaffold(
+        backgroundColor: bg,
+        appBar: AppBar(title: Text(context.l10n.myDashboard)),
+        body: Center(
+          child: Text('Error loading dashboard: $error'),
+        ),
+      ),
+      data: (state) => Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         title: Text(context.l10n.myDashboard),
@@ -62,12 +78,12 @@ class DashboardView extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: () => _shareLayout(context, ref),
-            tooltip: 'Layout teilen',
+            tooltip: context.l10n.shareLayout,
           ),
           IconButton(
             icon: const Icon(Icons.import_contacts),
             onPressed: () => _importLayout(context, ref),
-            tooltip: 'Layout importieren',
+            tooltip: context.l10n.importLayoutTooltip,
           ),
           IconButton(
             icon: ref.watch(isSyncingProvider)
@@ -88,21 +104,22 @@ class DashboardView extends ConsumerWidget {
             tooltip: context.l10n.templates,
           ),
           if (isEditing)
+            // Q8: Disable undo/redo buttons when not possible
             IconButton(
               icon: const Icon(Icons.undo),
-              onPressed: () => _undo(ref),
+              onPressed: state.canUndo ? () => _undo(ref) : null,
               tooltip: context.l10n.undo,
             ),
           if (isEditing)
             IconButton(
               icon: const Icon(Icons.redo),
-              onPressed: () => _redo(ref),
+              onPressed: state.canRedo ? () => _redo(ref) : null,
               tooltip: context.l10n.redo,
             ),
           IconButton(
             icon: Icon(isEditing ? Icons.check : Icons.edit),
             onPressed: () {
-              ref.read(isEditingProvider.notifier).update((s) => !s);
+              ref.read(isEditingProvider.notifier).toggle();
               if (isEditing) {
                 // Exiting edit mode — state already persisted by DashboardWidgetsNotifier
               }
@@ -120,13 +137,12 @@ class DashboardView extends ConsumerWidget {
         onRefresh: () async {
           try {
             // Refresh all widget data by invalidating all providers
-            final widgets = ref.read(dashboardWidgetsProvider);
-            for (final widget in widgets) {
+            for (final widget in state.widgets) {
               ref.invalidate(widgetDataProvider(widget.id));
             }
             // Wait for all refreshes to complete
             await Future.wait([
-              for (final widget in widgets)
+              for (final widget in state.widgets)
                 ref.read(widgetDataProvider(widget.id).future),
             ]);
           } catch (e) {
@@ -136,17 +152,24 @@ class DashboardView extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             return isEditing
-                ? _buildEditingView(context, ref, widgets, registry, scheme)
+                ? _buildEditingView(
+                    context,
+                    ref,
+                    state.widgets,
+                    registry,
+                    scheme,
+                  )
                 : _buildView(
                     context,
                     ref,
-                    widgets,
+                    state.widgets,
                     registry,
                     constraints.maxWidth,
                   );
           },
         ),
       ),
+    ),
     );
   }
 
@@ -175,7 +198,7 @@ class DashboardView extends ConsumerWidget {
                   instance.widgetType,
                   instance.size,
                   columns,
-                  _buildPlaceholder(instance.widgetType),
+                  _buildPlaceholder(context, instance.widgetType),
                 );
               }
               return _buildStaggeredTile(
@@ -192,7 +215,7 @@ class DashboardView extends ConsumerWidget {
               child: ElevatedButton(
                 onPressed: () =>
                     ref.read(paginationStateProvider.notifier).loadMore(),
-                child: const Text('Mehr laden'),
+                child: Text(context.l10n.loadMore),
               ),
             ),
         ],
@@ -328,7 +351,7 @@ class DashboardView extends ConsumerWidget {
     ref.read(dashboardWidgetsProvider.notifier).redo();
   }
 
-  Widget _buildPlaceholder(String type) {
+  Widget _buildPlaceholder(BuildContext context, String type) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -341,7 +364,7 @@ class DashboardView extends ConsumerWidget {
           children: [
             const Icon(Icons.extension, size: 48, color: Colors.grey),
             const SizedBox(height: 8),
-            Text('Widget: $type', style: AppTheme.bodySmall),
+            Text(context.l10n.widgetType(type), style: AppTheme.bodySmall),
           ],
         ),
       ),
@@ -353,7 +376,8 @@ class DashboardView extends ConsumerWidget {
   }
 
   void _shareLayout(BuildContext context, WidgetRef ref) {
-    final widgets = ref.read(dashboardWidgetsProvider);
+    final dashboardState = ref.read(dashboardWidgetsProvider);
+    final widgets = dashboardState.value?.widgets ?? [];
     showShareLayoutDialog(context, ref, widgets);
   }
 

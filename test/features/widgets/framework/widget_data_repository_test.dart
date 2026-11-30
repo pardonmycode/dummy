@@ -1,9 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
+import 'package:widgetly/core/services/auth_service.dart';
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
   group('WidgetDataRepository interface', () {
     test('MockWidgetDataProvider implements WidgetDataRepository', () {
       final repo = MockWidgetDataProvider();
@@ -11,7 +19,11 @@ void main() {
     });
 
     test('ApiWidgetDataRepository implements WidgetDataRepository', () {
-      final repo = ApiWidgetDataRepository(baseUrl: 'http://example.com');
+      final authService = AuthService();
+      final repo = ApiWidgetDataRepository(
+        baseUrl: 'http://example.com',
+        authService: authService,
+      );
       expect(repo, isA<WidgetDataRepository>());
     });
 

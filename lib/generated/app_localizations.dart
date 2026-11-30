@@ -1706,6 +1706,12 @@ abstract class AppLocalizations {
   /// **'Source: {name}'**
   String source(Object name);
 
+  /// No description provided for @widgetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget: {type}'**
+  String widgetType(String type);
+
   /// No description provided for @unknown.
   ///
   /// In en, this message translates to:
@@ -1735,6 +1741,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid number'**
   String get invalidNumber;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: '**
+  String get sourceLabel;
+
+  /// No description provided for @shareLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Share layout'**
+  String get shareLayout;
+
+  /// No description provided for @importLayoutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import layout'**
+  String get importLayoutTooltip;
 }
 
 class _AppLocalizationsDelegate

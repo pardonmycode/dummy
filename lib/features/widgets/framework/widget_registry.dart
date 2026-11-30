@@ -14,7 +14,7 @@ import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 /// // Later, look up by ID
 /// final weather = registry.get('weather');
 /// if (weather != null) {
-///   final view = weather.buildView(context, data, state, config);
+///   final view = weather.buildViewFromData(context, data, state, config);
 /// }
 /// ```
 class WidgetRegistry {

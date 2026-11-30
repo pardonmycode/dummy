@@ -38,7 +38,8 @@ final paginationStateProvider =
 
 /// Provider for the list of widgets to display (up to the visible count).
 final visibleWidgetsProvider = Provider<List<WidgetInstance>>((ref) {
-  final allWidgets = ref.watch(dashboardWidgetsProvider);
+  final dashboardState = ref.watch(dashboardWidgetsProvider);
+  final allWidgets = dashboardState.value?.widgets ?? [];
   final pagination = ref.watch(paginationStateProvider);
   final count = pagination.visibleCount.clamp(0, allWidgets.length);
   return allWidgets.sublist(0, count);
@@ -46,7 +47,8 @@ final visibleWidgetsProvider = Provider<List<WidgetInstance>>((ref) {
 
 /// Provider indicating whether there are more widgets to load.
 final hasMoreWidgetsProvider = Provider<bool>((ref) {
-  final allWidgets = ref.watch(dashboardWidgetsProvider);
+  final dashboardState = ref.watch(dashboardWidgetsProvider);
+  final allWidgets = dashboardState.value?.widgets ?? [];
   final pagination = ref.watch(paginationStateProvider);
   return allWidgets.length > pagination.visibleCount;
 });

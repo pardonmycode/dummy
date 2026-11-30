@@ -894,6 +894,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String widgetType(String type) {
+    return 'Widget: $type';
+  }
+
+  @override
   String get unknown => 'Unknown';
 
   @override
@@ -907,4 +912,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidNumber => 'Invalid number';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get sourceLabel => 'Source: ';
+
+  @override
+  String get shareLayout => 'Share layout';
+
+  @override
+  String get importLayoutTooltip => 'Import layout';
 }

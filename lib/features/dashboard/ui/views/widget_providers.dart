@@ -10,7 +10,8 @@ import 'package:widgetly/features/widgets/framework/widget_providers.dart';
 final widgetDataProvider = FutureProvider.autoDispose.family<
     Map<String, dynamic>?, String>((ref, instanceId) async {
   final instance = ref.watch(
-    dashboardWidgetsProvider.select((widgets) {
+    dashboardWidgetsProvider.select((state) {
+      final widgets = state.value?.widgets ?? [];
       return widgets.firstWhere(
         (w) => w.id == instanceId,
         orElse: () => throw StateError('Widget $instanceId not found'),
@@ -36,7 +37,8 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
 final widgetCacheDataProvider = FutureProvider.autoDispose.family<
     Map<String, dynamic>?, String>((ref, instanceId) async {
   final instance = ref.watch(
-    dashboardWidgetsProvider.select((widgets) {
+    dashboardWidgetsProvider.select((state) {
+      final widgets = state.value?.widgets ?? [];
       return widgets.firstWhere(
         (w) => w.id == instanceId,
         orElse: () => throw StateError('Widget $instanceId not found'),

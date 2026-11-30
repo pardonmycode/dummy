@@ -15,6 +15,12 @@ void main() {
   setUp(setupTestEnvironment);
   tearDown(teardownTestEnvironment);
 
+  // Helper to get widgets from the async provider
+  List<WidgetInstance> getWidgets(ProviderContainer container) {
+    final state = container.read(dashboardWidgetsProvider);
+    return state.value?.widgets ?? [];
+  }
+
   group('Widget instance serialization', () {
     test('WidgetInstance can be serialized and deserialized', () {
       const instance = WidgetInstance(
@@ -56,76 +62,79 @@ void main() {
   });
 
   group('Dashboard widgets notifier', () {
-    test('Can add widget', () {
+    test('Can add widget', () async {
       final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      // Wait for initial async load
+      await Future.delayed(const Duration(milliseconds: 100));
+
       final notifier = container.read(dashboardWidgetsProvider.notifier);
-      
-      // Default has 2 widgets, adding 1 makes 3
-      final initialCount = container.read(dashboardWidgetsProvider).length;
+      final initialCount = getWidgets(container).length;
       notifier.addWidget(WidgetTypeIds.weather);
-      expect(container.read(dashboardWidgetsProvider).length, initialCount + 1);
+      expect(getWidgets(container).length, initialCount + 1);
       expect(
-        container.read(dashboardWidgetsProvider).last.widgetType,
+        getWidgets(container).last.widgetType,
         WidgetTypeIds.weather,
       );
-
-      container.dispose();
     });
 
-    test('Can remove widget', () {
+    test('Can remove widget', () async {
       final container = ProviderContainer();
-      final notifier = container.read(dashboardWidgetsProvider.notifier);
+      addTearDown(container.dispose);
 
+      // Wait for initial async load
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather);
-      final id = container.read(dashboardWidgetsProvider).last.id;
+      final id = getWidgets(container).last.id;
       notifier.removeWidget(id);
 
       expect(
-        container
-            .read(dashboardWidgetsProvider)
-            .any((w) => w.id == id),
+        getWidgets(container).any((w) => w.id == id),
         false,
       );
-
-      container.dispose();
     });
 
-    test('Can update widget config', () {
+    test('Can update widget config', () async {
       final container = ProviderContainer();
-      final notifier = container.read(dashboardWidgetsProvider.notifier);
+      addTearDown(container.dispose);
 
+      // Wait for initial async load
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather, config: {'location': 'Berlin'});
-      
+
       // Get widgets and update last one
-      final widgets = container.read(dashboardWidgetsProvider);
+      final widgets = getWidgets(container);
       if (widgets.isNotEmpty) {
         final id = widgets.last.id;
         // Should not throw
         expect(() => notifier.updateConfig(id, {'location': 'München'}),
             returnsNormally);
       }
-
-      container.dispose();
     });
 
-    test('Can duplicate widget', () {
+    test('Can duplicate widget', () async {
       final container = ProviderContainer();
-      final notifier = container.read(dashboardWidgetsProvider.notifier);
+      addTearDown(container.dispose);
 
+      // Wait for initial async load
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather);
-      final widgets = container.read(dashboardWidgetsProvider);
+      final widgets = getWidgets(container);
       final id = widgets.last.id;
       notifier.duplicateWidget(id);
 
+      final newWidgets = getWidgets(container);
       expect(
-        container
-            .read(dashboardWidgetsProvider)
-            .where((w) => w.widgetType == WidgetTypeIds.weather)
-            .length,
+        newWidgets.where((w) => w.widgetType == WidgetTypeIds.weather).length,
         widgets.where((w) => w.widgetType == WidgetTypeIds.weather).length + 1,
       );
-
-      container.dispose();
     });
   });
 

@@ -12,8 +12,12 @@ import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show dashboardWidgetsProvider;
+import 'package:widgetly/core/services/auth_service.dart';
 
 void main() {
+  // Wire up global auth service for router redirects
+  globalAuthService = AuthService();
+
   // Global Flutter error handler (widget build errors)
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -55,7 +59,9 @@ class _WidgetlyAppState extends ConsumerState<WidgetlyApp> with WidgetsBindingOb
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // Refresh all widgets when app resumes
-      for (final w in ref.read(dashboardWidgetsProvider)) {
+      final dashboardState = ref.read(dashboardWidgetsProvider);
+      final widgets = dashboardState.value?.widgets ?? [];
+      for (final w in widgets) {
         ref.invalidate(widgetDataProvider(w.id));
       }
     }

@@ -2,16 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/main.dart' show WidgetlyApp;
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import "package:widgetly/features/dashboard/ui/views/providers.dart";
-import 'test_helpers.dart';
+import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 
 void main() {
-  setUp(setupTestEnvironment);
-  tearDown(teardownTestEnvironment);
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+  });
 
   group('Staggered grid layout', () {
     testWidgets('Widgets render with different sizes in staggered grid',
@@ -19,30 +20,38 @@ void main() {
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 3.0;
 
+      // Set up container with widgets
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      // Wait for initial async load
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      // Set widgets via notifier
+      final notifier = container.read(dashboardWidgetsProvider.notifier);
+      notifier.setWidgets([
+        WidgetInstance(
+            id: 'widget-small',
+            widgetType: WidgetTypeIds.weather,
+            size: WidgetSize.small),
+        WidgetInstance(
+            id: 'widget-medium',
+            widgetType: 'steps_tracker',
+            size: WidgetSize.medium),
+        WidgetInstance(
+            id: 'widget-large',
+            widgetType: 'parties',
+            size: WidgetSize.large),
+      ]);
+
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            dashboardWidgetsProvider.overrideWith((ref) {
-              return DashboardWidgetsNotifier()..setWidgets([
-                const WidgetInstance(
-                    id: 'widget-small',
-                    widgetType: WidgetTypeIds.weather,
-                    size: WidgetSize.small),
-                const WidgetInstance(
-                    id: 'widget-medium',
-                    widgetType: 'steps_tracker',
-                    size: WidgetSize.medium),
-                const WidgetInstance(
-                    id: 'widget-large',
-                    widgetType: 'parties',
-                    size: WidgetSize.large),
-              ]);
-            }),
-          ],
+        UncontrolledProviderScope(
+          container: container,
           child: const WidgetlyApp(),
         ),
       );
 
+      // Wait for rendering
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Verify grid uses staggered layout (different sizes)

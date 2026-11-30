@@ -267,9 +267,18 @@
   "weightToGoal": "Still {kg} kg to go",
   "steps_label": "Steps",
   "source": "Source: {name}",
+  "widgetType": "Widget: {type}",
+  "@widgetType": { "placeholders": { "type": { "type": "String" } } },
   "unknown": "Unknown",
   "errorLoading": "Error loading",
   "noData": "No data",
   "pleaseEnter": "Please enter",
-  "invalidNumber": "Invalid number"
+  "invalidNumber": "Invalid number",
+  "loadMore": "Load more",
+  "widgetType": "Widget: {type}",
+  "email": "Email",
+  "password": "Password",
+  "sourceLabel": "Source: ",
+  "shareLayout": "Share layout",
+  "importLayoutTooltip": "Import layout"
 }

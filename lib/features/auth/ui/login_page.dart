@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/services/auth_service.dart';
+import 'package:widgetly/core/routing/app_router.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -36,18 +37,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           children: [
             TextField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.email,
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Passwort',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.password,
+                border: const OutlineInputBorder(),
               ),
               obscureText: true,
             ),
@@ -55,22 +56,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ElevatedButton(
               onPressed: () async {
                 try {
-                  final authService = AuthService();
+                  final authService = ref.read(authServiceProvider);
                   await authService.login(
                     email: _emailController.text,
                     password: _passwordController.text,
                   );
-                  // Store token and navigate
+                  // Update the global instance used by router
+                  globalAuthService = authService;
                   if (!mounted) return;
-                  this.context.go('/dashboard');
+                  context.go('/dashboard');
                 } catch (e) {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    SnackBar(content: Text(this.context.l10n.loginFailed(e.toString()))),
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.l10n.loginFailed(e.toString()))),
                   );
                 }
               },
-              child: Text(this.context.l10n.login),
+              child: Text(context.l10n.login),
             ),
           ],
         ),

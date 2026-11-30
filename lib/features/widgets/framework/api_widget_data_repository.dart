@@ -65,15 +65,15 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         widgetType: widgetType,
         body: response.body,
       );
-    } on FormatException catch (e) {
+    } on FormatException catch (_) {
       throw ApiParseError(widgetType: widgetType, cause: e);
     } on ApiTimeout {
       rethrow;
     } on ApiHttpError {
       rethrow;
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (_) {
       throw ApiTimeout(timeout: const Duration(seconds: 10), widgetType: widgetType);
-    } catch (e) {
+    } catch (_) {
       throw Exception('Failed to fetch $widgetType data: $e');
     }
   }

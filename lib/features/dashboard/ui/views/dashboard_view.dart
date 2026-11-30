@@ -112,12 +112,18 @@ class DashboardView extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          // Refresh all widget data by invalidating all providers
-          final widgets = ref.read(dashboardWidgetsProvider);
-          for (final widget in widgets) {
-            ref.invalidate(widgetDataProvider(widget.id));
+          try {
+            // Refresh all widget data by invalidating all providers
+            final widgets = ref.read(dashboardWidgetsProvider);
+            for (final widget in widgets) {
+              ref.invalidate(widgetDataProvider(widget.id));
+            }
+            await Future.delayed(const Duration(milliseconds: 500));
+          } catch (e) {
+            debugPrint('[Dashboard] Refresh failed: $e');
+            // Always return a Future to stop the refresh indicator
+            await Future.value();
           }
-          await Future.delayed(const Duration(milliseconds: 500));
         },
         child: LayoutBuilder(
           builder: (context, constraints) {

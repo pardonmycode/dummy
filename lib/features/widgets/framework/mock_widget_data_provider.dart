@@ -33,36 +33,30 @@ class MockWidgetDataProvider implements WidgetDataRepository {
         'schemaVersion': 2,
         'data': {
           'location': location,
-          'current': {
-            'temperature': 22,
-            'feelsLike': 23,
-            'condition': 'Sonnig',
-            'humidity': 45,
-            'windSpeed': 12,
-          },
+          'temperature': 22,
+          'feelsLike': 23,
+          'condition': 'Sonnig',
+          'icon': 'sunny',
+          'humidity': 45,
+          'windSpeed': 12,
           'hourly': [
-            {'time': 'Jetzt', 'temp': 22, 'condition': 'Sonnig'},
-            {'time': '14:00', 'temp': 24, 'condition': 'Sonnig'},
-            {'time': '15:00', 'temp': 23, 'condition': 'Wolken'},
-            {'time': '16:00', 'temp': 21, 'condition': 'Regen'},
-            {'time': '17:00', 'temp': 20, 'condition': 'Regen'},
+            {'time': 'Jetzt', 'temp': 22, 'icon': 'sunny'},
+            {'time': '14:00', 'temp': 24, 'icon': 'sunny'},
+            {'time': '15:00', 'temp': 23, 'icon': 'partly cloudy'},
+            {'time': '16:00', 'temp': 21, 'icon': 'rain'},
+            {'time': '17:00', 'temp': 20, 'icon': 'rain'},
           ],
           'daily': [
-            {'day': 'Mo', 'high': 24, 'low': 14, 'condition': 'Sonnig'},
-            {'day': 'Di', 'high': 22, 'low': 13, 'condition': 'Regen'},
-            {'day': 'Mi', 'high': 25, 'low': 15, 'condition': 'Sonnig'},
-            {'day': 'Do', 'high': 23, 'low': 14, 'condition': 'Wolken'},
-            {'day': 'Fr', 'high': 26, 'low': 16, 'condition': 'Sonnig'},
-            {'day': 'Sa', 'high': 24, 'low': 15, 'condition': 'Regen'},
-            {'day': 'So', 'high': 22, 'low': 13, 'condition': 'Wolken'},
+            {'date': 'Mo', 'high': 24, 'low': 14, 'icon': 'sunny'},
+            {'date': 'Di', 'high': 22, 'low': 13, 'icon': 'rain'},
+            {'date': 'Mi', 'high': 25, 'low': 15, 'icon': 'sunny'},
+            {'date': 'Do', 'high': 23, 'low': 14, 'icon': 'cloudy'},
+            {'date': 'Fr', 'high': 26, 'low': 16, 'icon': 'sunny'},
+            {'date': 'Sa', 'high': 24, 'low': 15, 'icon': 'rain'},
+            {'date': 'So', 'high': 22, 'low': 13, 'icon': 'cloudy'},
           ],
-          'warnings': [
-            {'level': 'info', 'message': 'UV-Index heute hoch (8)'},
-          ],
-          'summary':
-              'Heute sonnig mit 22°C. Am Nachmittag Regen möglich. Nimm morgen einen Regenschirm mit.',
         },
-        'sources': ['OpenWeatherMap API'],
+        'sources': [{'name': 'OpenWeatherMap API'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -84,7 +78,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Snack: Protein Shake', 'protein': 30, 'time': '15:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -93,7 +87,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
       return {
         'schemaVersion': 2,
         'data': {'goal': 8, 'slept': 7.5, 'quality': 8},
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -108,7 +102,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
           'trend': 'down',
           'lastChange': '-0.5 kg letzte Woche',
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -132,7 +126,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'headline': 'Deine Lieblingsband gibt Konzert in Berlin'},
           ],
         },
-        'sources': ['OpenWeatherMap', 'Google Calendar', 'Todo App'],
+        'sources': [{'name': 'OpenWeatherMap'}, {'name': 'Google Calendar'}, {'name': 'Todo App'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -141,7 +135,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
       return {
         'schemaVersion': 2,
         'data': {'current': 22.5, 'goal': 18.0, 'start': 25.0, 'trend': 'down'},
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -150,7 +144,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
       return {
         'schemaVersion': 2,
         'data': {'current': 72, 'resting': 62, 'max': 145, 'trend': 'down'},
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -163,7 +157,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
           'note': 'Fühle mich gut nach dem Training',
           'week': [3, 4, 5, 4, 3, 4, 4],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -188,7 +182,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
           ],
           'completed': 2,
         },
-        'sources': ['Todo App'],
+        'sources': [{'name': 'Todo App'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -201,7 +195,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
           'trend': 'down',
           'advice': 'Tiefenatmung kann helfen, den Stress zu reduzieren.',
         },
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -219,7 +213,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Browser', 'minutes': 60},
           ],
         },
-        'sources': ['iOS Bildschirmzeit'],
+        'sources': [{'name': 'iOS Bildschirmzeit'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -254,7 +248,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Aspirin', 'time': 'in 2 Stunden'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -283,7 +277,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'start': '16:30', 'end': '18:00'},
           ],
         },
-        'sources': ['Google Calendar'],
+        'sources': [{'name': 'Google Calendar'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -310,7 +304,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             },
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -327,7 +321,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Snack: Nüsse', 'fat': 12, 'time': '15:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -349,7 +343,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Snack: Apfel & Nüsse', 'calories': 200, 'time': '15:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -370,7 +364,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Snack: Beeren', 'fiber': 4, 'time': '15:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -391,7 +385,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Getränk: Saft', 'sugar': 5, 'time': '17:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -408,7 +402,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Energy Drink', 'amount': 100, 'time': '14:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -425,7 +419,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Radfahren', 'minutes': 10, 'time': '17:00'},
           ],
         },
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -442,7 +436,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Radfahren', 'distance': 1500, 'time': '17:00'},
           ],
         },
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -460,7 +454,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Zeitung lesen', 'amount': 15, 'time': '08:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -475,12 +469,12 @@ class MockWidgetDataProvider implements WidgetDataRepository {
           'calories': 312,
           'time': '1h 23min',
         },
-        'sources': ['Apple Health'],
+        'sources': [{'name': 'Apple Health'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
 
-    if (widgetType == 'water_tracker') {
+    if (widgetType == WidgetTypeIds.waterTracker) {
       return {
         'schemaVersion': 2,
         'data': {
@@ -493,7 +487,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'value': 250, 'timestamp': '17:30', 'note': 'Wasser'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -510,7 +504,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             {'name': 'Snack: Obst', 'carbs': 25, 'time': '15:00'},
           ],
         },
-        'sources': ['Lokale Einträge'],
+        'sources': [{'name': 'Lokale Einträge'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }
@@ -546,7 +540,7 @@ class MockWidgetDataProvider implements WidgetDataRepository {
             },
           ],
         },
-        'sources': ['Event API'],
+        'sources': [{'name': 'Event API'}],
         'generatedAt': DateTime.now().toIso8601String(),
       };
     }

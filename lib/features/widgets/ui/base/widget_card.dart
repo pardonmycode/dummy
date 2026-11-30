@@ -24,7 +24,6 @@ class WidgetCard extends ConsumerWidget {
   final VoidCallback? onShare;
   final VoidCallback? onSave;
   final void Function(String type, Map<String, dynamic> entry)? onQuickAdd;
-  final List<String>? validationErrors;
 
   const WidgetCard({
     super.key,
@@ -40,7 +39,6 @@ class WidgetCard extends ConsumerWidget {
     this.onShare,
     this.onSave,
     this.onQuickAdd,
-    this.validationErrors,
   });
 
   @override
@@ -143,11 +141,6 @@ class WidgetCard extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref) {
-    // Show validation errors if present
-    if (validationErrors != null && validationErrors!.isNotEmpty) {
-      return _buildValidationError(context);
-    }
-
     Widget body;
     switch (state) {
       case WidgetDataState.loading:
@@ -192,37 +185,6 @@ class WidgetCard extends ConsumerWidget {
     }
 
     return body;
-  }
-
-  Widget _buildValidationError(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.warning_amber_rounded, size: 32, color: Colors.orange),
-        SizedBox(height: 8),
-        Text(
-          context.l10n.schemaError,
-          style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
-        ),
-        SizedBox(height: 8),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: validationErrors!.map((error) {
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    '• $error',
-                    style: AppTheme.bodySmall.copyWith(color: Colors.orange),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _buildLoading() {

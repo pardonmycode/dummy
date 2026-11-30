@@ -268,7 +268,6 @@
   "steps_label": "Steps",
   "source": "Source: {name}",
   "unknown": "Unknown",
-  "schemaError": "Schema Error",
   "errorLoading": "Error loading",
   "noData": "No data",
   "pleaseEnter": "Please enter",

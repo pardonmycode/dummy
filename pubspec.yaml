@@ -44,9 +44,6 @@ dependencies:
   # HTTP & API
   http: ^1.3.0
 
-  # JSON validation
-  json_schema: ^5.0.0
-
   # Charts
   fl_chart: ^1.0.0
 

@@ -16,6 +16,7 @@ import 'package:widgetly/features/dashboard/ui/views/providers.dart'
 void main() {
   // Global Flutter error handler (widget build errors)
   FlutterError.onError = (details) {
+    FlutterError.presentError(details);
     debugPrint('Flutter error: ${details.exception}');
     debugPrint(details.stack.toString());
   };
@@ -24,7 +25,7 @@ void main() {
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('Uncaught exception: $error');
     debugPrint(stack.toString());
-    return true;
+    return kReleaseMode;
   };
 
   runApp(const ProviderScope(child: WidgetlyApp()));

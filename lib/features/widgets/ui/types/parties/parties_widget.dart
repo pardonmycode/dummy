@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
@@ -8,6 +9,7 @@ import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/ui/components/design_system.dart';
 import 'package:widgetly/features/widgets/parties/data/party_event.dart';
+import 'package:widgetly/features/widgets/parties/providers.dart';
 
 /// Parties widget - shows nearby events/parties on a map.
 /// Uses typed PartiesData model for event data.
@@ -129,6 +131,9 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       mapCenter = LatLng(avgLat, avgLng);
     }
 
+    // Get the tile provider from Riverpod (injected, mockable in tests)
+    final tileProvider = ProviderScope.containerOf(context).read(tileProviderProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,7 +152,7 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   maxZoom: 19,
-                  userAgentPackageName: 'com.nousresearch.widgetly',
+                  tileProvider: tileProvider,
                 ),
                 MarkerLayer(
                   markers: markers,

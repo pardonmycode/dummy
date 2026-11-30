@@ -1,6 +1,8 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'dart:async';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
+import 'package:widgetly/features/widgets/framework/api_errors.dart';
 
 /// API-backed implementation of WidgetDataRepository.
 /// Uses a shared HTTP client to avoid connection pool exhaustion.
@@ -58,9 +60,19 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         }
         return body is Map ? Map<String, dynamic>.from(body) : {};
       }
-      throw Exception('API returned ${response.statusCode} for $widgetType');
+      throw ApiHttpError(
+        statusCode: response.statusCode,
+        widgetType: widgetType,
+        body: response.body,
+      );
     } on FormatException catch (e) {
-      throw Exception('Invalid JSON from API for $widgetType: $e');
+      throw ApiParseError(widgetType: widgetType, cause: e);
+    } on ApiTimeout {
+      rethrow;
+    } on ApiHttpError {
+      rethrow;
+    } on TimeoutException catch (e) {
+      throw ApiTimeout(timeout: const Duration(seconds: 10), widgetType: widgetType);
     } catch (e) {
       throw Exception('Failed to fetch $widgetType data: $e');
     }

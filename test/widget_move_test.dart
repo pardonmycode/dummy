@@ -21,8 +21,8 @@ void main() {
     test('move widget down by one position works', () {
       final widgets = [
         const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
-        const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
-        const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
+        const WidgetInstance(id: 'b', widgetType: WidgetTypeIds.stepsTracker),
+        const WidgetInstance(id: 'c', widgetType: WidgetTypeIds.waterTracker),
       ];
       container.read(dashboardWidgetsProvider.notifier).setWidgets(widgets);
 
@@ -40,8 +40,8 @@ void main() {
     test('move widget up by one position works', () {
       final widgets = [
         const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
-        const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
-        const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
+        const WidgetInstance(id: 'b', widgetType: WidgetTypeIds.stepsTracker),
+        const WidgetInstance(id: 'c', widgetType: WidgetTypeIds.waterTracker),
       ];
       container.read(dashboardWidgetsProvider.notifier).setWidgets(widgets);
 
@@ -57,8 +57,8 @@ void main() {
     test('move widget to end works', () {
       final widgets = [
         const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
-        const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
-        const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
+        const WidgetInstance(id: 'b', widgetType: WidgetTypeIds.stepsTracker),
+        const WidgetInstance(id: 'c', widgetType: WidgetTypeIds.waterTracker),
       ];
       container.read(dashboardWidgetsProvider.notifier).setWidgets(widgets);
 
@@ -74,8 +74,8 @@ void main() {
     test('move widget to beginning works', () {
       final widgets = [
         const WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather),
-        const WidgetInstance(id: 'b', widgetType: 'steps_tracker'),
-        const WidgetInstance(id: 'c', widgetType: 'water_tracker'),
+        const WidgetInstance(id: 'b', widgetType: WidgetTypeIds.stepsTracker),
+        const WidgetInstance(id: 'c', widgetType: WidgetTypeIds.waterTracker),
       ];
       container.read(dashboardWidgetsProvider.notifier).setWidgets(widgets);
 

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 
 void main() {
   group('Mock data provider - missing widget types', () {
@@ -10,7 +11,7 @@ void main() {
     });
 
     test('parties widget returns mock data', () async {
-      final data = await provider.getData('parties', {});
+      final data = await provider.getData(WidgetTypeIds.parties, {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['events'], isA<List>());
@@ -18,21 +19,21 @@ void main() {
     });
 
     test('carbs_tracker widget returns mock data', () async {
-      final data = await provider.getData('carbs_tracker', {});
+      final data = await provider.getData(WidgetTypeIds.carbsTracker, {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);
     });
 
     test('water_tracker widget returns mock data', () async {
-      final data = await provider.getData('water_tracker', {});
+      final data = await provider.getData(WidgetTypeIds.waterTracker, {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);
     });
 
     test('steps_tracker widget returns mock data', () async {
-      final data = await provider.getData('steps_tracker', {});
+      final data = await provider.getData(WidgetTypeIds.stepsTracker, {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
       expect(data['data']['goal'], isNotNull);

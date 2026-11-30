@@ -10,7 +10,7 @@ void main() {
     test('serializes and deserializes through jsonEncode/jsonDecode', () {
       const instance = WidgetInstance(
         id: 'test-id-123',
-        widgetType: 'steps_tracker',
+        widgetType: WidgetTypeIds.stepsTracker,
         size: WidgetSize.small,
         config: {'target': 10000},
         gridPosition: {'row': 2, 'col': 1, 'rowSpan': 1, 'colSpan': 2},
@@ -28,7 +28,7 @@ void main() {
 
       // Verify all fields are preserved
       expect(restored.id, 'test-id-123');
-      expect(restored.widgetType, 'steps_tracker');
+      expect(restored.widgetType, WidgetTypeIds.stepsTracker);
       expect(restored.size, WidgetSize.small);
       expect(restored.config['target'], 10000);
       expect(restored.gridPosition['row'], 2);
@@ -58,12 +58,12 @@ void main() {
     test('deserializes with missing optional fields', () {
       final json = <String, dynamic>{
         'id': 'test-id',
-        'widgetType': 'water_tracker',
+        'widgetType': WidgetTypeIds.waterTracker,
       };
 
       final instance = WidgetInstance.fromJson(json);
       expect(instance.id, 'test-id');
-      expect(instance.widgetType, 'water_tracker');
+      expect(instance.widgetType, WidgetTypeIds.waterTracker);
       expect(instance.size, WidgetSize.medium);
       expect(instance.config, {});
       expect(instance.gridPosition, {'row': 0, 'col': 0, 'rowSpan': 1, 'colSpan': 1});

@@ -897,9 +897,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unknown => 'Unbekannt';
 
   @override
-  String get schemaError => 'Schema-Fehler';
-
-  @override
   String get errorLoading => 'Fehler beim Laden';
 
   @override

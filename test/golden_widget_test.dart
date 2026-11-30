@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:widgetly/generated/app_localizations.dart';
@@ -13,9 +14,18 @@ import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
 import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
+import 'package:widgetly/features/widgets/parties/providers.dart';
 import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart'
     show widgetRegistryProvider;
+
+/// Mock tile provider that returns transparent tiles without network calls.
+class MockTileProvider extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
+    return MemoryImage(TileProvider.transparentImage);
+  }
+}
 
 void main() {
   setUp(() {
@@ -145,10 +155,10 @@ void main() {
         defaultGoalKey: 'goal',
         defaultGoal: 150,
       ));
-    final definition = registry.get('protein_tracker')!;
+    final definition = registry.get(WidgetTypeIds.proteinTracker)!;
 
     const instance = WidgetInstance(
-      widgetType: 'protein_tracker',
+      widgetType: WidgetTypeIds.proteinTracker,
       size: WidgetSize.medium,
     );
     final data = WidgetData.fromJson({
@@ -219,10 +229,14 @@ void main() {
       'generatedAt': '2026-01-01T00:00:00.000Z',
     });
 
+    // Mock tile provider: in-memory tiles, no network calls
+    final mockTileProvider = MockTileProvider();
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           widgetRegistryProvider.overrideWith((ref) => registry),
+          tileProviderProvider.overrideWith((ref) => mockTileProvider),
         ],
         child: MaterialApp(
           localizationsDelegates: const [
@@ -262,10 +276,10 @@ void main() {
         defaultGoalKey: 'goal',
         defaultGoal: 2000,
       ));
-    final definition = registry.get('water_tracker')!;
+    final definition = registry.get(WidgetTypeIds.waterTracker)!;
 
     const instance = WidgetInstance(
-      widgetType: 'water_tracker',
+      widgetType: WidgetTypeIds.waterTracker,
       size: WidgetSize.medium,
     );
     final data = WidgetData.fromJson({

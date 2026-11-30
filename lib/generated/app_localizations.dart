@@ -1712,12 +1712,6 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get unknown;
 
-  /// No description provided for @schemaError.
-  ///
-  /// In en, this message translates to:
-  /// **'Schema Error'**
-  String get schemaError;
-
   /// No description provided for @errorLoading.
   ///
   /// In en, this message translates to:

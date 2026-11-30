@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_schema_validator.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider, widgetCacheDataProvider;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
@@ -76,23 +75,6 @@ Widget buildWidgetCard(
       data: null,
       state: WidgetDataState.empty,
       config: WidgetConfig(instance.config),
-    );
-  }
-
-  // Validate data against schema before rendering
-  final validationErrors = validateWidgetData(instance.widgetType, rawJson);
-
-  if (validationErrors != null && validationErrors.isNotEmpty) {
-    return WidgetCard(
-      definition: definition,
-      instance: instance,
-      data: null,
-      state: WidgetDataState.error,
-      config: WidgetConfig(instance.config),
-      validationErrors: validationErrors,
-      onRefresh: () {
-        ref.invalidate(widgetDataProvider(instance.id));
-      },
     );
   }
 

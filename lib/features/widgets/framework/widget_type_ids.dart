@@ -4,6 +4,20 @@
 /// to prevent typos and ensure consistency across the codebase.
 library;
 
+/// Nutrient type constants used with NutrientTrackerWidget.
+class Nutrients {
+  Nutrients._();
+
+  static const String protein = 'protein';
+  static const String carbs = 'carbs';
+  static const String fat = 'fat';
+  static const String calories = 'calories';
+  static const String fiber = 'fiber';
+  static const String sugar = 'sugar';
+  static const String caffeine = 'caffeine';
+  static const String water = 'water';
+}
+
 class WidgetTypeIds {
   WidgetTypeIds._();
 

@@ -897,9 +897,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknown => 'Unknown';
 
   @override
-  String get schemaError => 'Schema Error';
-
-  @override
   String get errorLoading => 'Error loading';
 
   @override

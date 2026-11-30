@@ -269,7 +269,6 @@
   "steps_label": "Schritte",
   "source": "Quelle: {name}",
   "unknown": "Unbekannt",
-  "schemaError": "Schema-Fehler",
   "errorLoading": "Fehler beim Laden",
   "noData": "Keine Daten",
   "pleaseEnter": "Bitte eingeben",

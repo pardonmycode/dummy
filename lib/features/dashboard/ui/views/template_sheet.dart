@@ -40,7 +40,7 @@ void showTemplates(
                     config: {'goal': 150},
                   ),
                   WidgetInstance.create(
-                    widgetType: 'water_tracker',
+                    widgetType: WidgetTypeIds.waterTracker,
                     config: {},
                   ),
                   WidgetInstance.create(

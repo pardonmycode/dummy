@@ -29,7 +29,7 @@ void main() {
         defaultGoalKey: 'goal',
         defaultGoal: 150,
       );
-      expect(protein.id, 'protein_tracker');
+      expect(protein.id, WidgetTypeIds.proteinTracker);
       expect(protein.name, 'Proteine');
       expect(protein.category, 'Gesundheit');
     });

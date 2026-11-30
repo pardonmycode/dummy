@@ -887,4 +887,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get steps_label => 'Schritte';
+
+  @override
+  String source(Object name) {
+    return 'Quelle: $name';
+  }
+
+  @override
+  String get unknown => 'Unbekannt';
+
+  @override
+  String get schemaError => 'Schema-Fehler';
+
+  @override
+  String get errorLoading => 'Fehler beim Laden';
+
+  @override
+  String get noData => 'Keine Daten';
+
+  @override
+  String get pleaseEnter => 'Bitte eingeben';
+
+  @override
+  String get invalidNumber => 'Ungültige Zahl';
 }

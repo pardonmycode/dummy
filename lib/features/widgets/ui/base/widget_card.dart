@@ -106,7 +106,7 @@ class WidgetCard extends ConsumerWidget {
                 vertical: AppTheme.spacingXs,
               ),
               child: Text(
-                'Quelle: ${_getSourceName(data!)}',
+                context.l10n.source(_getSourceName(data!)),
                 style: AppTheme.caption.copyWith(color: subColor),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -135,10 +135,10 @@ class WidgetCard extends ConsumerWidget {
   }
 
   String _getSourceName(WidgetData data) {
-    if (data.sources.isEmpty) return 'Unbekannt';
+    if (data.sources.isEmpty) return context.l10n.unknown;
     final firstSource = data.sources.first;
     final name = firstSource['name'];
-    if (name == null) return 'Unbekannt';
+    if (name == null) return context.l10n.unknown;
     return name.toString();
   }
 
@@ -166,7 +166,7 @@ class WidgetCard extends ConsumerWidget {
           children: [
             const Icon(Icons.cloud_off, size: 32, color: Colors.grey),
             const SizedBox(height: 8),
-            const Text('Offline', style: AppTheme.bodySmall),
+            Text(context.l10n.offlineCached, style: AppTheme.bodySmall),
             const SizedBox(height: 8),
             definition.buildView(context, typedOfflineData, state, config),
           ],
@@ -201,7 +201,7 @@ class WidgetCard extends ConsumerWidget {
         const Icon(Icons.warning_amber_rounded, size: 32, color: Colors.orange),
         const SizedBox(height: 8),
         Text(
-          'Schema-Fehler',
+          context.l10n.schemaError,
           style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -236,7 +236,7 @@ class WidgetCard extends ConsumerWidget {
         children: [
           Icon(Icons.error_outline, size: 32, color: Colors.red),
           SizedBox(height: 8),
-          Text('Fehler beim Laden', style: AppTheme.bodySmall),
+          Text(context.l10n.errorLoading, style: AppTheme.bodySmall),
         ],
       ),
     );
@@ -249,7 +249,7 @@ class WidgetCard extends ConsumerWidget {
         children: [
           Icon(Icons.inbox, size: 32, color: Colors.grey),
           SizedBox(height: 8),
-          Text('Keine Daten', style: AppTheme.bodySmall),
+          Text(context.l10n.noData, style: AppTheme.bodySmall),
         ],
       ),
     );
@@ -345,13 +345,13 @@ void showWidgetConfigDialog({
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return 'Bitte eingeben';
+                                  return context.l10n.pleaseEnter;
                                 }
                                 if (field.type == 'number') {
                                   try {
                                     double.parse(value);
                                   } catch (e) {
-                                    return 'Ungültige Zahl';
+                                    return context.l10n.invalidNumber;
                                   }
                                 }
                                 return null;

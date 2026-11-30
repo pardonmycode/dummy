@@ -265,5 +265,12 @@
   "sugarSpoons": "ca. {spoons} more spoons",
   "tasksCompleted": "{completed}/{total} done",
   "weightToGoal": "Still {kg} kg to go",
-  "steps_label": "Steps"
+  "steps_label": "Steps",
+  "source": "Source: {name}",
+  "unknown": "Unknown",
+  "schemaError": "Schema Error",
+  "errorLoading": "Error loading",
+  "noData": "No data",
+  "pleaseEnter": "Please enter",
+  "invalidNumber": "Invalid number"
 }

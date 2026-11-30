@@ -1699,6 +1699,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Steps'**
   String get steps_label;
+
+  /// No description provided for @source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {name}'**
+  String source(Object name);
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @schemaError.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema Error'**
+  String get schemaError;
+
+  /// No description provided for @errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading'**
+  String get errorLoading;
+
+  /// No description provided for @noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get noData;
+
+  /// No description provided for @pleaseEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter'**
+  String get pleaseEnter;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get invalidNumber;
 }
 
 class _AppLocalizationsDelegate

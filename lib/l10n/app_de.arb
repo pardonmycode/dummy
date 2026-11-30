@@ -263,8 +263,15 @@
   "fatMeals": "ca. {meals} weitere Mahlzeiten",
   "opnvDelay": "+{delay} Min",
   "opnvPlatform": "Gleis {platform}",
-  "sugarSpoons": "ca. {spoons} weitere L\u00f6ffel",
+  "sugarSpoons": "ca. {spoons} weitere Löffel",
   "tasksCompleted": "{completed}/{total} erledigt",
   "weightToGoal": "Noch {kg} kg abnehmen",
-  "steps_label": "Schritte"
+  "steps_label": "Schritte",
+  "source": "Quelle: {name}",
+  "unknown": "Unbekannt",
+  "schemaError": "Schema-Fehler",
+  "errorLoading": "Fehler beim Laden",
+  "noData": "Keine Daten",
+  "pleaseEnter": "Bitte eingeben",
+  "invalidNumber": "Ungültige Zahl"
 }

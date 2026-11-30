@@ -887,4 +887,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get steps_label => 'Steps';
+
+  @override
+  String source(Object name) {
+    return 'Source: $name';
+  }
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get schemaError => 'Schema Error';
+
+  @override
+  String get errorLoading => 'Error loading';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get pleaseEnter => 'Please enter';
+
+  @override
+  String get invalidNumber => 'Invalid number';
 }

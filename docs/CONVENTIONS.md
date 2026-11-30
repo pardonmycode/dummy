@@ -2,28 +2,23 @@
 
 ## Git Hooks
 
-Two automated quality gates are installed for this project:
+One automated quality gate is installed for this project:
 
-### pre-commit: `hooks/flutter-test-gate.sh`
-- Runs `flutter test` before each commit
-- Blocks commit if any test fails
-- Ensures all unit, widget, and integration tests pass
-
-### pre-push: `hooks/backend-test-gate.sh`
-- Runs `pytest tests/` before each push
-- Blocks push if any backend test fails
-- Activates virtualenv automatically if present
+### pre-push: `.githooks/pre-push`
+- Runs `flutter analyze`
+- Runs `flutter test --reporter compact`
+- Runs `pytest -q` in the backend directory
+- Blocks push if any check fails
+- Installed via `core.hooksPath = .githooks`
 
 ## Quality Gates
 
 | Tool | Command | Frequency |
 |------|---------|-----------|
-| Flutter Analyzer | `flutter analyze` | Every commit |
-| Flutter Tests | `flutter test` | Pre-commit (hook) |
-| Backend Tests | `pytest tests/` | Pre-push (hook) |
-| Code Format | `flutter format --set-exit-if-changed .` | CI |
-| Backend Lint | `pyright app/` | CI |
-| Backend Format | `ruff check --diff app/` | CI |
+| Flutter Analyzer | `flutter analyze` | Pre-push (hook) + CI |
+| Flutter Tests | `flutter test` | Pre-push (hook) + CI |
+| Backend Tests | `pytest tests/` | Pre-push (hook) + CI |
+| Web Build | `flutter build web --release` | CI |
 
 ## Conventions
 

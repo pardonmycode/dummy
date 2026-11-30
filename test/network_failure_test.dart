@@ -35,7 +35,6 @@ void main() {
       expect(
         () => repo.getData('weather', {}),
         throwsA(isA<ApiTimeout>()),
-        timeout: const Timeout(seconds: 15),
       );
     });
 

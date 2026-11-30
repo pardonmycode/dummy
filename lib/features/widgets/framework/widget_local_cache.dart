@@ -48,7 +48,7 @@ class WidgetLocalCache {
 
     try {
       return jsonDecode(json) as Map<String, dynamic>;
-    } catch (e) {
+    } on FormatException {
       return null;
     }
   }

@@ -350,7 +350,7 @@ void showWidgetConfigDialog({
                                 if (field.type == 'number') {
                                   try {
                                     double.parse(value);
-                                  } catch (e) {
+                                  } on FormatException {
                                     return context.l10n.invalidNumber;
                                   }
                                 }

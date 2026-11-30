@@ -186,6 +186,14 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
         state = _defaultWidgets();
         unawaited(_saveWidgets());
       }
+    } on FormatException catch (e) {
+      if (_disposed) return;
+      debugPrint('[DashboardWidgetsNotifier] Failed to parse widgets JSON: $e');
+      state = _defaultWidgets();
+    } on PlatformException catch (e) {
+      if (_disposed) return;
+      debugPrint('[DashboardWidgetsNotifier] Failed to load widgets (platform): $e');
+      state = _defaultWidgets();
     } catch (e) {
       if (_disposed) return;
       debugPrint('[DashboardWidgetsNotifier] Failed to load widgets: $e');
@@ -206,6 +214,14 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
       final prefs = await SharedPreferences.getInstance();
       final json = jsonEncode(state.map((w) => w.toJson()).toList());
       await prefs.setString('dashboard_widgets', json);
+    } on FormatException catch (e) {
+      if (!_disposed) {
+        debugPrint('[DashboardWidgetsNotifier] Failed to encode widgets JSON: $e');
+      }
+    } on PlatformException catch (e) {
+      if (!_disposed) {
+        debugPrint('[DashboardWidgetsNotifier] Failed to save widgets (platform): $e');
+      }
     } catch (e) {
       if (!_disposed) {
         debugPrint('[DashboardWidgetsNotifier] Failed to save widgets: $e');

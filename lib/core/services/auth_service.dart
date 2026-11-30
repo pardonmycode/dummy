@@ -46,6 +46,10 @@ class AuthService {
       }
       
       throw Exception('Token refresh failed: ${response.body}');
+    } on TimeoutException {
+      throw Exception('Token refresh timed out');
+    } on http.ClientException catch (e) {
+      throw Exception('Network error during token refresh: $e');
     } catch (e) {
       throw Exception('Failed to refresh token: $e');
     }

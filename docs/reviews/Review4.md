@@ -568,7 +568,9 @@ Dann `widget_background_refresh.dart` und den Provider löschen. Optional nur Wi
 
 Siehe N2: `--no-fatal-infos` hilft nicht gegen 68 Warnings, und der Diff-Check ist per `|| echo` entschärft.
 
-### 4.10 L4–L7: ✅ BEHOBEN
+### 4.10 L1: i18n Texte ✅ BEHOBEN
+
+Commit: `61844ff` → Alle 35 hartcodierten Texte durch context.l10n ersetzt, fehlende Strings zu ARB-Dateien hinzugefügt.
 
 - **L4** Git-Identitäten: `git config` auf `pardonmycode` aktualisiert
 - **L5** Stash: `git stash drop` ausgeführt, Stash entfernt

@@ -29,19 +29,9 @@ jobs:
           flutter-version: '3.50.1'
           channel: 'stable'
       - run: flutter pub get
-      - run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter test --coverage
-      - run: |
-          # Check coverage for critical packages (dashboard + widgets/framework)
-          # Requires lcov
-          lcov --extract coverage/lcov.info "lib/features/dashboard/*" "lib/features/widgets/framework/*" --output-file coverage/critical.lcov
-          lcov --list coverage/critical.lcov
-          COVERAGE=$(lcov --extract coverage/lcov.info "lib/features/dashboard/*" "lib/features/widgets/framework/*" | grep "^lines" | awk '{print $2}' | cut -d'%' -f1)
-          echo "Coverage for critical packages: $COVERAGE%"
-          if (( $(echo "$COVERAGE < 40" | bc -l) )); then
-            echo "Coverage below 40% threshold"
-            exit 1
-          fi
+      - name: Check coverage of critical packages
+        run: python3 tool/check_coverage.py coverage/lcov.info 40
 
   backend_test:
     runs-on: ubuntu-latest

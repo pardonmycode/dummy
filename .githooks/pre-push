@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
+# Blocks the push if a check fails. Enable once per clone:
+#   git config core.hooksPath .githooks
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-flutter analyze
+
+for venv in backend/venv backend/.venv; do
+  if [[ -x "$venv/bin/pytest" ]]; then
+    PATH="$PWD/$venv/bin:$PATH"
+    break
+  fi
+done
+
+for tool in flutter pytest; do
+  if ! command -v "$tool" >/dev/null; then
+    echo "pre-push: '$tool' not found in PATH, push blocked." >&2
+    exit 1
+  fi
+done
+
+flutter analyze --no-fatal-infos   # same rule as ci.yml
 flutter test --reporter compact
 ( cd backend && pytest -q )

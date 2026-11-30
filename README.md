@@ -30,6 +30,9 @@ cd widgetly
 # Install dependencies
 flutter pub get
 
+# Enable the pre-push checks (once per clone)
+git config core.hooksPath .githooks
+
 # Run the app
 flutter run
 ```

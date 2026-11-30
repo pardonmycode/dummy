@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
@@ -13,11 +14,11 @@ void main() {
     expect(instance.id, equals('test-id'));
     expect(instance.widgetType, equals(WidgetTypeIds.weather));
     expect(instance.size, equals(WidgetSize.medium));
-    print('Instance: $instance');
-    print('Type: ${instance.runtimeType}');
+    debugPrint('Instance: $instance');
+    debugPrint('Type: ${instance.runtimeType}');
     
     final copy = instance.copyWith(size: WidgetSize.large);
     expect(copy.size, equals(WidgetSize.large));
-    print('Copy: $copy');
+    debugPrint('Copy: $copy');
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,7 +8,6 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/widgets/ui/components/widget_action_menu.dart';
 
 /// Base card wrapper for all widgets with header, states, and actions.
@@ -272,7 +273,7 @@ void showWidgetConfigDialog({
         TextEditingController(text: currentValue?.toString() ?? '');
   }
 
-  showDialog(
+  unawaited(showDialog(
     context: context,
     builder: (ctx) {
       return AlertDialog(
@@ -389,5 +390,5 @@ void showWidgetConfigDialog({
     for (final c in controllers.values) {
       c.dispose();
     }
-  });
+  }));
 }

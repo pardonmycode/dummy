@@ -1,19 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/services/auth_service.dart';
 
-class LoginPage extends ConsumerWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context, ref) {
-    final emailController = TextEditingController();
-    final passwordController = TextEditingController();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
 
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.login),
@@ -24,7 +35,7 @@ class LoginPage extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             TextField(
-              controller: emailController,
+              controller: _emailController,
               decoration: const InputDecoration(
                 labelText: 'Email',
                 border: OutlineInputBorder(),
@@ -33,7 +44,7 @@ class LoginPage extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             TextField(
-              controller: passwordController,
+              controller: _passwordController,
               decoration: const InputDecoration(
                 labelText: 'Passwort',
                 border: OutlineInputBorder(),
@@ -46,18 +57,20 @@ class LoginPage extends ConsumerWidget {
                 try {
                   final authService = AuthService();
                   await authService.login(
-                    email: emailController.text,
-                    password: passwordController.text,
+                    email: _emailController.text,
+                    password: _passwordController.text,
                   );
                   // Store token and navigate
-                  context.go('/dashboard');
+                  if (!mounted) return;
+                  this.context.go('/dashboard');
                 } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.loginFailed(e.toString()))),
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    SnackBar(content: Text(this.context.l10n.loginFailed(e.toString()))),
                   );
                 }
               },
-              child: Text(context.l10n.login),
+              child: Text(this.context.l10n.login),
             ),
           ],
         ),

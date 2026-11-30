@@ -5,16 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
-    show widgetDataProvider, widgetCacheDataProvider;
+    show widgetDataProvider;
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
-import 'package:widgetly/features/widgets/framework/widget_schema_validator.dart';
-import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_card_builder.dart'
     show buildWidgetCard;
-import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';

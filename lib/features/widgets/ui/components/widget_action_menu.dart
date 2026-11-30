@@ -48,7 +48,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.open,
             child: ListTile(
-              leading: Icon(Icons.open_in_new, size: 18),
+              leading: const Icon(Icons.open_in_new, size: 18),
               title: Text(context.l10n.openDetails),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -58,7 +58,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.share,
             child: ListTile(
-              leading: Icon(Icons.share, size: 18),
+              leading: const Icon(Icons.share, size: 18),
               title: Text(context.l10n.share),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -68,7 +68,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.save,
             child: ListTile(
-              leading: Icon(Icons.favorite, size: 18),
+              leading: const Icon(Icons.favorite, size: 18),
               title: Text(context.l10n.saveFavorite),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -78,7 +78,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.refresh,
             child: ListTile(
-              leading: Icon(Icons.refresh, size: 18),
+              leading: const Icon(Icons.refresh, size: 18),
               title: Text(context.l10n.refresh),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -88,7 +88,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.configure,
             child: ListTile(
-              leading: Icon(Icons.settings, size: 18),
+              leading: const Icon(Icons.settings, size: 18),
               title: Text(context.l10n.configure),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -98,7 +98,7 @@ class WidgetActionMenu extends StatelessWidget {
           PopupMenuItem(
             value: WidgetAction.remove,
             child: ListTile(
-              leading: Icon(Icons.delete, size: 18),
+              leading: const Icon(Icons.delete, size: 18),
               title: Text(context.l10n.remove),
               dense: true,
               contentPadding: EdgeInsets.zero,

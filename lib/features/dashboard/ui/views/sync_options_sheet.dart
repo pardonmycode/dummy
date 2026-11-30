@@ -34,6 +34,7 @@ void showSyncOptions(
               subtitle: Text(context.l10n.uploadDescription),
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
+                final syncedText = context.l10n.layoutSynced;
                 Navigator.pop(ctx);
                 ref.read(isSyncingProvider.notifier).update((s) => true);
                 try {
@@ -50,7 +51,7 @@ void showSyncOptions(
                   switch (syncResult) {
                     case Ok():
                       messenger.showSnackBar(
-                        SnackBar(content: Text(context.l10n.layoutSynced)),
+                        SnackBar(content: Text(syncedText)),
                       );
                       break;
                     case Err(error: final e):
@@ -72,6 +73,8 @@ void showSyncOptions(
               subtitle: Text(context.l10n.downloadDescription),
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
+                final downloadedText = context.l10n.layoutDownloaded;
+                final noLayoutText = context.l10n.noLayoutOnServer;
                 Navigator.pop(ctx);
                 ref.read(isSyncingProvider.notifier).update((s) => true);
                 try {
@@ -96,13 +99,13 @@ void showSyncOptions(
                                 .setWidgets(widgets);
                             messenger.showSnackBar(
                               SnackBar(
-                                content: Text(context.l10n.layoutDownloaded),
+                                content: Text(downloadedText),
                               ),
                             );
                           } catch (e) {
                             messenger.showSnackBar(
                               SnackBar(
-                                content: Text(context.l10n.downloadFailed(e.toString())),
+                                content: Text('Download fehlgeschlagen: $e'),
                               ),
                             );
                           }
@@ -110,7 +113,7 @@ void showSyncOptions(
                       } else {
                         messenger.showSnackBar(
                           SnackBar(
-                            content: Text(context.l10n.noLayoutOnServer),
+                            content: Text(noLayoutText),
                           ),
                         );
                       }

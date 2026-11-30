@@ -34,10 +34,12 @@ void showShareLayoutDialog(
           icon: const Icon(Icons.copy),
           label: Text(context.l10n.add),
           onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: layoutJson));
+            final messenger = ScaffoldMessenger.of(context);
+            final copiedText = context.l10n.layoutCopied;
             Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(context.l10n.layoutCopied)),
+            await Clipboard.setData(ClipboardData(text: layoutJson));
+            messenger.showSnackBar(
+              SnackBar(content: Text(copiedText)),
             );
           },
         ),

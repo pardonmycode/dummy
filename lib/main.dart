@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' as flutter_localizations;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations.dart';
@@ -13,6 +14,19 @@ import 'package:widgetly/features/dashboard/ui/views/providers.dart'
     show dashboardWidgetsProvider;
 
 void main() {
+  // Global Flutter error handler (widget build errors)
+  FlutterError.onError = (details) {
+    debugPrint('Flutter error: ${details.exception}');
+    debugPrint(details.stack.toString());
+  };
+
+  // Global Dart uncaught exception handler
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Uncaught exception: $error');
+    debugPrint(stack.toString());
+    return true;
+  };
+
   runApp(const ProviderScope(child: WidgetlyApp()));
 }
 

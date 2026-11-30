@@ -38,7 +38,7 @@ void showSyncOptions(
                 Navigator.pop(ctx);
                 ref.read(isSyncingProvider.notifier).setSyncing(true);
                 try {
-                  final syncService = DashboardSyncService();
+                  final syncService = ref.read(dashboardSyncServiceProvider);
                   final widgets = ref.read(dashboardWidgetsProvider);
                   final widgetList = widgets.value?.widgets ?? [];
                   final syncResult = await syncService.syncToServer([
@@ -79,7 +79,7 @@ void showSyncOptions(
                 Navigator.pop(ctx);
                 ref.read(isSyncingProvider.notifier).setSyncing(true);
                 try {
-                  final syncService = DashboardSyncService();
+                  final syncService = ref.read(dashboardSyncServiceProvider);
                   final syncResult = await syncService.syncFromServer();
 
                   switch (syncResult) {

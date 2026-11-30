@@ -1,5 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+/// Use the real backend instead of sample data:
+/// `--dart-define=USE_API=true` (`1` works too).
+const bool kUseApi = bool.fromEnvironment('USE_API') ||
+    String.fromEnvironment('USE_API') == '1';
+
+/// Optional: `--dart-define=API_BASE_URL=http://10.0.2.2:8000/api`
+const String _apiBaseUrlOverride = String.fromEnvironment('API_BASE_URL');
+
 enum Environment { dev, staging, prod }
 
 class AppConfig {
@@ -7,14 +15,18 @@ class AppConfig {
       ? Environment.prod
       : Environment.dev;
 
+  /// Backend URL including `/api`, without a trailing slash.
   static String get apiBaseUrl {
+    if (_apiBaseUrlOverride.isNotEmpty) {
+      return _apiBaseUrlOverride.replaceFirst(RegExp(r'/+$'), '');
+    }
     switch (environment) {
       case Environment.dev:
         return 'http://localhost:8000/api';
       case Environment.staging:
-        return 'https://staging-api.widgetly.app';
+        return 'https://staging-api.widgetly.app/api';
       case Environment.prod:
-        return 'https://api.widgetly.app';
+        return 'https://api.widgetly.app/api';
     }
   }
 

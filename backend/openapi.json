@@ -12,6 +12,7 @@
           "widgets"
         ],
         "summary": "Get Widget Data",
+        "description": "Return widget data. `data` is always an object, never plain text.",
         "operationId": "get_widget_data_api_widgets__widget_id__data_get",
         "security": [
           {
@@ -26,6 +27,18 @@
             "schema": {
               "type": "string",
               "title": "Widget Id"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "default": "Berlin",
+              "title": "Location"
             }
           }
         ],
@@ -440,7 +453,6 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
                   "type": "object",
                   "title": "Response Register Api Auth Register Post"
                 }
@@ -554,7 +566,6 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
                   "type": "object",
                   "title": "Response Get Me Api Auth Me Get"
                 }
@@ -1071,8 +1082,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "Tracker Type"
+              "$ref": "#/components/schemas/TrackerType"
             }
           }
         ],
@@ -1081,7 +1091,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/EntriesResponse"
+                }
               }
             }
           },
@@ -1114,8 +1126,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "Tracker Type"
+              "$ref": "#/components/schemas/TrackerType"
             }
           }
         ],
@@ -1124,7 +1135,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TrackerEntry"
+                "$ref": "#/components/schemas/TrackerEntryRequest"
               }
             }
           }
@@ -1169,8 +1180,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "Tracker Type"
+              "$ref": "#/components/schemas/TrackerType"
             }
           }
         ],
@@ -1214,8 +1224,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "Tracker Type"
+              "$ref": "#/components/schemas/TrackerType"
             }
           },
           {
@@ -1223,7 +1232,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
+              "type": "integer",
               "title": "Entry Id"
             }
           }
@@ -1268,8 +1277,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "Tracker Type"
+              "$ref": "#/components/schemas/TrackerType"
             }
           }
         ],
@@ -1338,7 +1346,6 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
                   "title": "Response List Notifications Api Notifications Get"
                 }
               }
@@ -1940,7 +1947,6 @@
           "data": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -1983,7 +1989,6 @@
           "layout": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -2015,7 +2020,6 @@
           "layout": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -2046,6 +2050,22 @@
         ],
         "title": "DeviceTokenRequest"
       },
+      "EntriesResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TrackerEntryResponse"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "title": "EntriesResponse"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2062,7 +2082,6 @@
       "ImportRequest": {
         "properties": {
           "layout": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Layout"
           }
@@ -2109,7 +2128,6 @@
           "data": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -2198,7 +2216,6 @@
           "data": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -2258,7 +2275,6 @@
         "properties": {
           "dashboards": {
             "items": {
-              "additionalProperties": true,
               "type": "object"
             },
             "type": "array",
@@ -2289,7 +2305,7 @@
         ],
         "title": "TokenResponse"
       },
-      "TrackerEntry": {
+      "TrackerEntryRequest": {
         "properties": {
           "value": {
             "type": "number",
@@ -2339,7 +2355,83 @@
           "value",
           "unit"
         ],
-        "title": "TrackerEntry"
+        "title": "TrackerEntryRequest"
+      },
+      "TrackerEntryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "tracker_type": {
+            "type": "string",
+            "title": "Tracker Type"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "meal_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "tracker_type",
+          "value",
+          "unit",
+          "timestamp"
+        ],
+        "title": "TrackerEntryResponse"
+      },
+      "TrackerType": {
+        "type": "string",
+        "enum": [
+          "protein",
+          "carbs",
+          "fat",
+          "calories",
+          "fiber",
+          "sugar",
+          "caffeine",
+          "water"
+        ],
+        "title": "TrackerType",
+        "description": "Valid tracker types."
       },
       "ValidationError": {
         "properties": {
@@ -2364,13 +2456,6 @@
           "type": {
             "type": "string",
             "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
           }
         },
         "type": "object",

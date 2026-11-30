@@ -1,10 +1,14 @@
-from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks, Query
 from fastapi.responses import StreamingResponse
 from typing import Optional
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from app.models import WidgetInstance, get_db
+from app.models import TrackerEntry, WidgetInstance, get_db
+from app.api.tracker import TrackerType
+from app.weather import LocationNotFound, WeatherError, get_weather_data
 from app.auth import get_current_user
 from app.ai.pipeline import run_widget_pipeline
 from app.ai.job_queue import job_queue
@@ -63,19 +67,87 @@ def validate_widget_type(widget_id: str) -> None:
             detail=f"Unknown widget type: {widget_id}"
         )
 
+# Tracker widgets whose data comes straight from the database
+TRACKER_WIDGETS = {f"{t.value}_tracker": t for t in TrackerType}
+TRACKER_WIDGETS["calorie_tracker"] = TrackerType.calories
+TRACKER_HISTORY_DAYS = 365
+
+
+def _live_envelope(data: dict, source: str) -> dict:
+    """Wrap live data in the format WidgetData.fromJson expects in the app."""
+    return {
+        "schemaVersion": 2,
+        "data": data,
+        "sources": [{"name": source}],
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "expiresAt": None,
+        "status": "ok",
+    }
+
+
+def _tracker_data(db: Session, user_id: int, tracker: TrackerType) -> dict:
+    since = datetime.now(timezone.utc) - timedelta(days=TRACKER_HISTORY_DAYS)
+    entries = db.query(TrackerEntry).filter(
+        TrackerEntry.user_id == user_id,
+        TrackerEntry.tracker_type == tracker.value,
+        TrackerEntry.timestamp >= since,
+    ).order_by(TrackerEntry.timestamp.desc()).all()
+
+    def as_utc(value: datetime) -> str:
+        # SQLite returns naive datetimes; they are stored as UTC.
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc).isoformat()
+
+    return {
+        "entries": [
+            {
+                "id": e.id,
+                "value": e.value,
+                "unit": e.unit,
+                "timestamp": as_utc(e.timestamp),
+                "note": e.note,
+            }
+            for e in entries
+        ]
+    }
+
+
 @router.get("/{widget_id}/data")
-async def get_widget_data(widget_id: str, db: Session = Depends(get_db), user=Depends(get_current_user)):
+async def get_widget_data(
+    widget_id: str,
+    location: str = Query("Berlin", min_length=1, max_length=100),
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    """Return widget data. `data` is always an object, never plain text."""
     validate_widget_type(widget_id)
+
+    if widget_id == "weather":
+        try:
+            return _live_envelope(await get_weather_data(location), "Open-Meteo")
+        except LocationNotFound:
+            raise HTTPException(status_code=404, detail="Location not found")
+        except WeatherError as error:
+            logger.warning("Weather request failed: %s", error)
+            raise HTTPException(status_code=502, detail="Weather service unavailable")
+
+    if widget_id in TRACKER_WIDGETS:
+        return _live_envelope(
+            _tracker_data(db, user.id, TRACKER_WIDGETS[widget_id]), "Widgetly"
+        )
+
     widget = db.query(WidgetInstance).filter(
         WidgetInstance.user_id == user.id,
         WidgetInstance.widget_type == widget_id
     ).first()
     
-    if widget and widget.data:
+    # Ignore rows saved before `data` was guaranteed to be an object
+    if widget and isinstance(widget.data, dict) and isinstance(widget.data.get("data"), dict):
         return widget.data
     
     # No stored data, run pipeline
-    return await run_widget_pipeline(widget_id, {"user_id": user.id}, location="Berlin")
+    return await run_widget_pipeline(widget_id, {"user_id": user.id}, location=location)
 
 @router.get("/{widget_id}/data/stream")
 async def stream_widget_data(widget_id: str, db: Session = Depends(get_db), user=Depends(get_current_user)):

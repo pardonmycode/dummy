@@ -8,9 +8,17 @@ class MockWidgetDataProvider implements WidgetDataRepository {
   /// In-memory storage for widget entries (water, steps, etc.)
   final Map<String, List<Map<String, dynamic>>> _entries = {};
 
+  /// The sample data is fixed, so added entries would not be visible.
+  @override
+  bool supportsEntries(String widgetType) => false;
+
   /// Add an entry for a widget instance
   @override
-  void addEntry(String widgetType, String instanceId, Map<String, dynamic> entry) {
+  Future<void> addEntry(
+    String widgetType,
+    String instanceId,
+    Map<String, dynamic> entry,
+  ) async {
     final key = '$widgetType:$instanceId';
     if (_entries[key] == null) {
       _entries[key] = [];

@@ -1,24 +1,33 @@
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/models/result.dart';
+import 'package:widgetly/core/services/auth_client.dart';
 
 /// Service for syncing dashboard layouts with the backend.
 /// Uses Result pattern for proper error handling.
 class DashboardSyncService {
   static final _baseUrl = AppConfig.apiBaseUrl;
   static const _timeout = Duration(seconds: 15);
+  static const _headers = {'Content-Type': 'application/json'};
+
+  final http.Client _client;
+
+  /// Server requests need a client that sends the token (AuthClient).
+  DashboardSyncService({required this._client});
 
   /// Upload all local dashboards to the backend.
   Future<Result<bool, String>> syncToServer(
     List<Map<String, dynamic>> dashboards,
   ) async {
     try {
-      final response = await http.post(
+      final response = await _client.post(
         Uri.parse('$_baseUrl/dashboard/sync'),
-        headers: _authHeaders(),
+        headers: _headers,
         body: jsonEncode({'dashboards': dashboards}),
       ).timeout(_timeout);
 
@@ -38,13 +47,13 @@ class DashboardSyncService {
   /// Download all synced dashboards from the backend.
   Future<Result<List<Map<String, dynamic>>, String>> syncFromServer() async {
     try {
-      final response = await http.get(
+      final response = await _client.get(
         Uri.parse('$_baseUrl/dashboard/sync'),
-        headers: _authHeaders(),
+        headers: _headers,
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
         final dashboards = List<Map<String, dynamic>>.from(
           data['dashboards'] ?? [],
         );
@@ -63,13 +72,13 @@ class DashboardSyncService {
   /// Get all available dashboard templates.
   Future<Result<List<Map<String, dynamic>>, String>> getTemplates() async {
     try {
-      final response = await http.get(
+      final response = await _client.get(
         Uri.parse('$_baseUrl/dashboard/templates'),
-        headers: _authHeaders(),
+        headers: _headers,
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
         final templates = List<Map<String, dynamic>>.from(
           data['templates'] ?? [],
         );
@@ -91,9 +100,9 @@ class DashboardSyncService {
     int dashboardId,
   ) async {
     try {
-      final response = await http.post(
+      final response = await _client.post(
         Uri.parse('$_baseUrl/dashboard/templates/$templateId/apply'),
-        headers: _authHeaders(),
+        headers: _headers,
         body: jsonEncode({'dashboard_id': dashboardId}),
       ).timeout(_timeout);
 
@@ -146,13 +155,9 @@ class DashboardSyncService {
       return Err('Import failed: $e');
     }
   }
-
-  /// Private helper for authentication headers.
-  Map<String, String> _authHeaders() {
-    // In production, retrieve token from secure storage or auth service
-    final headers = {'Content-Type': 'application/json'};
-    // TODO: Add actual auth token from AuthService
-    // headers['Authorization'] = 'Bearer ***';
-    return headers;
-  }
 }
+
+/// Sync service that sends the user's token.
+final dashboardSyncServiceProvider = Provider<DashboardSyncService>(
+  (ref) => DashboardSyncService(client: ref.watch(authClientProvider)),
+);

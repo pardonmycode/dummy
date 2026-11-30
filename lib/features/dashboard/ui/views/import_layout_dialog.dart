@@ -35,7 +35,7 @@ void showImportLayoutDialog(
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              final syncService = DashboardSyncService();
+              final syncService = ref.read(dashboardSyncServiceProvider);
               final importResult = syncService.importLayout(controller.text);
 
               switch (importResult) {

@@ -1777,6 +1777,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import layout'**
   String get importLayoutTooltip;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Register'**
+  String get noAccountYet;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Log in'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get invalidCredentials;
+
+  /// No description provided for @emailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered'**
+  String get emailAlreadyRegistered;
+
+  /// No description provided for @invalidLoginInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your input. New passwords need at least 8 characters.'**
+  String get invalidLoginInput;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a minute.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached right now'**
+  String get serverUnreachable;
+
+  /// No description provided for @addEntryFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry: {name}'**
+  String addEntryFor(String name);
+
+  /// No description provided for @entrySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry could not be saved'**
+  String get entrySaveFailed;
 }
 
 class _AppLocalizationsDelegate

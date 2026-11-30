@@ -281,5 +281,18 @@
   "password": "Passwort",
   "sourceLabel": "Quelle: ",
   "shareLayout": "Layout teilen",
-  "importLayoutTooltip": "Layout importieren"
+  "importLayoutTooltip": "Layout importieren",
+  "name": "Name",
+  "register": "Registrieren",
+  "logout": "Abmelden",
+  "noAccountYet": "Noch kein Konto? Registrieren",
+  "alreadyHaveAccount": "Schon ein Konto? Anmelden",
+  "invalidCredentials": "E-Mail oder Passwort ist falsch",
+  "emailAlreadyRegistered": "Diese E-Mail ist schon registriert",
+  "invalidLoginInput": "Bitte prüfe deine Eingaben. Neue Passwörter brauchen mindestens 8 Zeichen.",
+  "tooManyAttempts": "Zu viele Versuche. Bitte warte eine Minute.",
+  "serverUnreachable": "Der Server ist gerade nicht erreichbar",
+  "addEntryFor": "Eintrag hinzufügen: {name}",
+  "@addEntryFor": { "placeholders": { "name": { "type": "String" } } },
+  "entrySaveFailed": "Der Eintrag konnte nicht gespeichert werden"
 }

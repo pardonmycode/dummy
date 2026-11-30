@@ -19,10 +19,19 @@ final widgetDataProvider = FutureProvider.autoDispose.family<
     }),
   );
   final repository = ref.watch(widgetDataRepositoryProvider);
-  var data = await repository.getData(instance.widgetType, instance.config);
+  final data = await repository.getData(instance.widgetType, instance.config);
+
+  final cache = ref.watch(widgetLocalCacheProvider);
+  if (data['status'] == 'unavailable') {
+    // The backend has no data for this widget: show "No data"
+    await cache.clearCache(
+      widgetType: instance.widgetType,
+      instanceId: instance.id,
+    );
+    return null;
+  }
 
   // Save to local cache
-  final cache = ref.watch(widgetLocalCacheProvider);
   await cache.setCachedData(
     widgetType: instance.widgetType,
     instanceId: instance.id,

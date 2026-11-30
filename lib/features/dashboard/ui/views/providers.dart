@@ -13,15 +13,12 @@ import 'package:widgetly/features/widgets/framework/widget_data_repository.dart'
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
 import 'package:widgetly/core/config/app_config.dart';
-import 'package:widgetly/core/services/auth_service.dart';
+import 'package:widgetly/core/services/auth_client.dart';
 
 export 'widget_catalog.dart' show widgetRegistryProvider;
 
 // Singleton Uuid instance
 const _uuid = Uuid();
-
-// Environment variable to switch between mock and API data sources
-const bool kUseApi = bool.fromEnvironment('USE_API', defaultValue: false);
 
 // Q8: DashboardState holds widgets + undo/redo state
 class DashboardState {
@@ -74,11 +71,10 @@ final isSyncingProvider = NotifierProvider<IsSyncingNotifier, bool>(IsSyncingNot
 /// This is the single source of truth for all widget data.
 final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
   if (kUseApi) {
-    final authService = ref.watch(authServiceProvider);
     debugPrint('[Provider] Using API data source: ${AppConfig.apiBaseUrl}');
     return ApiWidgetDataRepository(
       baseUrl: AppConfig.apiBaseUrl,
-      authService: authService,
+      client: ref.watch(authClientProvider),
     );
   }
   debugPrint('[Provider] Using Mock data source');

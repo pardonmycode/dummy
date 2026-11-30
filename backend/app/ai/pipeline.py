@@ -380,13 +380,25 @@ def build_widget_json(widget_id: str, result: Dict, prompt_config: Dict) -> Dict
         else:
             validated_sources.append(source)
     
+    # The app needs an object. Plain text (such as the mock provider's reply)
+    # is not widget data, so report it as unavailable instead of "ok".
+    content = result.get("content", "")
+    if isinstance(content, str):
+        try:
+            content = json.loads(content)
+        except json.JSONDecodeError:
+            content = None
+    has_data = isinstance(content, dict)
+
     return {
         "schemaVersion": 1,
-        "data": result.get("content", ""),
-        "sources": validated_sources,
+        "data": content if has_data else {},
+        "sources": [
+            s if isinstance(s, dict) else {"name": str(s)} for s in validated_sources
+        ],
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "expiresAt": None,
-        "status": "ok"
+        "status": "ok" if has_data else "unavailable"
     }
 
 def get_token_usage(user_id: int) -> Dict:

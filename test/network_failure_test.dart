@@ -27,7 +27,6 @@ void main() {
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
-        authService: authService,
         client: authClient,
       );
 
@@ -47,7 +46,6 @@ void main() {
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
-        authService: authService,
         client: authClient,
       );
 
@@ -66,7 +64,6 @@ void main() {
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
-        authService: authService,
         client: authClient,
       );
 
@@ -85,7 +82,6 @@ void main() {
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
-        authService: authService,
         client: authClient,
       );
 

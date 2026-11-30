@@ -280,5 +280,18 @@
   "password": "Password",
   "sourceLabel": "Source: ",
   "shareLayout": "Share layout",
-  "importLayoutTooltip": "Import layout"
+  "importLayoutTooltip": "Import layout",
+  "name": "Name",
+  "register": "Register",
+  "logout": "Log out",
+  "noAccountYet": "No account yet? Register",
+  "alreadyHaveAccount": "Already have an account? Log in",
+  "invalidCredentials": "Wrong email or password",
+  "emailAlreadyRegistered": "This email is already registered",
+  "invalidLoginInput": "Please check your input. New passwords need at least 8 characters.",
+  "tooManyAttempts": "Too many attempts. Please wait a minute.",
+  "serverUnreachable": "The server cannot be reached right now",
+  "addEntryFor": "Add entry: {name}",
+  "@addEntryFor": { "placeholders": { "name": { "type": "String" } } },
+  "entrySaveFailed": "The entry could not be saved"
 }

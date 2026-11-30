@@ -12,6 +12,7 @@ from app import auth
 from app.api import dashboard
 from app.api import tracker
 from app.api import notifications
+from app.config import settings
 from app.models import Base, engine
 from app.scheduler import start_scheduler, shutdown_scheduler
 from app.ai.job_queue import job_queue
@@ -56,7 +57,13 @@ app.add_middleware(
         "http://127.0.0.1:8080",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        *settings.CORS_ORIGINS,
     ],
+    # `flutter run -d chrome` picks a random port, so allow any local port
+    # during development.
+    allow_origin_regex=(
+        None if settings.IS_PRODUCTION else r"http://(localhost|127\.0\.0\.1)(:\d+)?"
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

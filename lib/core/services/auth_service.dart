@@ -1,88 +1,97 @@
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'dart:async';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
 import 'package:widgetly/core/config/app_config.dart';
+import 'package:widgetly/features/widgets/framework/widget_providers.dart'
+    show widgetLocalCacheProvider;
 
 /// Secure storage key for the access token.
 const _storage = FlutterSecureStorage();
 const _tokenKey = 'widgetly_access_token';
+const _timeout = Duration(seconds: 15);
 
-/// AuthService manages authentication state with persistent token storage.
-/// The token is persisted in FlutterSecureStorage so the user stays logged in
-/// across app restarts.
-class AuthService {
-  AuthService();
+/// Thrown when the backend rejects a login or registration.
+class AuthException implements Exception {
+  final int statusCode;
 
-  /// Check if user is authenticated (has a stored token).
-  Future<bool> isAuthenticated() async {
-    final token = await getToken();
-    return token != null;
-  }
+  const AuthException(this.statusCode);
+
+  @override
+  String toString() => 'AuthException: HTTP $statusCode';
+}
+
+/// Manages the access token, which is kept in secure storage so the user
+/// stays logged in across app restarts.
+///
+/// Notifies listeners (the router) after every login and logout.
+class AuthService extends ChangeNotifier {
+  AuthService({this.onLogout});
+
+  /// Runs on logout, before listeners are notified.
+  final Future<void> Function()? onLogout;
+
+  /// Whether a token is stored. An invalid or expired token is removed by
+  /// AuthClient as soon as the backend rejects it.
+  Future<bool> isAuthenticated() async => await getToken() != null;
 
   /// Get the stored access token, or null if not logged in.
-  Future<String?> getToken() async {
-    return _storage.read(key: _tokenKey);
-  }
+  Future<String?> getToken() => _storage.read(key: _tokenKey);
 
-  /// Login with email and password, storing the returned token.
-  Future<String> login({
-    required String email,
-    required String password,
-  }) async {
-    final response = await http.post(
-      Uri.parse('${AppConfig.apiBaseUrl}/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode != 200) {
-      throw Exception('Login failed (${response.statusCode}): ${response.body}');
-    }
-
-    final data = jsonDecode(response.body);
-    final token = data['access_token'];
-    if (token == null) {
-      throw Exception('Login response missing access_token');
-    }
-
-    // Store token persistently
+  /// Log in and store the returned token.
+  Future<void> login({required String email, required String password}) async {
+    final response = await _post('login', {
+      'email': email,
+      'password': password,
+    });
+    final token = (jsonDecode(response.body) as Map)['access_token'] as String;
     await _storage.write(key: _tokenKey, value: token);
-    return token;
+    notifyListeners();
   }
 
-  /// Register a new user.
+  /// Register a new user. Does not log in.
   Future<void> register({
     required String email,
     required String password,
     required String name,
   }) async {
-    final response = await http.post(
-      Uri.parse('${AppConfig.apiBaseUrl}/auth/register'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-        'name': name,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      throw Exception('Registration failed (${response.statusCode}): ${response.body}');
-    }
+    await _post('register', {
+      'email': email,
+      'password': password,
+      'name': name,
+    });
   }
 
-  /// Logout: clear the stored token.
+  /// Delete the stored token and this user's cached data.
   Future<void> logout() async {
     await _storage.delete(key: _tokenKey);
+    await onLogout?.call();
+    notifyListeners();
+  }
+
+  Future<http.Response> _post(String path, Map<String, String> body) async {
+    final response = await http
+        .post(
+          Uri.parse('${AppConfig.apiBaseUrl}/auth/$path'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw AuthException(response.statusCode);
+    }
+    return response;
   }
 }
 
 /// Provider for the AuthService singleton.
 final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService();
+  final cache = ref.watch(widgetLocalCacheProvider);
+  final service = AuthService(onLogout: cache.clearAll);
+  ref.onDispose(service.dispose);
+  return service;
 });

@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider, widgetCacheDataProvider;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show dashboardWidgetsProvider;
+    show dashboardWidgetsProvider, widgetDataRepositoryProvider;
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart'
     show WidgetCard, showWidgetConfigDialog;
 
@@ -78,6 +79,7 @@ Widget buildWidgetCard(
     );
   }
 
+  final repository = ref.watch(widgetDataRepositoryProvider);
   return WidgetCard(
     definition: definition,
     instance: instance,
@@ -96,6 +98,22 @@ Widget buildWidgetCard(
         },
       );
     },
+    onQuickAdd: repository.supportsEntries(instance.widgetType)
+        ? (type, entry) async {
+            try {
+              await repository.addEntry(type, instance.id, entry);
+              if (context.mounted) {
+                ref.invalidate(widgetDataProvider(instance.id));
+              }
+            } catch (e) {
+              debugPrint('[Dashboard] Saving entry failed: $e');
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(context.l10n.entrySaveFailed)),
+              );
+            }
+          }
+        : null,
     onRefresh: () {
       ref.invalidate(widgetDataProvider(instance.id));
     },

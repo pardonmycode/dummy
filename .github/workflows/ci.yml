@@ -49,9 +49,25 @@ jobs:
           cd backend
           pytest tests/ -v --tb=short
 
+  # Runs the real app against the real backend (login, data, sync)
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - run: flutter pub get
+      - run: tool/run_e2e.sh
+
   build_web:
     runs-on: ubuntu-latest
-    needs: [analyze, test, backend_test]
+    needs: [analyze, test, backend_test, e2e]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

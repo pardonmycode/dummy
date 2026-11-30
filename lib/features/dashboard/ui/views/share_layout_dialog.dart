@@ -10,7 +10,7 @@ void showShareLayoutDialog(
   WidgetRef ref,
   List<WidgetInstance> widgets,
 ) {
-  final syncService = DashboardSyncService();
+  final syncService = ref.read(dashboardSyncServiceProvider);
 
   final layoutJson = syncService.exportLayout({
     'id': 'default',

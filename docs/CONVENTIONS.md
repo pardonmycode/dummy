@@ -24,6 +24,7 @@ git config core.hooksPath   # must print: .githooks
 | Flutter Tests | `flutter test` | Pre-push (if enabled) + CI |
 | Coverage (critical packages, at least 40%) | `flutter test --coverage && python3 tool/check_coverage.py` | CI |
 | Backend Tests | `pytest` (in `backend/`) | Pre-push (if enabled) + CI |
+| App + backend together | `tool/run_e2e.sh` | CI |
 | Generated code is up to date | `build_runner build` + `git diff --exit-code` | CI |
 | Web Build | `flutter build web --release` | CI |
 
@@ -38,5 +39,7 @@ git config core.hooksPath   # must print: .githooks
 
 ## Environment Variables
 
-- `USE_API=1` - Use real API instead of mock data
-- `API_BASE_URL` - Override API base URL (default: http://localhost:8000/api)
+The app reads these at build time, not from the shell:
+
+- `--dart-define=USE_API=true` - Use the real backend instead of sample data
+- `--dart-define=API_BASE_URL=<url>` - Backend URL including `/api` (debug default: http://localhost:8000/api)

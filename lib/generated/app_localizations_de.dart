@@ -930,4 +930,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importLayoutTooltip => 'Layout importieren';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get register => 'Registrieren';
+
+  @override
+  String get logout => 'Abmelden';
+
+  @override
+  String get noAccountYet => 'Noch kein Konto? Registrieren';
+
+  @override
+  String get alreadyHaveAccount => 'Schon ein Konto? Anmelden';
+
+  @override
+  String get invalidCredentials => 'E-Mail oder Passwort ist falsch';
+
+  @override
+  String get emailAlreadyRegistered => 'Diese E-Mail ist schon registriert';
+
+  @override
+  String get invalidLoginInput =>
+      'Bitte prüfe deine Eingaben. Neue Passwörter brauchen mindestens 8 Zeichen.';
+
+  @override
+  String get tooManyAttempts => 'Zu viele Versuche. Bitte warte eine Minute.';
+
+  @override
+  String get serverUnreachable => 'Der Server ist gerade nicht erreichbar';
+
+  @override
+  String addEntryFor(String name) {
+    return 'Eintrag hinzufügen: $name';
+  }
+
+  @override
+  String get entrySaveFailed => 'Der Eintrag konnte nicht gespeichert werden';
 }

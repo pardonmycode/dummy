@@ -1,63 +1,66 @@
-import 'dart:convert';
 import 'dart:async';
-import 'package:flutter/foundation.dart';
-import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
-import 'package:widgetly/features/widgets/framework/api_errors.dart';
-import 'package:widgetly/core/services/auth_service.dart';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
 import 'package:widgetly/core/services/auth_client.dart';
+import 'package:widgetly/features/widgets/framework/api_errors.dart';
+import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+
+const _timeout = Duration(seconds: 10);
+
+/// Widget types whose entries the backend stores, mapped to its tracker names.
+const _trackerTypes = {
+  WidgetTypeIds.proteinTracker: Nutrients.protein,
+  WidgetTypeIds.carbsTracker: Nutrients.carbs,
+  WidgetTypeIds.fatTracker: Nutrients.fat,
+  WidgetTypeIds.caloriesTracker: Nutrients.calories,
+  WidgetTypeIds.fiberTracker: Nutrients.fiber,
+  WidgetTypeIds.sugarTracker: Nutrients.sugar,
+  WidgetTypeIds.caffeineTracker: Nutrients.caffeine,
+  WidgetTypeIds.waterTracker: Nutrients.water,
+};
 
 /// API-backed implementation of WidgetDataRepository.
-/// Uses an AuthClient that automatically adds the Authorization header.
+/// The client adds the Authorization header; its owner closes it.
 class ApiWidgetDataRepository implements WidgetDataRepository {
   final String baseUrl;
   final AuthClient _client;
 
-  ApiWidgetDataRepository({
-    required this.baseUrl,
-    required AuthService authService,
-    AuthClient? client,
-  }) : _client = client ?? AuthClient(authService);
+  ApiWidgetDataRepository({required this.baseUrl, required this._client});
 
+  /// Returns the whole response (`schemaVersion`, `data`, `sources`, …),
+  /// which is the format WidgetData.fromJson expects.
   @override
   Future<Map<String, dynamic>> getData(
     String widgetType,
     Map<String, dynamic> config,
   ) async {
-    final url = Uri.parse('$baseUrl/widgets/$widgetType/data');
+    final location = config['location'];
+    final url = Uri.parse('$baseUrl/widgets/$widgetType/data').replace(
+      queryParameters: location is String && location.trim().isNotEmpty
+          ? {'location': location.trim()}
+          : null,
+    );
+    final response = await _send(widgetType, () => _client.get(url));
+
+    final Object? body;
     try {
-      final response = await _client.get(
-        url,
-        headers: {'Content-Type': 'application/json'},
-      ).timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        // API returns {data: {...}} wrapper
-        if (body is Map && body.containsKey('data')) {
-          return Map<String, dynamic>.from(body['data'] as Map);
-        }
-        return body is Map ? Map<String, dynamic>.from(body) : {};
-      }
-
-      throw ApiHttpError(
-        statusCode: response.statusCode,
-        widgetType: widgetType,
-        body: response.body,
-      );
-    } on TimeoutException {
-      throw ApiTimeout(
-        timeout: const Duration(seconds: 10),
-        widgetType: widgetType,
-      );
-    } on ApiHttpError {
-      rethrow;
-    } on ApiTimeout {
-      rethrow;
-    } on ApiParseError {
-      rethrow;
-    } catch (e) {
-      throw Exception('Failed to fetch $widgetType data: $e');
+      body = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException catch (e) {
+      throw ApiParseError(widgetType: widgetType, cause: e);
     }
+    if (body is! Map<String, dynamic> || body['data'] is! Map) {
+      throw ApiParseError(
+        widgetType: widgetType,
+        cause: 'expected an object with a "data" object',
+      );
+    }
+    if (body['status'] == 'error') {
+      throw Exception('Backend could not load $widgetType: ${body['data']}');
+    }
+    return body;
   }
 
   @override
@@ -69,40 +72,48 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
   }
 
   @override
-  void addEntry(
-    String widgetType,
-    String instanceId,
-    Map<String, dynamic> entry,
-  ) {
-    // Fire and forget — API call happens in background
-    unawaited(_addEntryImpl(widgetType, instanceId, entry));
-  }
+  bool supportsEntries(String widgetType) =>
+      _trackerTypes.containsKey(widgetType);
 
-  Future<void> _addEntryImpl(
+  /// [entry] needs `value` and `unit`; `note` and `timestamp` are optional.
+  /// The backend stores entries per user, not per widget instance.
+  @override
+  Future<void> addEntry(
     String widgetType,
     String instanceId,
     Map<String, dynamic> entry,
   ) async {
-    final url = Uri.parse('$baseUrl/tracker/$widgetType/entries');
-    try {
-      final response = await _client.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'widget_id': instanceId,
-          'entry': entry,
-        }),
-      ).timeout(const Duration(seconds: 10));
-
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        debugPrint('[API] Failed to add entry ($response.statusCode): ${response.body}');
-      }
-    } catch (e) {
-      debugPrint('[API] Failed to add entry for $widgetType: $e');
+    final tracker = _trackerTypes[widgetType];
+    if (tracker == null) {
+      throw ArgumentError.value(widgetType, 'widgetType', 'has no entries');
     }
+    await _send(
+      widgetType,
+      () => _client.post(
+        Uri.parse('$baseUrl/tracker/$tracker/entries'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(entry),
+      ),
+    );
   }
 
-  void dispose() {
-    _client.close();
+  Future<http.Response> _send(
+    String widgetType,
+    Future<http.Response> Function() request,
+  ) async {
+    final http.Response response;
+    try {
+      response = await request().timeout(_timeout);
+    } on TimeoutException {
+      throw ApiTimeout(timeout: _timeout, widgetType: widgetType);
+    }
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw ApiHttpError(
+        statusCode: response.statusCode,
+        widgetType: widgetType,
+        body: response.body,
+      );
+    }
+    return response;
   }
 }

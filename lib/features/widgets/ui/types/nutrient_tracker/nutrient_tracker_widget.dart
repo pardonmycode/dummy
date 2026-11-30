@@ -81,6 +81,25 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
 
 
+  /// Skips entries without a number or a full timestamp. Converts to local
+  /// time, because "today" means the user's day.
+  static List<TrackerEntry> _parseEntries(Object? raw) {
+    if (raw is! List) return const [];
+    final entries = <TrackerEntry>[];
+    for (final entry in raw.whereType<Map<dynamic, dynamic>>()) {
+      final value = entry['value'];
+      final timestamp = DateTime.tryParse('${entry['timestamp']}');
+      if (value is num && timestamp != null) {
+        entries.add(TrackerEntry(
+          value: value,
+          timestamp: timestamp.toLocal(),
+          note: entry['note'] as String?,
+        ));
+      }
+    }
+    return entries;
+  }
+
   @override
   Widget buildView(
     BuildContext context,
@@ -95,19 +114,8 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
       target: goalKey ?? defaultGoal,
       unit: unit,
       period: TimePeriod.day,
+      entries: _parseEntries(data[entryKey]),
     );
-
-    // Parse entries from data
-    final rawEntries = data[entryKey] as List? ?? [];
-    for (final entry in rawEntries) {
-      if (entry is Map && entry['value'] != null && entry['timestamp'] != null) {
-        tracker.entries.add(TrackerEntry(
-          value: entry['value'],
-          timestamp: DateTime.parse(entry['timestamp']),
-          note: entry['note'],
-        ));
-      }
-    }
 
     final goal = tracker.target;
     final consumed = tracker.getPeriodTotal();
@@ -137,6 +145,22 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                 '${(progress * 100).toInt()}%',
                 style: AppTheme.labelMedium.copyWith(color: AppTheme.primary),
               ),
+              if (onQuickAdd != null)
+                IconButton(
+                  key: Key('add_$id'),
+                  icon: const Icon(Icons.add),
+                  visualDensity: VisualDensity.compact,
+                  tooltip: l10n.addEntryFor(name),
+                  onPressed: () async {
+                    final value = await showDialog<double>(
+                      context: context,
+                      builder: (_) => _AddEntryDialog(name: name, unit: unit),
+                    );
+                    if (value != null) {
+                      onQuickAdd(id, {'value': value, 'unit': unit});
+                    }
+                  },
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -233,6 +257,67 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for an amount and returns it, or null if cancelled.
+class _AddEntryDialog extends StatefulWidget {
+  final String name;
+  final String unit;
+
+  const _AddEntryDialog({required this.name, required this.unit});
+
+  @override
+  State<_AddEntryDialog> createState() => _AddEntryDialogState();
+}
+
+class _AddEntryDialogState extends State<_AddEntryDialog> {
+  final _controller = TextEditingController();
+  bool _isInvalid = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
+    if (value == null || !value.isFinite || value <= 0) {
+      setState(() => _isInvalid = true);
+    } else {
+      Navigator.pop(context, value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.addEntryFor(widget.name)),
+      content: TextField(
+        key: const Key('entry_value'),
+        controller: _controller,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          suffixText: widget.unit,
+          errorText: _isInvalid ? l10n.invalidNumber : null,
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          key: const Key('entry_save'),
+          onPressed: _submit,
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

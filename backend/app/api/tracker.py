@@ -14,6 +14,11 @@ class TrackerType(str, Enum):
     """Valid tracker types."""
     protein = "protein"
     carbs = "carbs"
+    fat = "fat"
+    calories = "calories"
+    fiber = "fiber"
+    sugar = "sugar"
+    caffeine = "caffeine"
     water = "water"
 
 class TrackerEntryRequest(BaseModel):
@@ -60,8 +65,11 @@ async def get_summary(tracker_type: TrackerType, current_user: User = Depends(ge
 @router.post("/{tracker_type}/entries")
 async def add_entry(tracker_type: TrackerType, entry: TrackerEntryRequest, current_user: User = Depends(get_current_user), db=Depends(get_db)):
     entry_dict = entry.model_dump()
-    if not entry_dict["timestamp"]:
-        entry_dict["timestamp"] = datetime.now(timezone.utc)
+    timestamp = entry_dict["timestamp"] or datetime.now(timezone.utc)
+    # SQLite drops the offset, so always store UTC (naive input counts as UTC).
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    entry_dict["timestamp"] = timestamp.astimezone(timezone.utc)
     entry_dict["user_id"] = current_user.id
     entry_dict["tracker_type"] = tracker_type.value
     new_entry = TrackerEntry(**entry_dict)

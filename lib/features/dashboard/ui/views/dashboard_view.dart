@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:widgetly/generated/app_localizations_extension.dart';
+import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
@@ -73,6 +77,14 @@ class DashboardView extends ConsumerWidget {
       data: (state) => Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
+        leading: kUseApi
+            ? IconButton(
+                key: const Key('open_settings'),
+                icon: const Icon(Icons.account_circle),
+                onPressed: () => unawaited(context.push('/settings')),
+                tooltip: context.l10n.settings,
+              )
+            : null,
         title: Text(context.l10n.myDashboard),
         actions: [
           IconButton(

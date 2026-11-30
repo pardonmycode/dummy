@@ -44,7 +44,8 @@ async def list_dashboards(
         for d in dashboards
     ]}
 
-@router.get("/{dashboard_id}")
+# ":int" keeps this route from catching /sync and /templates
+@router.get("/{dashboard_id:int}")
 async def get_dashboard(
     dashboard_id: int,
     current_user: User = Depends(get_current_user),

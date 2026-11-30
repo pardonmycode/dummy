@@ -22,10 +22,10 @@ class WidgetSchemaValidator {
       return validation.errors.map((error) {
         final path = error.instancePath;
         final message = error.message;
-        return 'Feld "$path": $message';
+        return 'Field "$path": $message';
       }).toList();
     } catch (e) {
-      return ['Validierungsfehler: $e'];
+      return ['Validation error: $e'];
     }
   }
 
@@ -35,7 +35,7 @@ class WidgetSchemaValidator {
       final data = jsonDecode(json) as Map<String, dynamic>;
       return validate(data);
     } catch (e) {
-      return ['JSON-Format ungültig: $e'];
+      return ['Invalid JSON format: $e'];
     }
   }
 }

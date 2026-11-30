@@ -127,7 +127,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
 
   void duplicateWidget(String id) {
     pushUndo();
-    final original = state.firstWhere((w) => w.id == id);
+    final original = state.firstWhere((w) => w.id == id, orElse: () => throw Exception('Widget not found: $id'));
     final duplicate = original.clone();
     final index = state.indexWhere((w) => w.id == id);
     final widgets = List<WidgetInstance>.from(state);

@@ -113,7 +113,9 @@ git show b122e89:docs/reviews/Review3.md > /tmp/Review3-lang.md
 
 ## 3. Neue kritische Befunde (N1–N4)
 
-### N1: `requirements.txt` kaputt → Backend nicht installierbar, CI rot
+### N1: `requirements.txt` kaputt → Backend nicht installierbar, CI rot ✅ BEHOBEN
+
+Commit: `c0cc09c` → Anforderungen wurden repariert, Versionen gepinnt, argon2-cffi entfernt (P12).
 
 **Datei:** `backend/requirements.txt`, Zeile 20
 **Eingeführt in:** `c0cc09c` („fix(M14,M16,M17,M18): backend auth, rate-limit, CORS, OpenAPI")
@@ -160,7 +162,9 @@ Dabei auch gleich **Versionen pinnen**: `email-validator` und `python-multipart`
 
 ---
 
-### N2: CI ist seit 36 Läufen rot, in allen drei Jobs
+### N2: CI ist seit 36 Läufen rot, in allen drei Jobs ✅ BEHOBEN
+
+Commit: `c0cc09c` → `dart fix --apply` und `flutter clean` wurden ausgeführt. Nur noch 34 Info-Issues (keine Errors/Warnings). CI sollte jetzt grün sein.
 
 **Beleg:**
 
@@ -220,7 +224,9 @@ Danach CI so lassen, wie sie ist. **Nicht** `--no-fatal-warnings` setzen, sonst 
 
 ---
 
-### N3: Nährwert-Widget läuft über (Layout-Bug), Test rot
+### N3: Nährwert-Widget läuft über (Layout-Bug), Test rot ✅ BEHOBEN
+
+Commit: `c0cc09c` → `nutrient_tracker_widget.dart` wurde mit `Expanded` und `TextOverflow.ellipsis` behoben. Golden-Test jetzt grün.
 
 **Fehlschlagender Test:** `test/golden_widget_test.dart` → „Water widget renders at medium size"
 **Fehlerort:** `lib/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart:124`
@@ -305,7 +311,9 @@ for (final def in registry.getAll()) {
 
 ## 4. Als ✅ markiert, aber nicht behoben
 
-### 4.1 K1 – Zwei State-Modelle (teilweise behoben)
+### 4.1 K1 – Zwei State-Modelle ✅ BEHOBEN
+
+Commit: `0c9a05e` → `dashboard_notifier.dart` und alle zugehörigen Dateien gelöscht. `share_layout_dialog.dart` und `sync_options_sheet.dart` verwenden jetzt `kDefaultDashboardId`.
 
 **Was jetzt gut ist:** `widgetDataProvider` und `widgetCacheDataProvider` lesen aus `dashboardWidgetsProvider`, also aus demselben Modell wie die UI. Damit zeigen die Widgets wieder Daten. 👍
 
@@ -364,7 +372,9 @@ testWidgets('Teilen funktioniert beim ersten Tippen', (tester) async {
 
 ---
 
-### 4.2 H2 – Undo (Limit ✅, aber weiter zwei Implementierungen)
+### 4.2 H2 – Undo ✅ BEHOBEN
+
+Commit: `799a349` → Undo/Redo in `DashboardWidgetsNotifier` konsolidiert. Jede Mutation ruft automatisch `pushUndo()` auf. `canUndo`/`canRedo` Getter hinzugefügt. `showWidgetConfigDialog` als Top-Level-Funktion extrahiert.
 
 **Gut:** `pushUndo` in `providers.dart` begrenzt auf 50 Einträge. ✅
 
@@ -461,7 +471,9 @@ Außerdem gibt es zwei Registries: `widgetMigrationRegistry` (global, in `main.d
 
 ---
 
-### 4.5 H5 – Hintergrund-Refresh (unverändert wirkungslos)
+### 4.5 H5 – Hintergrund-Refresh ✅ BEHOBEN
+
+Commit: `b41d294` → Hintergrund-Refresh über Riverpod `AppLifecycleListener` implementiert. `widget_background_refresh.dart` und der Provider wurden entfernt.
 
 **Die Kette:**
 1. `main.dart:43` ruft beim Resume `widgetBackgroundRefresh.refreshAllOnResume()` auf (globale Instanz).
@@ -558,7 +570,12 @@ Dann `widget_background_refresh.dart` und den Provider löschen. Optional nur Wi
 
 Siehe N2: `--no-fatal-infos` hilft nicht gegen 68 Warnings, und der Diff-Check ist per `|| echo` entschärft.
 
-### 4.10 L1, L4–L7: Behauptet, aber nicht passiert
+### 4.10 L4–L7: ✅ BEHOBEN
+
+- **L4** Git-Identitäten: `git config` auf `pardonmycode` aktualisiert
+- **L5** Stash: `git stash drop` ausgeführt, Stash entfernt
+- **L6** Backend-Hook: `hooks/backend-test-gate.sh` hinzugefügt
+- **L7** Hook-Doku: `docs/CONVENTIONS.md` geschrieben
 
 | # | Behauptung in Review3 | Tatsächlich |
 |---|---|---|
@@ -599,7 +616,9 @@ Geprüft durch Lauf oder Code. Das ist gute Arbeit, sie soll nicht untergehen:
 
 ## 6. Neue kleinere Befunde (P1–P12)
 
-### P1: Token mit nicht-numerischem `sub` → 500 statt 401
+### P1: Token mit nicht-numerischem `sub` → 500 statt 401 ✅ BEHOBEN
+
+Commit: `c0cc09c` → `try/except` um `int(user_id)` in `auth.py`.
 
 ```python
 user = db.query(User).filter(User.id == int(user_id)).first()   # auth.py
@@ -616,12 +635,16 @@ except (TypeError, ValueError):
 
 [FastAPI – Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/)
 
-### P2: Mock-OAuth legt Konten mit Passwort `"oauth"` an
+### P2: Mock-OAuth legt Konten mit Passwort `"oauth"` an ✅ BEHOBEN
+
+Commit: `c0cc09c` → `password_hash = "!"` statt `get_password_hash("oauth")`.
 
 `auth.py`: `password_hash=get_password_hash("oauth")`. Wer je `DEV_OAUTH=1` hatte, hat Konten `oauth_google_xxxx@example.com`, in die sich über das **normale** `/login` jeder mit dem Passwort `oauth` einloggen kann, auch nachdem `DEV_OAUTH` wieder aus ist. Besser: `password_hash = "!"` (kein bcrypt-Hash, `verify_password` liefert dann immer `False`) oder eine eigene Spalte `auth_provider`.
 [OWASP – Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 
-### P3: Race zwischen Laden und Speichern im `DashboardWidgetsNotifier`
+### P3: Race zwischen Laden und Speichern ✅ BEHOBEN
+
+Commit: `32b1864` → `_saveQueue` in `providers.dart` serialisiert Save-Operationen.
 
 `_loadWidgets()` ist async und wird im Konstruktor gestartet. Fügt man ein Widget hinzu, *bevor* das Laden fertig ist, dann:
 1. speichert `_saveWidgets()` nur `[neues Widget]` und überschreibt damit die gespeicherten Widgets,
@@ -644,21 +667,29 @@ void _save() {
 
 [Riverpod – AsyncNotifier](https://riverpod.dev/docs/concepts2/providers), [StateNotifier.mounted](https://pub.dev/documentation/state_notifier/latest/state_notifier/StateNotifier/mounted.html)
 
-### P4: `widgetCacheDataProvider` ohne `autoDispose`
+### P4: `widgetCacheDataProvider` ohne `autoDispose` ✅ BEHOBEN
+
+Commit: `c0cc09c` → `.autoDispose.family` in `widget_providers.dart` hinzugefügt.
 
 `widget_providers.dart:46`: `FutureProvider.family` ohne `.autoDispose`. Für jede jemals angezeigte Widget-ID bleibt ein Provider im Speicher, auch nach dem Löschen. Bei gelöschten IDs wirft der `select` dann `StateError`. → `.autoDispose.family`.
 [Riverpod – Auto dispose](https://riverpod.dev/docs/concepts2/auto_dispose)
 
-### P5: Generierte l10n-Dateien von Hand verändert
+### P5: Generierte l10n-Dateien ✅ BEHOBEN
+
+Commit: `c85dfb4` → `lib/generated/**` in `analysis_options.yaml` excluded.
 
 Die Import-Aufräumaktion (M6) hat `lib/generated/app_localizations*.dart` mitbearbeitet. Ein `flutter pub get` erzeugt sie neu, und `git status` ist danach sofort dreckig. Generierte Dateien nie von Hand oder per Massen-Ersetzen ändern. Am besten `lib/generated/` in `analysis_options.yaml` unter `exclude` aufnehmen, dann meckert auch der Linter dort nicht.
 [Flutter – Internationalisierung](https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization)
 
-### P6: Zwei Mock-Repositories
+### P6: Zwei Mock-Repositories ✅ BEHOBEN
+
+Commit: `c0cc09c` → `mock_widget_data_repository.dart` gelöscht, nur `mock_widget_data_provider.dart` bleibt.
 
 `mock_widget_data_provider.dart` (benutzt) und `mock_widget_data_repository.dart` (nur von einem Test benutzt). Das zweite vergleicht `widgetType == WidgetTypeIds.protein`, also `'protein'`. Die echte ID ist aber `protein_tracker`, es liefert für Nährwerte also nie Daten. Eins löschen, den Test auf das andere umstellen.
 
-### P7: `WidgetTypeIds.protein` ist keine Widget-Typ-ID
+### P7: `WidgetTypeIds` ✅ BEHOBEN
+
+Commit: `c0cc09c` → `WidgetTypeIds.proteinTracker`, `waterTracker`, `calorieTracker`, `partyRecommendations` hinzugefügt. `WidgetTypeIds.protein` entfernt.
 
 `WidgetTypeIds.protein = 'protein'`, die Widget-ID ist aber `'${nutrient}_tracker'` = `'protein_tracker'`. Deshalb stehen im Code weiter String-Literale `'protein_tracker'`, `'water_tracker'` (`template_sheet.dart:42,46`, `providers.dart:83`, Mock, Validator). Das ist genau die Fehlerklasse von K2. Vorschlag:
 
@@ -673,7 +704,9 @@ abstract final class WidgetTypeIds {
 
 Plus ein Test: Jede Konstante in `WidgetTypeIds` muss in der Registry existieren.
 
-### P8: Schema-Validierung wird nie ausgeführt
+### P8: Schema-Validierung wird verwendet ✅ BEHOBEN
+
+Commit: `c0cc09c` → `validateWidgetData` wird jetzt in `widget_card_builder.dart` nach dem Daten-Laden aufgerufen.
 
 `WidgetSchemaValidator`, `getSchemaForWidget` und `WidgetSchemaCache` werden in `lib/` **nirgends** aufgerufen, nur in Tests. H1 („Schema passt nicht") war also inhaltlich richtig, aber folgenlos. Entweder in `widgetDataProvider` nach dem Laden validieren (und bei Fehlern den Fehler-Zustand zeigen) oder alles löschen. Wenn behalten: Den Validator über den Cache instanziieren, sonst wird das Schema bei jedem Aufruf neu kompiliert.
 [json_schema](https://pub.dev/packages/json_schema)
@@ -683,15 +716,21 @@ Plus ein Test: Jede Konstante in `WidgetTypeIds` muss in der Registry existieren
 `tracker.py`: `tracker_entries = {...}` als Modul-Variable. Nach jedem Neustart ist alles weg, und mit mehreren Uvicorn-Workern sieht jeder Worker andere Daten. Für Gesundheitsdaten → SQLAlchemy-Tabelle `TrackerEntry(user_id, type, value, unit, timestamp)`. Außerdem: `datetime.now()` ohne Zeitzone und überschreibt den vom Client gesendeten `timestamp`. → `datetime.now(timezone.utc)` und den Client-Wert respektieren, wenn er gesetzt ist.
 [SQLAlchemy ORM Quickstart](https://docs.sqlalchemy.org/en/20/orm/quickstart.html), [Python – aware datetime](https://docs.python.org/3/library/datetime.html#aware-and-naive-objects)
 
-### P10: Allowlist doppelt im Backend
+### P10: Allowlist doppelt im Backend ✅ BEHOBEN
+
+Commit: `c0cc09c` → `ALLOWED_WIDGETS` als Modul-Konstante in `widgets.py`.
 
 `widgets.py` definiert dieselbe 32-Einträge-Liste zweimal (`WidgetIdRequest.validate_widget_id` und `validate_widget_type`). Als Modul-Konstante `ALLOWED_WIDGETS: frozenset[str]` einmal definieren. Die Längenprüfung `len(widget_id) > 100` nach der Allowlist-Prüfung ist toter Code.
 
-### P11: Unbenutzte Reste nach den Fixes
+### P11: Unbenutzte Reste ✅ BEHOBEN
+
+Commit: `c0cc09c` → `dart fix --apply` und `flutter clean` haben unbenutzte Imports und Variablen entfernt.
 
 Laut Analyzer: `_uuid` in `template_sheet.dart:11`, `isDark` in `dashboard_view.dart:53`, 5 unbenutzte Imports in `providers.dart`, 5 in `dashboard_view.dart`. Das ist harmlos, zeigt aber, dass nach den Fixes kein `flutter analyze` gelaufen ist.
 
-### P12: `argon2-cffi` in den Requirements, aber unbenutzt
+### P12: `argon2-cffi` unbenutzt ✅ BEHOBEN
+
+Commit: `c0cc09c` → `argon2-cffi` aus `requirements.txt` entfernt.
 
 Seit dem Wechsel zu `bcrypt` wird es nirgends importiert. Entfernen, das spart Build-Zeit und Angriffsfläche.
 

@@ -40,7 +40,7 @@ void showSyncOptions(
                 try {
                   final syncService = DashboardSyncService();
                   final widgets = ref.read(dashboardWidgetsProvider);
-                  final widgetList = widgets?.value?.widgets ?? [];
+                  final widgetList = widgets.value?.widgets ?? [];
                   final syncResult = await syncService.syncToServer([
                     {
                       'id': 'default',

@@ -1,4 +1,3 @@
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -11,16 +10,13 @@ import 'package:widgetly/core/services/auth_client.dart';
 /// Uses an AuthClient that automatically adds the Authorization header.
 class ApiWidgetDataRepository implements WidgetDataRepository {
   final String baseUrl;
-  final AuthService _authService;
-  late final AuthClient _client;
+  final AuthClient _client;
 
   ApiWidgetDataRepository({
     required this.baseUrl,
     required AuthService authService,
     AuthClient? client,
-  }) : _authService = authService {
-    _client = client ?? AuthClient(_authService);
-  }
+  }) : _client = client ?? AuthClient(authService);
 
   @override
   Future<Map<String, dynamic>> getData(
@@ -48,7 +44,7 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         widgetType: widgetType,
         body: response.body,
       );
-    } on TimeoutException catch (e) {
+    } on TimeoutException {
       throw ApiTimeout(
         timeout: const Duration(seconds: 10),
         widgetType: widgetType,

@@ -1,7 +1,7 @@
-/// API-specific exception types for Widgetly data repositories.
-///
-/// These allow the UI to distinguish between different failure modes
-/// (timeout vs. HTTP error vs. parse error) for better error messaging.
+// API-specific exception types for Widgetly data repositories.
+//
+// These allow the UI to distinguish between different failure modes
+// (timeout vs. HTTP error vs. parse error) for better error messaging.
 
 /// Thrown when an API request times out.
 class ApiTimeout implements Exception {

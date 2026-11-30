@@ -122,6 +122,126 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @openDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Details'**
+  String get openDetails;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @saveFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Favorite'**
+  String get saveFavorite;
+
+  /// No description provided for @configure.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get configure;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @noConfigFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No configuration for {name}'**
+  String noConfigFor(Object name);
+
+  /// No description provided for @configFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration: {name}'**
+  String configFor(Object name);
+
+  /// No description provided for @fitnessTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get fitnessTemplate;
+
+  /// No description provided for @fitnessTemplateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout & Health Widgets'**
+  String get fitnessTemplateDesc;
+
+  /// No description provided for @workTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get workTemplate;
+
+  /// No description provided for @workTemplateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity Widgets'**
+  String get workTemplateDesc;
+
+  /// No description provided for @weatherTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather & Environment'**
+  String get weatherTemplate;
+
+  /// No description provided for @weatherTemplateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather, UV & Air Quality'**
+  String get weatherTemplateDesc;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String downloadFailed(Object error);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(Object error);
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed: {error}'**
+  String loginFailed(Object error);
+
   /// No description provided for @addWidget.
   ///
   /// In en, this message translates to:
@@ -373,12 +493,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No layout on server'**
   String get noLayoutOnServer;
-
-  /// No description provided for @downloadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed'**
-  String get downloadFailed;
 
   /// No description provided for @fitnessTemplateApplied.
   ///

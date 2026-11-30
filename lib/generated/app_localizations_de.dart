@@ -22,6 +22,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get theme => 'Thema';
+
+  @override
+  String get language => 'Sprache';
+
+  @override
+  String get account => 'Konto';
+
+  @override
+  String get openDetails => 'Details öffnen';
+
+  @override
+  String get share => 'Teilen';
+
+  @override
+  String get saveFavorite => 'Als Favorit speichern';
+
+  @override
+  String get configure => 'Konfigurieren';
+
+  @override
+  String get remove => 'Entfernen';
+
+  @override
+  String noConfigFor(Object name) {
+    return 'Keine Konfiguration für $name';
+  }
+
+  @override
+  String configFor(Object name) {
+    return 'Konfiguration: $name';
+  }
+
+  @override
+  String get fitnessTemplate => 'Fitness';
+
+  @override
+  String get fitnessTemplateDesc => 'Workout & Gesundheit Widgets';
+
+  @override
+  String get workTemplate => 'Arbeit';
+
+  @override
+  String get workTemplateDesc => 'Produktivitäts-Widgets';
+
+  @override
+  String get weatherTemplate => 'Wetter & Umweltaufklärung';
+
+  @override
+  String get weatherTemplateDesc => 'Wetter, UV & Luftqualität';
+
+  @override
+  String downloadFailed(Object error) {
+    return 'Download fehlgeschlagen';
+  }
+
+  @override
+  String importFailed(Object error) {
+    return 'Import fehlgeschlagen: $error';
+  }
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String loginFailed(Object error) {
+    return 'Login fehlgeschlagen: $error';
+  }
+
+  @override
   String get addWidget => 'Widget hinzufügen';
 
   @override
@@ -146,9 +216,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noLayoutOnServer => 'Kein Layout auf dem Server';
-
-  @override
-  String get downloadFailed => 'Download fehlgeschlagen';
 
   @override
   String get fitnessTemplateApplied => 'Fitness-Vorlage angewendet';

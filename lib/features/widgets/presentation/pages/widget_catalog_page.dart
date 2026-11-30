@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:widgetly/generated/app_localizations_extension.dart';
+
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
@@ -173,7 +175,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Widget-Katalog'),
+        title: Text(context.l10n.widgetCatalog),
       ),
       body: Column(
         children: [
@@ -204,7 +206,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 FilterChip(
-                  label: const Text('Alle'),
+                  label: Text(context.l10n.all),
                   selected: _selectedCategory == null,
                   onSelected: (selected) {
                     setState(() {
@@ -296,7 +298,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
               child: ElevatedButton.icon(
                 onPressed: () => _showPreview(context, widget),
                 icon: const Icon(Icons.visibility, size: 16),
-                label: const Text('Vorschau', style: TextStyle(fontSize: 12)),
+                label: Text(context.l10n.preview, style: const TextStyle(fontSize: 12)),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   textStyle: const TextStyle(fontSize: 12),
@@ -340,7 +342,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Schließen'),
+              child: Text(context.l10n.close),
             ),
             ElevatedButton.icon(
               onPressed: () {
@@ -351,7 +353,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
                 Navigator.pop(context);
               },
               icon: const Icon(Icons.add),
-              label: const Text('Hinzufügen'),
+              label: Text(context.l10n.add),
             ),
           ],
         );

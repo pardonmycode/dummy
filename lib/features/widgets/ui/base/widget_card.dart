@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
@@ -256,7 +257,7 @@ void showWidgetConfigDialog({
   final configFields = definition.configFields;
   if (configFields.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Keine Konfiguration für ${definition.name}')),
+      SnackBar(content: Text(context.l10n.noConfigFor(definition.name))),
     );
     return;
   }
@@ -275,7 +276,7 @@ void showWidgetConfigDialog({
     context: context,
     builder: (ctx) {
       return AlertDialog(
-        title: Text('Konfiguration: ${definition.name}'),
+        title: Text(context.l10n.configFor(definition.name)),
         content: SingleChildScrollView(
           child: Form(
             key: formKey,
@@ -359,7 +360,7 @@ void showWidgetConfigDialog({
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -379,7 +380,7 @@ void showWidgetConfigDialog({
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('Speichern'),
+            child: Text(context.l10n.save),
           ),
         ],
       );

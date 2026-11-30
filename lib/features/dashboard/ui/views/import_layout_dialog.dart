@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
@@ -58,7 +59,7 @@ void showImportLayoutDialog(
                       );
                     } catch (e) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Import fehlgeschlagen: $e')),
+                        SnackBar(content: Text(context.l10n.importFailed(e.toString()))),
                       );
                     }
                   }

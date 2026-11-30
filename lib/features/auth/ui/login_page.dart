@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:widgetly/core/services/auth_service.dart';
@@ -14,7 +16,7 @@ class LoginPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Login'),
+        title: Text(context.l10n.login),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -51,11 +53,11 @@ class LoginPage extends ConsumerWidget {
                   context.go('/dashboard');
                 } catch (e) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Login fehlgeschlagen: $e')),
+                    SnackBar(content: Text(context.l10n.loginFailed(e.toString()))),
                   );
                 }
               },
-              child: const Text('Login'),
+              child: Text(context.l10n.login),
             ),
           ],
         ),

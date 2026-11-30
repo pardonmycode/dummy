@@ -22,6 +22,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get openDetails => 'Open Details';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get saveFavorite => 'Save as Favorite';
+
+  @override
+  String get configure => 'Configure';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String noConfigFor(Object name) {
+    return 'No configuration for $name';
+  }
+
+  @override
+  String configFor(Object name) {
+    return 'Configuration: $name';
+  }
+
+  @override
+  String get fitnessTemplate => 'Fitness';
+
+  @override
+  String get fitnessTemplateDesc => 'Workout & Health Widgets';
+
+  @override
+  String get workTemplate => 'Work';
+
+  @override
+  String get workTemplateDesc => 'Productivity Widgets';
+
+  @override
+  String get weatherTemplate => 'Weather & Environment';
+
+  @override
+  String get weatherTemplateDesc => 'Weather, UV & Air Quality';
+
+  @override
+  String downloadFailed(Object error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String importFailed(Object error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String loginFailed(Object error) {
+    return 'Login failed: $error';
+  }
+
+  @override
   String get addWidget => 'Add Widget';
 
   @override
@@ -146,9 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noLayoutOnServer => 'No layout on server';
-
-  @override
-  String get downloadFailed => 'Download failed';
 
   @override
   String get fitnessTemplateApplied => 'Fitness template applied';

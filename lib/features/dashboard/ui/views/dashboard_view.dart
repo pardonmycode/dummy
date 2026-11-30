@@ -257,17 +257,17 @@ class DashboardView extends ConsumerWidget {
                         .resizeWidget(instance.id, size);
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: WidgetSize.small,
-                      child: Text('Klein'),
+                      child: Text(context.l10n.small),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: WidgetSize.medium,
-                      child: Text('Mittel'),
+                      child: Text(context.l10n.medium),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: WidgetSize.large,
-                      child: Text('Groß'),
+                      child: Text(context.l10n.large),
                     ),
                   ],
                 ),

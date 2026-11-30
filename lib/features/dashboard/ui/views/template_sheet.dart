@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
@@ -25,8 +26,8 @@ void showTemplates(
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.fitness_center),
-              title: const Text('Fitness'),
-              subtitle: const Text('Workout & Gesundheit Widgets'),
+              title: Text(context.l10n.fitnessTemplate),
+              subtitle: Text(context.l10n.fitnessTemplateDesc),
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([
@@ -54,8 +55,8 @@ void showTemplates(
             ),
             ListTile(
               leading: const Icon(Icons.work),
-              title: const Text('Arbeit'),
-              subtitle: const Text('Produktivitäts-Widgets'),
+              title: Text(context.l10n.workTemplate),
+              subtitle: Text(context.l10n.workTemplateDesc),
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([
@@ -70,8 +71,8 @@ void showTemplates(
             ),
             ListTile(
               leading: const Icon(Icons.local_fire_department),
-              title: const Text('Wetter & Umweltaufklärung'),
-              subtitle: const Text('Wetter, UV & Luftqualität'),
+              title: Text(context.l10n.weatherTemplate),
+              subtitle: Text(context.l10n.weatherTemplateDesc),
               onTap: () {
                 Navigator.pop(ctx);
                 ref.read(dashboardWidgetsProvider.notifier).setWidgets([

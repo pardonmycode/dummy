@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/core/models/result.dart';
@@ -101,7 +102,7 @@ void showSyncOptions(
                           } catch (e) {
                             messenger.showSnackBar(
                               SnackBar(
-                                content: Text('Download fehlgeschlagen: $e'),
+                                content: Text(context.l10n.downloadFailed(e.toString())),
                               ),
                             );
                           }

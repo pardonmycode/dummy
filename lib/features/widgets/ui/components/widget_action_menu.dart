@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:widgetly/generated/app_localizations_extension.dart';
+
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
 /// Standardized action menu for all widget cards.
@@ -43,61 +45,61 @@ class WidgetActionMenu extends StatelessWidget {
       constraints: const BoxConstraints(),
       itemBuilder: (context) => [
         if (onOpen != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.open,
             child: ListTile(
               leading: Icon(Icons.open_in_new, size: 18),
-              title: Text('Details öffnen'),
+              title: Text(context.l10n.openDetails),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (onShare != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.share,
             child: ListTile(
               leading: Icon(Icons.share, size: 18),
-              title: Text('Teilen'),
+              title: Text(context.l10n.share),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (onSave != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.save,
             child: ListTile(
               leading: Icon(Icons.favorite, size: 18),
-              title: Text('Als Favorit speichern'),
+              title: Text(context.l10n.saveFavorite),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (onRefresh != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.refresh,
             child: ListTile(
               leading: Icon(Icons.refresh, size: 18),
-              title: Text('Aktualisieren'),
+              title: Text(context.l10n.refresh),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (onConfigure != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.configure,
             child: ListTile(
               leading: Icon(Icons.settings, size: 18),
-              title: Text('Konfigurieren'),
+              title: Text(context.l10n.configure),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (onRemove != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: WidgetAction.remove,
             child: ListTile(
               leading: Icon(Icons.delete, size: 18),
-              title: Text('Entfernen'),
+              title: Text(context.l10n.remove),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),

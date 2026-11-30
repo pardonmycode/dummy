@@ -37,31 +37,50 @@ final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
   return MockWidgetDataProvider();
 });
 
-// Undo/Redo history — bounded to prevent unbounded growth
-const _maxUndoHistory = 50;
-final undoHistoryProvider = StateProvider<List<List<WidgetInstance>>>((ref) => []);
-final redoHistoryProvider = StateProvider<List<List<WidgetInstance>>>((ref) => []);
-
-/// Push current state to undo history (bounded).
-void pushUndo(WidgetRef ref, List<WidgetInstance> state) {
-  ref.read(undoHistoryProvider.notifier).update((history) {
-    if (history.length >= _maxUndoHistory) {
-      // Drop oldest entry to keep bounded
-      return [...history.sublist(1), state];
-    }
-    return [...history, state];
-  });
-  ref.read(redoHistoryProvider.notifier).state = [];
-}
-
-/// State notifier for dashboard widgets with persistence
+/// State notifier for dashboard widgets with persistence and undo/redo
 class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
+  // Undo/Redo history — bounded to 50 entries
+  final List<List<WidgetInstance>> _undoStack = [];
+  final List<List<WidgetInstance>> _redoStack = [];
+  static const _maxUndo = 50;
+
   DashboardWidgetsNotifier() : super([]) {
     _loadWidgets();
   }
 
   // Queue to serialize save operations and prevent race conditions
   Future<void> _saveQueue = Future.value();
+
+  /// Push current state to undo history (bounded).
+  void pushUndo() {
+    _undoStack.add(List.from(state));
+    if (_undoStack.length > _maxUndo) {
+      _undoStack.removeAt(0);
+    }
+    _redoStack.clear();
+  }
+
+  /// Undo last change.
+  void undo() {
+    if (_undoStack.isEmpty) return;
+    _redoStack.add(List.from(state));
+    state = _undoStack.removeLast();
+    _saveWidgets();
+  }
+
+  /// Redo last undone change.
+  void redo() {
+    if (_redoStack.isEmpty) return;
+    _undoStack.add(List.from(state));
+    state = _redoStack.removeLast();
+    _saveWidgets();
+  }
+
+  /// Check if undo is possible.
+  bool get canUndo => _undoStack.isNotEmpty;
+
+  /// Check if redo is possible.
+  bool get canRedo => _redoStack.isNotEmpty;
 
   static List<WidgetInstance> _defaultWidgets() {
     return [
@@ -81,6 +100,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void addWidget(String widgetType, {Map<String, dynamic>? config}) {
+    pushUndo();
     final widget = WidgetInstance.create(
       widgetType: widgetType,
       config: config,
@@ -90,11 +110,13 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void removeWidget(String id) {
+    pushUndo();
     state = state.where((w) => w.id != id).toList();
     _saveWidgets();
   }
 
   void duplicateWidget(String id) {
+    pushUndo();
     final original = state.firstWhere((w) => w.id == id);
     final duplicate = original.clone();
     final index = state.indexWhere((w) => w.id == id);
@@ -105,6 +127,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void moveWidget(int oldIndex, int newIndex) {
+    pushUndo();
     final widgets = List<WidgetInstance>.from(state);
     final item = widgets.removeAt(oldIndex);
     widgets.insert(newIndex, item);
@@ -113,6 +136,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void resizeWidget(String id, WidgetSize newSize) {
+    pushUndo();
     state = state
         .map((w) => w.id == id ? w.copyWith(size: newSize) : w)
         .toList();
@@ -120,6 +144,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void updateConfig(String id, Map<String, dynamic> newConfig) {
+    pushUndo();
     state = state
         .map((w) => w.id == id ? w.copyWith(config: newConfig) : w)
         .toList();
@@ -127,6 +152,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   void setWidgets(List<WidgetInstance> widgets) {
+    pushUndo();
     state = widgets;
     _saveWidgets();
   }

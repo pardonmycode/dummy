@@ -30,8 +30,6 @@ void showWidgetCatalogSheet(BuildContext context, WidgetRef ref) {
                 subtitle: Text(def.description),
                 trailing: const Icon(Icons.add, color: AppTheme.primary),
                 onTap: () {
-                  final current = ref.read(dashboardWidgetsProvider);
-                  pushUndo(ref, current);
                   ref
                       .read(dashboardWidgetsProvider.notifier)
                       .addWidget(def.id);

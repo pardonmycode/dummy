@@ -210,8 +210,6 @@ class DashboardView extends ConsumerWidget {
       padding: const EdgeInsets.all(AppTheme.spacingSm),
       onReorderItem: (oldIndex, newIndex) {
         final adjustedIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
-        final current = ref.read(dashboardWidgetsProvider);
-        pushUndo(ref, current);
         ref
             .read(dashboardWidgetsProvider.notifier)
             .moveWidget(oldIndex, adjustedIndex);
@@ -251,8 +249,6 @@ class DashboardView extends ConsumerWidget {
                     color: scheme.onSurfaceVariant,
                   ),
                   onSelected: (size) {
-                    final current = ref.read(dashboardWidgetsProvider);
-                    pushUndo(ref, current);
                     ref
                         .read(dashboardWidgetsProvider.notifier)
                         .resizeWidget(instance.id, size);
@@ -275,8 +271,6 @@ class DashboardView extends ConsumerWidget {
                 IconButton(
                   icon: Icon(Icons.copy, color: scheme.onSurfaceVariant),
                   onPressed: () {
-                    final current = ref.read(dashboardWidgetsProvider);
-                    pushUndo(ref, current);
                     ref
                         .read(dashboardWidgetsProvider.notifier)
                         .duplicateWidget(instance.id);
@@ -285,8 +279,6 @@ class DashboardView extends ConsumerWidget {
                 IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
-                    final current = ref.read(dashboardWidgetsProvider);
-                    pushUndo(ref, current);
                     ref
                         .read(dashboardWidgetsProvider.notifier)
                         .removeWidget(instance.id);
@@ -391,29 +383,11 @@ class DashboardView extends ConsumerWidget {
   }
 
   void _undo(WidgetRef ref) {
-    final undoHistory = ref.read(undoHistoryProvider);
-    if (undoHistory.isEmpty) return;
-
-    final current = ref.read(dashboardWidgetsProvider);
-    final previous = undoHistory.last;
-    ref.read(undoHistoryProvider.notifier).update(
-      (s) => s.sublist(0, s.length - 1),
-    );
-    ref.read(redoHistoryProvider.notifier).update((s) => [...s, current]);
-    ref.read(dashboardWidgetsProvider.notifier).setWidgets(previous);
+    ref.read(dashboardWidgetsProvider.notifier).undo();
   }
 
   void _redo(WidgetRef ref) {
-    final redoHistory = ref.read(redoHistoryProvider);
-    if (redoHistory.isEmpty) return;
-
-    final current = ref.read(dashboardWidgetsProvider);
-    final next = redoHistory.last;
-    ref.read(redoHistoryProvider.notifier).update(
-      (s) => s.sublist(0, s.length - 1),
-    );
-    ref.read(undoHistoryProvider.notifier).update((s) => [...s, current]);
-    ref.read(dashboardWidgetsProvider.notifier).setWidgets(next);
+    ref.read(dashboardWidgetsProvider.notifier).redo();
   }
 
   Widget _buildPlaceholder(String type) {

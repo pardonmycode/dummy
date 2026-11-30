@@ -12,7 +12,7 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
   ApiWidgetDataRepository({
     required this.baseUrl,
     http.Client? client,
-  })  : _ownsClient = client != null {
+  })  : _ownsClient = client == null {
     if (client != null) {
       _client = client;
     } else {

@@ -106,7 +106,7 @@ class WidgetCard extends ConsumerWidget {
                 vertical: AppTheme.spacingXs,
               ),
               child: Text(
-                'Quelle: ${data!.sources.first['name']}',
+                'Quelle: ${_getSourceName(data!)}',
                 style: AppTheme.caption.copyWith(color: subColor),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -132,6 +132,14 @@ class WidgetCard extends ConsumerWidget {
       default:
         return Container();
     }
+  }
+
+  String _getSourceName(WidgetData data) {
+    if (data.sources.isEmpty) return 'Unbekannt';
+    final firstSource = data.sources.first;
+    final name = firstSource['name'];
+    if (name == null) return 'Unbekannt';
+    return name.toString();
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref) {

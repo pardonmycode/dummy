@@ -21,7 +21,7 @@ class AuthService {
         'password': password,
         'name': name,
       }),
-    );
+    ).timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       return jsonDecode(response.body);
@@ -42,7 +42,7 @@ class AuthService {
         'email': email,
         'password': password,
       }),
-    );
+    ).timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);

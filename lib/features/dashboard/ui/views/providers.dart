@@ -45,8 +45,17 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   final List<List<WidgetInstance>> _redoStack = [];
   static const _maxUndo = 50;
 
+  // Track disposed state to prevent race conditions
+  bool _disposed = false;
+
   DashboardWidgetsNotifier() : super([]) {
     unawaited(_loadWidgets());
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   // Queue to serialize save operations and prevent race conditions
@@ -162,7 +171,8 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final json = prefs.getString('dashboard_widgets');
-      if (!mounted) return;
+      // Check disposed before accessing state (race condition fix)
+      if (_disposed) return;
       if (json != null) {
         final List<dynamic> data = jsonDecode(json);
         state = data
@@ -177,10 +187,9 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
         unawaited(_saveWidgets());
       }
     } catch (e) {
+      if (_disposed) return;
       debugPrint('[DashboardWidgetsNotifier] Failed to load widgets: $e');
-      if (mounted) {
-        state = _defaultWidgets();
-      }
+      state = _defaultWidgets();
     }
   }
 
@@ -191,12 +200,16 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   }
 
   Future<void> _doSaveWidgets() async {
+    // Check if disposed before accessing state (race condition fix)
+    if (_disposed) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final json = jsonEncode(state.map((w) => w.toJson()).toList());
       await prefs.setString('dashboard_widgets', json);
     } catch (e) {
-      debugPrint('[DashboardWidgetsNotifier] Failed to save widgets: $e');
+      if (!_disposed) {
+        debugPrint('[DashboardWidgetsNotifier] Failed to save widgets: $e');
+      }
     }
   }
 }

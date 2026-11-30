@@ -1,10 +1,28 @@
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 
 /// Central registry for all widget types.
+///
+/// Widgets must be registered before they can be used on the dashboard.
+/// Call [register] once per widget type at app startup.
+///
+/// Example:
+/// ```dart
+/// final registry = WidgetRegistry();
+/// registry.register(WeatherWidget());
+/// registry.register(ProteinTrackerWidget());
+///
+/// // Later, look up by ID
+/// final weather = registry.get('weather');
+/// if (weather != null) {
+///   final view = weather.buildView(context, data, state, config);
+/// }
+/// ```
 class WidgetRegistry {
   final Map<String, WidgetDefinition<dynamic>> _widgets = {};
 
   /// Register a widget type.
+  ///
+  /// Throws [StateError] if a widget with the same ID is already registered.
   void register<T>(WidgetDefinition<T> widget) {
     if (_widgets.containsKey(widget.id)) {
       throw StateError('Widget with id "${widget.id}" is already registered.');

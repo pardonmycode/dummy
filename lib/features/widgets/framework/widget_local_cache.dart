@@ -8,12 +8,20 @@ class WidgetLocalCache {
   static const String _prefix = 'widget_cache_';
   static const String _timestampPrefix = 'widget_cache_ts_';
 
+  // Cache the SharedPreferences instance to avoid repeated getInstance() calls
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> _getPrefs() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    return _prefs!;
+  }
+
   Future<void> setCachedData({
     required String widgetType,
     required String instanceId,
     required Map<String, dynamic> data,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final key = _cacheKey(widgetType, instanceId);
     final tsKey = _timestampKey(widgetType, instanceId);
 
@@ -30,7 +38,7 @@ class WidgetLocalCache {
     required String widgetType,
     required String instanceId,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final key = _cacheKey(widgetType, instanceId);
 
     final json = prefs.getString(key);
@@ -49,7 +57,7 @@ class WidgetLocalCache {
     required String widgetType,
     required String instanceId,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final tsKey = _timestampKey(widgetType, instanceId);
     return prefs.getInt(tsKey);
   }
@@ -78,7 +86,7 @@ class WidgetLocalCache {
     required String widgetType,
     required String instanceId,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final key = _cacheKey(widgetType, instanceId);
     final tsKey = _timestampKey(widgetType, instanceId);
 
@@ -89,7 +97,7 @@ class WidgetLocalCache {
   }
 
   Future<void> clearAll() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final keys = prefs.getKeys().where((key) {
       return key.startsWith(_prefix) || key.startsWith(_timestampPrefix);
     }).toList();

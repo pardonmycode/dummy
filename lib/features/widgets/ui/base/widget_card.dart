@@ -106,7 +106,7 @@ class WidgetCard extends ConsumerWidget {
                 vertical: AppTheme.spacingXs,
               ),
               child: Text(
-                context.l10n.source(_getSourceName(data!)),
+                context.l10n.source(_getSourceName(context, data!)),
                 style: AppTheme.caption.copyWith(color: subColor),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -134,7 +134,7 @@ class WidgetCard extends ConsumerWidget {
     }
   }
 
-  String _getSourceName(WidgetData data) {
+  String _getSourceName(BuildContext context, WidgetData data) {
     if (data.sources.isEmpty) return context.l10n.unknown;
     final firstSource = data.sources.first;
     final name = firstSource['name'];
@@ -145,7 +145,7 @@ class WidgetCard extends ConsumerWidget {
   Widget _buildBody(BuildContext context, WidgetRef ref) {
     // Show validation errors if present
     if (validationErrors != null && validationErrors!.isNotEmpty) {
-      return _buildValidationError();
+      return _buildValidationError(context);
     }
 
     Widget body;
@@ -154,10 +154,10 @@ class WidgetCard extends ConsumerWidget {
         body = _buildLoading();
         break;
       case WidgetDataState.error:
-        body = _buildError();
+        body = _buildError(context);
         break;
       case WidgetDataState.empty:
-        body = _buildEmpty();
+        body = _buildEmpty(context);
         break;
       case WidgetDataState.offline:
         // Parse typed data for offline state too
@@ -194,24 +194,24 @@ class WidgetCard extends ConsumerWidget {
     return body;
   }
 
-  Widget _buildValidationError() {
+  Widget _buildValidationError(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.warning_amber_rounded, size: 32, color: Colors.orange),
-        const SizedBox(height: 8),
+        Icon(Icons.warning_amber_rounded, size: 32, color: Colors.orange),
+        SizedBox(height: 8),
         Text(
           context.l10n.schemaError,
           style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: validationErrors!.map((error) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: EdgeInsets.only(bottom: 4),
                   child: Text(
                     '• $error',
                     style: AppTheme.bodySmall.copyWith(color: Colors.orange),
@@ -226,11 +226,11 @@ class WidgetCard extends ConsumerWidget {
   }
 
   Widget _buildLoading() {
-    return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    return Center(child: CircularProgressIndicator(strokeWidth: 2));
   }
 
-  Widget _buildError() {
-    return const Center(
+  Widget _buildError(BuildContext context) {
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -242,8 +242,8 @@ class WidgetCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmpty() {
-    return const Center(
+  Widget _buildEmpty(BuildContext context) {
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

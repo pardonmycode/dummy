@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
   static const _maxUndo = 50;
 
   DashboardWidgetsNotifier() : super([]) {
-    _loadWidgets();
+    unawaited(_loadWidgets());
   }
 
   // Queue to serialize save operations and prevent race conditions
@@ -65,7 +66,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     if (_undoStack.isEmpty) return;
     _redoStack.add(List.from(state));
     state = _undoStack.removeLast();
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   /// Redo last undone change.
@@ -73,7 +74,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     if (_redoStack.isEmpty) return;
     _undoStack.add(List.from(state));
     state = _redoStack.removeLast();
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   /// Check if undo is possible.
@@ -106,13 +107,13 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
       config: config,
     );
     state = [...state, widget];
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void removeWidget(String id) {
     pushUndo();
     state = state.where((w) => w.id != id).toList();
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void duplicateWidget(String id) {
@@ -123,7 +124,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     final widgets = List<WidgetInstance>.from(state);
     widgets.insert(index + 1, duplicate);
     state = widgets;
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void moveWidget(int oldIndex, int newIndex) {
@@ -132,7 +133,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     final item = widgets.removeAt(oldIndex);
     widgets.insert(newIndex, item);
     state = widgets;
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void resizeWidget(String id, WidgetSize newSize) {
@@ -140,7 +141,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     state = state
         .map((w) => w.id == id ? w.copyWith(size: newSize) : w)
         .toList();
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void updateConfig(String id, Map<String, dynamic> newConfig) {
@@ -148,13 +149,13 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
     state = state
         .map((w) => w.id == id ? w.copyWith(config: newConfig) : w)
         .toList();
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   void setWidgets(List<WidgetInstance> widgets) {
     pushUndo();
     state = widgets;
-    _saveWidgets();
+    unawaited(_saveWidgets());
   }
 
   Future<void> _loadWidgets() async {
@@ -173,7 +174,7 @@ class DashboardWidgetsNotifier extends StateNotifier<List<WidgetInstance>> {
             .toList();
       } else {
         state = _defaultWidgets();
-        _saveWidgets();
+        unawaited(_saveWidgets());
       }
     } catch (e) {
       debugPrint('[DashboardWidgetsNotifier] Failed to load widgets: $e');

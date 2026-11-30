@@ -2,66 +2,75 @@ import uuid
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.auth import get_current_user
-from app.models import User
+from app.models import User, TrackerEntry, get_db
 
 router = APIRouter()
 
-# Mock tracker data (per-user would require DB)
-tracker_entries = {
-    "protein": [],
-    "carbs": [],
-    "water": []
-}
-
-def _own(tracker_type: str, user: User) -> list:
-    """Filter entries for a specific user."""
-    return [e for e in tracker_entries[tracker_type] if e.get("user_id") == user.id]
-
-class TrackerEntry(BaseModel):
+class TrackerEntryRequest(BaseModel):
     value: float
     unit: str
     timestamp: Optional[datetime] = None
     note: Optional[str] = None
     meal_name: Optional[str] = None
 
+class TrackerEntryResponse(BaseModel):
+    id: int
+    user_id: int
+    tracker_type: str
+    value: float
+    unit: str
+    timestamp: datetime
+    note: Optional[str] = None
+    meal_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
 @router.get("/{tracker_type}/entries")
-async def get_entries(tracker_type: str, current_user: User = Depends(get_current_user)):
-    if tracker_type not in tracker_entries:
-        raise HTTPException(status_code=404, detail="Tracker type not found")
-    return {"entries": _own(tracker_type, current_user)}
+async def get_entries(tracker_type: str, current_user: User = Depends(get_current_user), db=Depends(get_db)):
+    entries = db.query(TrackerEntry).filter(
+        TrackerEntry.user_id == current_user.id,
+        TrackerEntry.tracker_type == tracker_type
+    ).order_by(TrackerEntry.timestamp.desc()).all()
+    return {"entries": entries}
 
 @router.get("/{tracker_type}/summary")
-async def get_summary(tracker_type: str, current_user: User = Depends(get_current_user)):
-    if tracker_type not in tracker_entries:
-        raise HTTPException(status_code=404, detail="Tracker type not found")
-    entries = _own(tracker_type, current_user)
-    total = sum(e["value"] for e in entries)
+async def get_summary(tracker_type: str, current_user: User = Depends(get_current_user), db=Depends(get_db)):
+    entries = db.query(TrackerEntry).filter(
+        TrackerEntry.user_id == current_user.id,
+        TrackerEntry.tracker_type == tracker_type
+    ).all()
+    total = sum(e.value for e in entries)
     return {"total": total, "count": len(entries)}
 
 @router.post("/{tracker_type}/entries")
-async def add_entry(tracker_type: str, entry: TrackerEntry, current_user: User = Depends(get_current_user)):
-    if tracker_type not in tracker_entries:
-        raise HTTPException(status_code=404, detail="Tracker type not found")
+async def add_entry(tracker_type: str, entry: TrackerEntryRequest, current_user: User = Depends(get_current_user), db=Depends(get_db)):
     entry_dict = entry.model_dump()
-    entry_dict["id"] = uuid.uuid4().hex
-    entry_dict["timestamp"] = datetime.now().isoformat()
+    if not entry_dict["timestamp"]:
+        entry_dict["timestamp"] = datetime.now(timezone.utc)
     entry_dict["user_id"] = current_user.id
-    tracker_entries[tracker_type].append(entry_dict)
-    return {"id": entry_dict["id"], "message": "Entry added"}
+    entry_dict["tracker_type"] = tracker_type
+    new_entry = TrackerEntry(**entry_dict)
+    db.add(new_entry)
+    db.commit()
+    db.refresh(new_entry)
+    return {"id": new_entry.id, "message": "Entry added"}
 
 @router.delete("/{tracker_type}/entries/{entry_id}")
-async def delete_entry(tracker_type: str, entry_id: str, current_user: User = Depends(get_current_user)):
-    if tracker_type not in tracker_entries:
-        raise HTTPException(status_code=404, detail="Tracker type not found")
-    entries = tracker_entries[tracker_type]
-    for i, e in enumerate(entries):
-        if e["id"] == entry_id and e.get("user_id") == current_user.id:
-            entries.pop(i)
-            return {"message": "Entry deleted"}
-    raise HTTPException(status_code=404, detail="Entry not found")
+async def delete_entry(tracker_type: str, entry_id: int, current_user: User = Depends(get_current_user), db=Depends(get_db)):
+    entry = db.query(TrackerEntry).filter(
+        TrackerEntry.id == entry_id,
+        TrackerEntry.user_id == current_user.id,
+        TrackerEntry.tracker_type == tracker_type
+    ).first()
+    if not entry:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    db.delete(entry)
+    db.commit()
+    return {"message": "Entry deleted"}
 
 @router.get("/{tracker_type}/goals")
 async def get_goals(tracker_type: str, current_user: User = Depends(get_current_user)):

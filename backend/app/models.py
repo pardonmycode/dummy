@@ -14,6 +14,12 @@ def get_db():
     finally:
         db.close()
 
+__all__ = [
+    "Base", "engine", "SessionLocal", "get_db",
+    "User", "Dashboard", "WidgetInstance", "WidgetRun", "TrackerEntry",
+    "DeviceToken", "Notification", "PushNotificationLog", "NotificationPreferences",
+]
+
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)

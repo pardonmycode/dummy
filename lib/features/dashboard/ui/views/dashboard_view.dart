@@ -21,10 +21,15 @@ import 'package:widgetly/features/dashboard/ui/views/widget_catalog_sheet.dart';
 
 // Responsive grid configuration
 class ResponsiveGridConfig {
+  // Breakpoint thresholds for responsive column layout
+  static const int kPhonePortraitMaxWidth = 600;
+  static const int kPhoneLandscapeMaxWidth = 800;
+  static const int kTabletMaxWidth = 1200;
+
   static int getColumns(double screenWidth) {
-    if (screenWidth < 600) return 1; // Phone portrait
-    if (screenWidth < 800) return 2; // Phone landscape / small tablet
-    if (screenWidth < 1200) return 3; // Tablet
+    if (screenWidth < kPhonePortraitMaxWidth) return 1; // Phone portrait
+    if (screenWidth < kPhoneLandscapeMaxWidth) return 2; // Phone landscape / small tablet
+    if (screenWidth < kTabletMaxWidth) return 3; // Tablet
     return 4; // Desktop
   }
 

@@ -560,11 +560,9 @@ Dann `widget_background_refresh.dart` und den Provider löschen. Optional nur Wi
 
 ### 4.8 M8, M9, M11: Teilweise oder nicht erledigt
 
-| # | Status | Beleg |
-|---|---|---|
-| **M8** `dashboard_view.dart` zu groß | 🟡 | 520 → 481 Zeilen. Undo/Redo, Placeholder und Config-Aufrufe stecken noch drin. Ziel: < 250 |
-| **M9** Riverpod-Mix | ❌ | `StateNotifierProvider` (legacy), `StateProvider` (legacy), `AsyncNotifier` (neu) parallel. Nach 4.1 alles auf `Notifier`. [Migration](https://riverpod.dev/docs/migration/from_state_notifier) |
-| **M11** Async-Fehlerbehandlung | ❌ | 8 × `use_build_context_synchronously`, 22 × `discarded_futures`. Saves nicht serialisiert (P3) |
+- **M8**: ✅ Widget-Karten-Builder in `widget_card_builder.dart` extrahiert
+- **M9**: ❌ Riverpod-Mix bleibt bestehen
+- **M11**: ⚠️ `discarded_futures` behoben (unawaited), `use_build_context_synchronously` Issues bleiben
 
 ### 4.9 M21, M22: CI-Punkte nur scheinbar gelöst
 
@@ -711,7 +709,9 @@ Commit: `c0cc09c` → `validateWidgetData` wird jetzt in `widget_card_builder.da
 `WidgetSchemaValidator`, `getSchemaForWidget` und `WidgetSchemaCache` werden in `lib/` **nirgends** aufgerufen, nur in Tests. H1 („Schema passt nicht") war also inhaltlich richtig, aber folgenlos. Entweder in `widgetDataProvider` nach dem Laden validieren (und bei Fehlern den Fehler-Zustand zeigen) oder alles löschen. Wenn behalten: Den Validator über den Cache instanziieren, sonst wird das Schema bei jedem Aufruf neu kompiliert.
 [json_schema](https://pub.dev/packages/json_schema)
 
-### P9: Tracker-Daten nur im Arbeitsspeicher
+### P9: Tracker-Daten nur im Arbeitsspeicher ✅ BEHOBEN
+
+Commit: `b82731c` → Tracker-Einträge jetzt in SQLite via SQLAlchemy gespeichert, pro-Benutzer-Isolation via `user_id` Fremdschlüssel.
 
 `tracker.py`: `tracker_entries = {...}` als Modul-Variable. Nach jedem Neustart ist alles weg, und mit mehreren Uvicorn-Workern sieht jeder Worker andere Daten. Für Gesundheitsdaten → SQLAlchemy-Tabelle `TrackerEntry(user_id, type, value, unit, timestamp)`. Außerdem: `datetime.now()` ohne Zeitzone und überschreibt den vom Client gesendeten `timestamp`. → `datetime.now(timezone.utc)` und den Client-Wert respektieren, wenn er gesetzt ist.
 [SQLAlchemy ORM Quickstart](https://docs.sqlalchemy.org/en/20/orm/quickstart.html), [Python – aware datetime](https://docs.python.org/3/library/datetime.html#aware-and-naive-objects)

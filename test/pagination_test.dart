@@ -1,0 +1,90 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/ui/views/pagination_provider.dart';
+import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('pagination: no load more with 2 widgets', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    // Set 2 widgets directly on the notifier
+    final notifier = container.read(dashboardWidgetsProvider.notifier);
+    notifier.setWidgets([
+      WidgetInstance(id: '1', widgetType: WidgetTypeIds.weather, size: WidgetSize.medium),
+      WidgetInstance(id: '2', widgetType: WidgetTypeIds.proteinTracker, size: WidgetSize.medium),
+    ]);
+
+    // Wait for async load to finish
+    Future.delayed(const Duration(milliseconds: 100));
+
+    // With 2 widgets, should not show load more
+    final hasMore = container.read(hasMoreWidgetsProvider);
+    expect(hasMore, false, reason: 'Should not show load more with only 2 widgets');
+  });
+
+  test('pagination: load more appears with 20 widgets', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    // Set 20 widgets
+    final notifier = container.read(dashboardWidgetsProvider.notifier);
+    final widgets = List.generate(
+      20,
+      (i) => WidgetInstance(
+        id: 'w$i',
+        widgetType: WidgetTypeIds.weather,
+        size: WidgetSize.medium,
+      ),
+    );
+    notifier.setWidgets(widgets);
+
+    // With 20 widgets, should show load more (page size is 12)
+    final hasMore = container.read(hasMoreWidgetsProvider);
+    expect(hasMore, true, reason: 'Should show load more with 20 widgets');
+
+    // Load more should increase visible count
+    container.read(paginationStateProvider.notifier).loadMore();
+    final visible = container.read(visibleWidgetsProvider);
+    expect(visible.length, 20, reason: 'All 20 should be visible after load more');
+  });
+
+  test('pagination: visible count increases on load more', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    // Set 30 widgets (enough for 3 pages)
+    final notifier = container.read(dashboardWidgetsProvider.notifier);
+    final widgets = List.generate(
+      30,
+      (i) => WidgetInstance(
+        id: 'w$i',
+        widgetType: WidgetTypeIds.weather,
+        size: WidgetSize.medium,
+      ),
+    );
+    notifier.setWidgets(widgets);
+
+    // Initially shows 12
+    var visible = container.read(visibleWidgetsProvider);
+    expect(visible.length, 12);
+
+    // After first load more: 24
+    container.read(paginationStateProvider.notifier).loadMore();
+    visible = container.read(visibleWidgetsProvider);
+    expect(visible.length, 24);
+
+    // After second load more: all 30
+    container.read(paginationStateProvider.notifier).loadMore();
+    visible = container.read(visibleWidgetsProvider);
+    expect(visible.length, 30);
+  });
+}

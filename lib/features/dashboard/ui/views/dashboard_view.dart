@@ -158,9 +158,8 @@ class DashboardView extends ConsumerWidget {
     double screenWidth,
   ) {
     final columns = ResponsiveGridConfig.getColumns(screenWidth);
-    final pagination = ref.watch(paginationStateProvider);
-    final paginatedWidgets =
-        ref.read(paginationStateProvider.notifier).getPaginatedWidgets();
+    final visibleWidgets = ref.watch(visibleWidgetsProvider);
+    final hasMore = ref.watch(hasMoreWidgetsProvider);
 
     return SingleChildScrollView(
       child: Column(
@@ -169,7 +168,7 @@ class DashboardView extends ConsumerWidget {
             crossAxisCount: columns,
             mainAxisSpacing: AppTheme.spacingSm,
             crossAxisSpacing: AppTheme.spacingSm,
-            children: paginatedWidgets.map((instance) {
+            children: visibleWidgets.map((instance) {
               final definition = registry.get(instance.widgetType);
               if (definition == null) {
                 return _buildStaggeredTile(
@@ -187,17 +186,12 @@ class DashboardView extends ConsumerWidget {
               );
             }).toList(),
           ),
-          if (pagination.hasMore && pagination.isLoading)
-            const Padding(
-              padding: EdgeInsets.all(AppTheme.spacingMd),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            ),
-          if (pagination.hasMore && !pagination.isLoading)
+          if (hasMore)
             Padding(
               padding: const EdgeInsets.all(AppTheme.spacingMd),
               child: ElevatedButton(
                 onPressed: () =>
-                    ref.read(paginationStateProvider.notifier).nextPage(),
+                    ref.read(paginationStateProvider.notifier).loadMore(),
                 child: const Text('Mehr laden'),
               ),
             ),

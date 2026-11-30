@@ -26,7 +26,6 @@ const String _apiBaseUrl =
 // Dashboard state providers
 final isEditingProvider = StateProvider<bool>((ref) => false);
 final isSyncingProvider = StateProvider<bool>((ref) => false);
-final activeDashboardProvider = StateProvider<String?>((ref) => null);
 
 /// Repository provider — switches between Mock and API based on USE_API env var.
 /// This is the single source of truth for all widget data.

@@ -17,7 +17,7 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
-      - run: git diff --exit-code -- '*.freezed.dart' '*.g.dart' || echo "::warning::Generated files changed; commit them."
+      - run: git diff --exit-code -- '*.freezed.dart' '*.g.dart'
       - run: flutter analyze --no-fatal-infos
 
   test:
@@ -29,10 +29,11 @@ jobs:
           flutter-version: '3.50.1'
           channel: 'stable'
       - run: flutter pub get
+      - run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter test --coverage
       - run: |
           # Check coverage for critical packages (dashboard + widgets/framework)
-          # Requires lcov (installed by default on ubuntu-latest)
+          # Requires lcov
           lcov --extract coverage/lcov.info "lib/features/dashboard/*" "lib/features/widgets/framework/*" --output-file coverage/critical.lcov
           lcov --list coverage/critical.lcov
           COVERAGE=$(lcov --extract coverage/lcov.info "lib/features/dashboard/*" "lib/features/widgets/framework/*" | grep "^lines" | awk '{print $2}' | cut -d'%' -f1)

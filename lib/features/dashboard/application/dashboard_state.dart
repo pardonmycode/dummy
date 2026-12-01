@@ -1,4 +1,4 @@
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
 
 /// The widgets on the dashboard and their undo/redo history. Immutable.
 class DashboardState {

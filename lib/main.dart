@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/core/routing/app_router.dart';
+import 'package:widgetly/app/app_router.dart';
 import 'package:widgetly/core/theme/theme.dart';
-import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
+import 'package:widgetly/features/dashboard/application/widget_data_providers.dart'
     show widgetDataProvider;
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 

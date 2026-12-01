@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/ui/card/widget_card.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
 
 // Concrete test implementation of WidgetDefinition
 class TestWidgetDefinition extends WidgetDefinition<dynamic> {

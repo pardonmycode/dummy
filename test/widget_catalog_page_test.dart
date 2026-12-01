@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetly/features/widgets/presentation/pages/widget_catalog_page.dart';
+import 'package:widgetly/features/dashboard/ui/widget_catalog_page.dart';
 import 'package:widgetly/generated/app_localizations.dart';
 
 import 'test_helpers.dart';

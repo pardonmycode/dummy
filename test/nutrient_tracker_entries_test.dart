@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/types/nutrient_tracker/nutrient_tracker_widget.dart';
 
 import 'test_helpers.dart';
 

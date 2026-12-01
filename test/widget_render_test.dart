@@ -5,17 +5,17 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_registry.dart';
-import 'package:widgetly/features/widgets/ui/base/widget_card.dart';
-import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
-import 'package:widgetly/features/widgets/parties/providers.dart';
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_registry.dart';
+import 'package:widgetly/features/widgets/ui/card/widget_card.dart';
+import 'package:widgetly/features/widgets/types/weather/weather_widget.dart';
+import 'package:widgetly/features/widgets/types/steps/steps_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/parties/parties_widget.dart';
+import 'package:widgetly/features/widgets/types/parties/tile_provider.dart';
+import 'package:widgetly/features/widgets/types/nutrient_tracker/nutrient_tracker_widget.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 
 /// Mock tile provider that returns transparent tiles without network calls.

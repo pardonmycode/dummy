@@ -5,9 +5,9 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widgetly/features/dashboard/ui/views/dashboard_view.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/dashboard/ui/dashboard_view.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 
 import 'test_helpers.dart';
 

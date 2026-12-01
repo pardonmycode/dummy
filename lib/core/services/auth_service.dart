@@ -7,7 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:widgetly/core/config/app_config.dart';
-import 'package:widgetly/features/widgets/framework/widget_providers.dart'
+import 'package:widgetly/core/storage/widget_local_cache_provider.dart'
     show widgetLocalCacheProvider;
 
 /// Secure storage key for the access token.

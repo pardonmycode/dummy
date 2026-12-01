@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:widgetly/features/widgets/framework/widget_registry.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
-import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/sleep/sleep_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/weight/weight_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/briefing/tagesbriefing_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/body_fat/body_fat_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/heart_rate/heart_rate_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/mood/mood_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/tasks/tasks_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/stress/stress_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/screen_time/screen_time_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/medications/medications_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/calendar/calendar_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/quick_notes/quick_notes_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/distance/distance_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/custom/custom_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_trackers.dart';
-import 'package:widgetly/features/widgets/ui/types/metric_tracker/metric_tracker_widget.dart';
+import 'package:widgetly/features/widgets/core/widget_registry.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/types/weather/weather_widget.dart';
+import 'package:widgetly/features/widgets/types/parties/parties_widget.dart';
+import 'package:widgetly/features/widgets/types/steps/steps_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/sleep/sleep_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/weight/weight_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/briefing/tagesbriefing_widget.dart';
+import 'package:widgetly/features/widgets/types/body_fat/body_fat_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/heart_rate/heart_rate_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/mood/mood_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/tasks/tasks_widget.dart';
+import 'package:widgetly/features/widgets/types/stress/stress_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/screen_time/screen_time_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/medications/medications_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/calendar/calendar_widget.dart';
+import 'package:widgetly/features/widgets/types/quick_notes/quick_notes_widget.dart';
+import 'package:widgetly/features/widgets/types/distance/distance_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/custom/custom_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/nutrient_tracker/nutrient_trackers.dart';
+import 'package:widgetly/features/widgets/types/metric_tracker/metric_tracker_widget.dart';
 
 /// The one list of all widget types. The dashboard, the "add widget" sheet and
 /// the catalog page all read it. To add a widget type, register it here.

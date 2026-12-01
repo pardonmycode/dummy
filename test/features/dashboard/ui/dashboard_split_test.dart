@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/widgets/registry.dart';
-import 'package:widgetly/features/dashboard/ui/views/dashboard_view.dart';
+import 'package:widgetly/features/dashboard/ui/dashboard_view.dart';
 
 void main() {
   group('Split dashboard components', () {

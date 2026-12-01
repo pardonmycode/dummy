@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/features/widgets/registry.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 
 void main() {
   group('Template widget IDs', () {

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
 
 void main() {
   test('create widget data', () {

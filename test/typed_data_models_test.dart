@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/core/models/tracker_base.dart';
-import 'package:widgetly/features/widgets/weather/data/weather_data.dart';
-import 'package:widgetly/features/widgets/steps/data/steps_data.dart';
-import 'package:widgetly/features/widgets/parties/data/party_event.dart';
+import 'package:widgetly/features/widgets/types/weather/weather_data.dart';
+import 'package:widgetly/features/widgets/types/steps/steps_data.dart';
+import 'package:widgetly/features/widgets/types/parties/party_event.dart';
 
 void main() {
   group('Typed data models - JSON roundtrip', () {

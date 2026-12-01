@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/data/mock_widget_data_repository.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 
 void main() {
   group('Mock data provider - missing widget types', () {
-    late MockWidgetDataProvider provider;
+    late MockWidgetDataRepository provider;
 
     setUp(() {
-      provider = MockWidgetDataProvider(
+      provider = MockWidgetDataRepository(
       ProviderContainer().read(widgetRegistryProvider),
     );
     });

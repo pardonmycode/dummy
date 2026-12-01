@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/generated/app_localizations.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/weather/data/weather_data.dart';
-import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/weather/weather_data.dart';
+import 'package:widgetly/features/widgets/types/weather/weather_widget.dart';
 
 void main() {
   group('WidgetDefinition<T> generic typing', () {

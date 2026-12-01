@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/generated/app_localizations.dart';
 import 'package:widgetly/features/widgets/registry.dart';
-import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/ui/types/briefing/tagesbriefing_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/sleep/sleep_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/weight/weight_tracker_widget.dart';
+import 'package:widgetly/features/widgets/data/mock_widget_data_repository.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/briefing/tagesbriefing_widget.dart';
+import 'package:widgetly/features/widgets/types/sleep/sleep_tracker_widget.dart';
+import 'package:widgetly/features/widgets/types/weight/weight_tracker_widget.dart';
 
 void main() {
   setUp(() async {
@@ -232,7 +232,7 @@ void main() {
   });
 
   test('Mock data provider returns correct data for new widgets', () async {
-    final provider = MockWidgetDataProvider(
+    final provider = MockWidgetDataRepository(
       ProviderContainer().read(widgetRegistryProvider),
     );
 

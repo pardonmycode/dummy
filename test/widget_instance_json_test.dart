@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
 
 void main() {
   group('WidgetInstance JSON roundtrip', () {

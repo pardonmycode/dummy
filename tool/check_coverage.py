@@ -8,7 +8,7 @@ just because nothing was measured.
 """
 import sys
 
-CRITICAL = ("lib/features/dashboard/", "lib/features/widgets/framework/")
+CRITICAL = ("lib/features/dashboard/", "lib/features/widgets/core/", "lib/features/widgets/data/")
 
 
 def main() -> int:

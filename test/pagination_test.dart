@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
-import 'package:widgetly/features/dashboard/ui/views/pagination_provider.dart';
-import 'package:widgetly/features/widgets/framework/widget_definition.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
-import 'package:widgetly/features/widgets/framework/widget_instance.dart';
+import 'package:widgetly/features/dashboard/application/pagination_provider.dart';
+import 'package:widgetly/features/widgets/core/widget_definition.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
 
 void main() {
   setUp(() async {

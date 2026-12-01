@@ -4,8 +4,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
-import 'package:widgetly/features/widgets/framework/api_errors.dart';
+import 'package:widgetly/features/widgets/data/api_widget_data_repository.dart';
+import 'package:widgetly/features/widgets/data/api_errors.dart';
 import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/core/services/auth_client.dart';
 

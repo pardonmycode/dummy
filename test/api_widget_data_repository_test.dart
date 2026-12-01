@@ -6,10 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:widgetly/core/services/auth_client.dart';
 import 'package:widgetly/core/services/auth_service.dart';
-import 'package:widgetly/features/widgets/framework/api_errors.dart';
-import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
-import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/data/api_errors.dart';
+import 'package:widgetly/features/widgets/data/api_widget_data_repository.dart';
+import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));

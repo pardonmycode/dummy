@@ -2,7 +2,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/generated/app_localizations.dart';
 
 /// Centralized test setup and teardown for all tests.
@@ -20,6 +22,15 @@ Future<void> teardownTestEnvironment() async {
   } catch (e) {
     // Ignore cleanup errors in tests
   }
+}
+
+/// AuthService for tests that send no login requests.
+AuthService createAuthService({Future<void> Function()? onLogout}) {
+  return AuthService(
+    baseUrl: 'http://example.com/api',
+    client: MockClient((request) async => fail('Unexpected $request')),
+    onLogout: onLogout,
+  );
 }
 
 /// Pump a widget with all required localization delegates and test binding setup.

@@ -12,11 +12,12 @@ import 'package:widgetly/features/auth/ui/login_page.dart';
 /// AuthService triggers the redirect again after every login and logout.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(authServiceProvider);
+  final useApi = ref.watch(appConfigProvider).useApi;
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: auth,
     redirect: (context, state) async {
-      if (!kUseApi) return null;
+      if (!useApi) return null;
 
       final onLoginPage = state.matchedLocation == '/login';
       final isAuthenticated = await auth.isAuthenticated();

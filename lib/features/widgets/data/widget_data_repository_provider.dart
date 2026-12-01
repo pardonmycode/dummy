@@ -10,10 +10,11 @@ import 'package:widgetly/features/widgets/registry.dart';
 
 /// Backend data if the app was built with USE_API, otherwise sample data.
 final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
-  if (kUseApi) {
-    debugPrint('[Provider] Using API data source: ${AppConfig.apiBaseUrl}');
+  final config = ref.watch(appConfigProvider);
+  if (config.useApi) {
+    debugPrint('[Provider] Using API data source: ${config.apiBaseUrl}');
     return ApiWidgetDataRepository(
-      baseUrl: AppConfig.apiBaseUrl,
+      baseUrl: config.apiBaseUrl,
       client: ref.watch(authClientProvider),
     );
   }

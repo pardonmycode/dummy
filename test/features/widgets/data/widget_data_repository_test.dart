@@ -1,3 +1,5 @@
+import 'package:http/http.dart' show Response;
+import 'package:http/testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +9,8 @@ import 'package:widgetly/features/widgets/core/widget_data_repository.dart';
 import 'package:widgetly/features/widgets/data/mock_widget_data_repository.dart';
 import 'package:widgetly/features/widgets/data/api_widget_data_repository.dart';
 import 'package:widgetly/core/services/auth_client.dart';
-import 'package:widgetly/core/services/auth_service.dart';
+
+import '../../../test_helpers.dart';
 
 void main() {
   setUp(() async {
@@ -24,10 +27,10 @@ void main() {
     });
 
     test('ApiWidgetDataRepository implements WidgetDataRepository', () {
-      final authService = AuthService();
+      final authService = createAuthService();
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://example.com',
-        client: AuthClient(authService),
+        client: AuthClient(authService, inner: MockClient((_) async => Response('', 200))),
       );
       expect(repo, isA<WidgetDataRepository>());
     });

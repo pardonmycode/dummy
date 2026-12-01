@@ -50,7 +50,7 @@ void main() {
 
   testWidgets('register, login, data, sync, logout and invalid token',
       (tester) async {
-    expect(kUseApi, isTrue, reason: 'Run this test with tool/run_e2e.sh');
+    expect(AppConfig.fromEnvironment().useApi, isTrue, reason: 'Run this test with tool/run_e2e.sh');
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
 
@@ -133,6 +133,9 @@ void main() {
       ProviderScope(key: UniqueKey(), child: const WidgetlyApp()),
     );
     await pumpUntil(tester, find.byType(LoginPage));
-    expect(await AuthService().getToken(), isNull);
+    final restarted = ProviderScope.containerOf(
+      tester.element(find.byType(LoginPage)),
+    );
+    expect(await restarted.read(authServiceProvider).getToken(), isNull);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

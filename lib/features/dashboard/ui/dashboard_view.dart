@@ -79,7 +79,7 @@ class DashboardView extends ConsumerWidget {
       data: (state) => Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        leading: kUseApi
+        leading: ref.watch(appConfigProvider).useApi
             ? IconButton(
                 key: const Key('open_settings'),
                 icon: const Icon(Icons.account_circle),

@@ -6,8 +6,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:widgetly/features/widgets/data/api_widget_data_repository.dart';
 import 'package:widgetly/features/widgets/data/api_errors.dart';
-import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/core/services/auth_client.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   setUp(() async {
@@ -23,7 +24,7 @@ void main() {
         return http.Response('{"data": {}}', 200);
       });
 
-      final authService = AuthService();
+      final authService = createAuthService();
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
@@ -42,7 +43,7 @@ void main() {
         return http.Response('Internal Server Error', 500);
       });
 
-      final authService = AuthService();
+      final authService = createAuthService();
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
@@ -60,7 +61,7 @@ void main() {
         return http.Response('Not valid JSON', 200);
       });
 
-      final authService = AuthService();
+      final authService = createAuthService();
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',
@@ -78,7 +79,7 @@ void main() {
         throw http.ClientException('Connection refused', request.url);
       });
 
-      final authService = AuthService();
+      final authService = createAuthService();
       final authClient = AuthClient(authService, inner: mockHttp);
       final repo = ApiWidgetDataRepository(
         baseUrl: 'http://localhost:8000/api',

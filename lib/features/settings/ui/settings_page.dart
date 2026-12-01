@@ -17,7 +17,7 @@ class SettingsPage extends ConsumerWidget {
           ListTile(title: Text(context.l10n.theme)),
           ListTile(title: Text(context.l10n.language)),
           ListTile(title: Text(context.l10n.account)),
-          if (kUseApi)
+          if (ref.watch(appConfigProvider).useApi)
             ListTile(
               key: const Key('logout'),
               leading: const Icon(Icons.logout),

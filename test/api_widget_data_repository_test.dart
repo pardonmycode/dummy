@@ -5,11 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:widgetly/core/services/auth_client.dart';
-import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/features/widgets/data/api_errors.dart';
 import 'package:widgetly/features/widgets/data/api_widget_data_repository.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
 import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
@@ -19,7 +20,7 @@ void main() {
   ) =>
       ApiWidgetDataRepository(
         baseUrl: 'http://example.com/api',
-        client: AuthClient(AuthService(), inner: MockClient(handler)),
+        client: AuthClient(createAuthService(), inner: MockClient(handler)),
       );
 
   test('keeps the envelope and sends the location', () async {

@@ -8,7 +8,10 @@ void main() {
     late DashboardSyncService syncService;
 
     setUp(() {
-      syncService = DashboardSyncService(client: http.Client());
+      syncService = DashboardSyncService(
+        baseUrl: 'http://example.com/api',
+        client: http.Client(),
+      );
     });
 
     test('exportLayout produces valid versioned JSON', () {

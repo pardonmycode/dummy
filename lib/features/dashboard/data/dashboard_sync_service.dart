@@ -11,14 +11,14 @@ import 'package:widgetly/core/services/auth_client.dart';
 /// Service for syncing dashboard layouts with the backend.
 /// Uses Result pattern for proper error handling.
 class DashboardSyncService {
-  static final _baseUrl = AppConfig.apiBaseUrl;
   static const _timeout = Duration(seconds: 15);
   static const _headers = {'Content-Type': 'application/json'};
 
+  final String _baseUrl;
   final http.Client _client;
 
   /// Server requests need a client that sends the token (AuthClient).
-  DashboardSyncService({required this._client});
+  DashboardSyncService({required this._baseUrl, required this._client});
 
   /// Upload all local dashboards to the backend.
   Future<Result<bool, String>> syncToServer(
@@ -159,5 +159,8 @@ class DashboardSyncService {
 
 /// Sync service that sends the user's token.
 final dashboardSyncServiceProvider = Provider<DashboardSyncService>(
-  (ref) => DashboardSyncService(client: ref.watch(authClientProvider)),
+  (ref) => DashboardSyncService(
+    baseUrl: ref.watch(appConfigProvider).apiBaseUrl,
+    client: ref.watch(authClientProvider),
+  ),
 );

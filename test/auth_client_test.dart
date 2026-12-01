@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:widgetly/core/services/auth_client.dart';
-import 'package:widgetly/core/services/auth_service.dart';
+
+import 'test_helpers.dart';
 
 const _tokenKey = 'widgetly_access_token';
 final _url = Uri.parse('http://example.com');
@@ -11,7 +12,7 @@ final _url = Uri.parse('http://example.com');
 void main() {
   test('sends the token and keeps it on success', () async {
     FlutterSecureStorage.setMockInitialValues({_tokenKey: 'abc'});
-    final auth = AuthService();
+    final auth = createAuthService();
     String? header;
     final client = AuthClient(auth, inner: MockClient((request) async {
       header = request.headers['Authorization'];
@@ -27,7 +28,7 @@ void main() {
   test('a 401 logs out, clears data and then notifies the router', () async {
     FlutterSecureStorage.setMockInitialValues({_tokenKey: 'expired'});
     final events = <String>[];
-    final auth = AuthService(onLogout: () async => events.add('cleared'))
+    final auth = createAuthService(onLogout: () async => events.add('cleared'))
       ..addListener(() => events.add('notified'));
     final client = AuthClient(
       auth,
@@ -43,7 +44,7 @@ void main() {
 
   test('a late 401 for an old token keeps the new session', () async {
     FlutterSecureStorage.setMockInitialValues({_tokenKey: 'old'});
-    final auth = AuthService();
+    final auth = createAuthService();
     final client = AuthClient(auth, inner: MockClient((_) async {
       // The user logs in again while the request is running
       FlutterSecureStorage.setMockInitialValues({_tokenKey: 'new'});

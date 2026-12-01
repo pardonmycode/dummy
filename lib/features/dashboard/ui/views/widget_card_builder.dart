@@ -6,8 +6,8 @@ import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider, widgetCacheDataProvider;
-import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show dashboardWidgetsProvider, widgetDataRepositoryProvider;
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/features/widgets/data/widget_data_repository_provider.dart';
 import 'package:widgetly/features/widgets/ui/base/widget_card.dart'
     show WidgetCard, showWidgetConfigDialog;
 

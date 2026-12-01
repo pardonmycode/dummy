@@ -5,10 +5,8 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show
-        dashboardWidgetsProvider,
-        isSyncingProvider;
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_ui_state.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 
 void showSyncOptions(

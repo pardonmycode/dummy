@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 

@@ -12,7 +12,7 @@ import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/features/auth/ui/login_page.dart';
 import 'package:widgetly/features/dashboard/domain/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/ui/views/dashboard_view.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 import 'package:widgetly/main.dart' show WidgetlyApp;
 
 const _email = 'e2e@example.com';

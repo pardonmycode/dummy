@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 
 void showWidgetCatalogSheet(BuildContext context, WidgetRef ref) {

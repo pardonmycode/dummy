@@ -7,7 +7,7 @@ import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 import 'package:widgetly/features/widgets/registry.dart';
-import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 
 
 class WidgetCatalogPage extends ConsumerStatefulWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show dashboardWidgetsProvider, widgetDataRepositoryProvider;
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/features/widgets/data/widget_data_repository_provider.dart';
 import 'package:widgetly/features/widgets/framework/widget_providers.dart';
 
 /// Memoized data provider — caches the Future per widget instance

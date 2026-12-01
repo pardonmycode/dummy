@@ -15,7 +15,8 @@ import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_card_builder.dart'
     show buildWidgetCard;
-import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/features/dashboard/application/dashboard_ui_state.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/pagination_provider.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
@@ -273,10 +274,10 @@ class DashboardView extends ConsumerWidget {
     return ReorderableListView(
       padding: const EdgeInsets.all(AppTheme.spacingSm),
       onReorderItem: (oldIndex, newIndex) {
-        final adjustedIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
+        // newIndex already accounts for the removed item
         ref
             .read(dashboardWidgetsProvider.notifier)
-            .moveWidget(oldIndex, adjustedIndex);
+            .moveWidget(oldIndex, newIndex);
       },
       children: widgets.map((instance) {
         final definition = registry.get(instance.widgetType);

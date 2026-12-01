@@ -10,8 +10,7 @@ import 'package:widgetly/core/routing/app_router.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_providers.dart'
     show widgetDataProvider;
-import 'package:widgetly/features/dashboard/ui/views/providers.dart'
-    show dashboardWidgetsProvider;
+import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 
 void main() {
   // Global Flutter error handler (widget build errors)

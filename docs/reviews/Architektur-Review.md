@@ -5,6 +5,14 @@
 **Fokus:** Nicht „Ist das ein Bug?", sondern: **Ist der Code so aufgebaut, dass er sich leicht ändern, testen und erweitern lässt?**
 **Ergänzt:** [Review5.md](Review5.md). Dort stehen Bugs und CI-Probleme, hier geht es um Struktur.
 
+
+> **Stand 2026-12-01:** Die Stufen 0–5 aus [Abschnitt 4](#4-umbau-in-sicheren-schritten) sind umgesetzt, die Stufen 6–11 noch offen. Die Befunde unten beschreiben den Stand **vor** dem Umbau. Die aktuelle Struktur steht in [CONVENTIONS.md](../CONVENTIONS.md#architecture).
+>
+> Abweichungen vom Plan:
+> - Die Katalog-Seite liegt in `features/dashboard/ui/`, weil sie Widgets zum Dashboard hinzufügt.
+> - Der Widget-Cache liegt in `core/storage/`, weil er beim Abmelden geleert wird und `core` keine Features kennen darf.
+> - Ein neues Widget braucht in der App drei Stellen statt zwei: ID, Widget-Ordner und Registry. Für echte Daten kommt das Backend dazu, für Tracker mit eigenen Einträgen auch `_trackerTypes`.
+
 ---
 
 ## Inhalt

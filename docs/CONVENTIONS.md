@@ -37,6 +37,39 @@ git config core.hooksPath   # must print: .githooks
 - Always use `package:widgetly/` imports (never relative)
 - Generated files in `lib/generated/` are excluded from analyzer
 
+## Architecture
+
+```text
+lib/
+  app/                 router (may know every feature)
+  core/                config, HTTP, login, storage, theme (knows no feature)
+  features/<feature>/
+    data/              repositories, storage, backend requests
+    application/       Riverpod notifiers and state
+    ui/                pages, sheets, dialogs
+  features/widgets/
+    core/              WidgetDefinition and other shared types
+    types/<widget>/    one folder per widget: UI, data model, sample data
+    registry.dart      the one list of all widgets
+```
+
+- Dependencies point down only: `ui` -> `application` -> `data` -> `core`.
+  `test/architecture_test.dart` checks the most important import rules.
+- Shared objects (config, HTTP client, cache, registry) are Riverpod providers,
+  not global variables. Settings come from `appConfigProvider`.
+
+### Add a widget
+
+1. Add its ID to `WidgetTypeIds`, also to `WidgetTypeIds.all`.
+2. Create `types/<widget>/` with a `WidgetDefinition`. `sampleData` is
+   required and uses the keys that the widget reads.
+3. Register it in `registry.dart`.
+
+`test/sample_data_test.dart` then renders it in every supported size.
+For real data, the backend must also support the ID
+(`backend/app/api/widgets.py`). A tracker that saves entries must also be added
+to `_trackerTypes` in `api_widget_data_repository.dart`.
+
 ## Environment Variables
 
 The app reads these at build time, not from the shell:

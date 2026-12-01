@@ -98,8 +98,9 @@ cd backend && pytest tests/
 
 ```
 lib/
-├── core/           # App-wide configuration, theme, routing, i18n
-├── features/       # Feature modules (dashboard, widgets)
+├── app/            # Router
+├── core/           # Configuration, login, HTTP, storage, theme
+├── features/       # Feature modules (auth, dashboard, settings, widgets)
 ├── generated/      # Generated localization files (do not edit)
 ├── l10n/           # ARB localization source files
 └── main.dart       # App entry point
@@ -131,7 +132,7 @@ The app reads its settings at build time, via `--dart-define=NAME=value`:
 
 - API spec: `backend/openapi.json`
 - Review history: `docs/reviews/`
-- Project structure: `docs/project-structure.md`
+- Architecture and how to add a widget: `docs/CONVENTIONS.md`
 
 ## License
 

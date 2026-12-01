@@ -20,6 +20,35 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'medications': [
+      {
+        'name': 'Vitamin D',
+        'dose': '1000 IE',
+        'time': '08:00',
+        'taken': true,
+        'type': 'supplement',
+      },
+      {
+        'name': 'Omega-3',
+        'dose': '1 Kapsel',
+        'time': '08:00',
+        'taken': true,
+        'type': 'supplement',
+      },
+      {
+        'name': 'Aspirin',
+        'dose': '100mg',
+        'time': '20:00',
+        'taken': false,
+      },
+    ],
+    'upcoming': [
+      {'name': 'Aspirin', 'time': 'in 2 Stunden'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.medication;
 
   @override

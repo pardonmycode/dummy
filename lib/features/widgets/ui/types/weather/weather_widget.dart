@@ -21,6 +21,33 @@ class WeatherWidget extends WidgetDefinition<WeatherData> {
   String get category => 'Umwelt';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'location': 'Berlin',
+    'temperature': 22,
+    'feelsLike': 23,
+    'condition': 'Sonnig',
+    'icon': 'sunny',
+    'humidity': 45,
+    'windSpeed': 12,
+    'hourly': [
+      {'time': 'Jetzt', 'temp': 22, 'icon': 'sunny'},
+      {'time': '14:00', 'temp': 24, 'icon': 'sunny'},
+      {'time': '15:00', 'temp': 23, 'icon': 'partly cloudy'},
+      {'time': '16:00', 'temp': 21, 'icon': 'rain'},
+      {'time': '17:00', 'temp': 20, 'icon': 'rain'},
+    ],
+    'daily': [
+      {'date': 'Mo', 'high': 24, 'low': 14, 'icon': 'sunny'},
+      {'date': 'Di', 'high': 22, 'low': 13, 'icon': 'rain'},
+      {'date': 'Mi', 'high': 25, 'low': 15, 'icon': 'sunny'},
+      {'date': 'Do', 'high': 23, 'low': 14, 'icon': 'cloudy'},
+      {'date': 'Fr', 'high': 26, 'low': 16, 'icon': 'sunny'},
+      {'date': 'Sa', 'high': 24, 'low': 15, 'icon': 'rain'},
+      {'date': 'So', 'high': 22, 'low': 13, 'icon': 'cloudy'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.wb_sunny_outlined;
 
   @override

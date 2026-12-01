@@ -20,6 +20,9 @@ class BodyFatTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {'current': 22.5, 'goal': 18.0, 'start': 25.0, 'trend': 'down'};
+
+  @override
   IconData get icon => Icons.fitness_center;
 
   @override

@@ -17,6 +17,9 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   final String valueKey;
   final double defaultGoal;
 
+  @override
+  final Map<String, dynamic> sampleData;
+
   MetricTrackerWidget({
     required this._id,
     required this._name,
@@ -27,6 +30,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     this.goalKey = 'goal',
     this.valueKey = 'value',
     this.defaultGoal = 100,
+    required this.sampleData,
   });
 
   @override
@@ -95,7 +99,14 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$value $_unit ${l10n.metricOf} ${goal.toInt()} $_unit', style: AppTheme.titleMedium),
+              Expanded(
+                child: Text(
+                  '$value $_unit ${l10n.metricOf} ${goal.toInt()} $_unit',
+                  style: AppTheme.titleMedium,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '${(progress * 100).toInt()}%',
                 style: AppTheme.labelMedium.copyWith(color: _color),

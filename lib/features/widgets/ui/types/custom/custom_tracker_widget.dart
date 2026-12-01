@@ -21,6 +21,18 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'name': 'Leseminuten',
+    'unit': 'min',
+    'goal': 60,
+    'current': 35,
+    'entries': [
+      {'name': 'Buch: Dune', 'amount': 20, 'time': '20:00'},
+      {'name': 'Zeitung lesen', 'amount': 15, 'time': '08:00'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.create_new_folder;
 
   @override

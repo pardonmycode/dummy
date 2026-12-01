@@ -48,34 +48,6 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
     return widgets;
   }
 
-  Map<String, dynamic> _getMockData(String widgetId) {
-    if (widgetId == 'weather') {
-      return {
-        'schemaVersion': 1,
-        'data': {
-          'location': 'Berlin',
-          'current': {'temperature': 22, 'condition': 'Sonnig'},
-          'hourly': [
-            {'time': 'Jetzt', 'temp': 22, 'condition': 'Sonnig'},
-            {'time': '14:00', 'temp': 24, 'condition': 'Sonnig'},
-          ],
-        },
-        'sources': ['OpenWeatherMap API'],
-        'generatedAt': DateTime.now().toIso8601String(),
-      };
-    }
-    // Generic mock data for tracker widgets
-    return {
-      'schemaVersion': 1,
-      'data': {
-        'goal': 100,
-        'consumed': 42,
-      },
-      'sources': ['Lokale Einträge'],
-      'generatedAt': DateTime.now().toIso8601String(),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final widgets = filteredWidgets;
@@ -220,12 +192,14 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
   }
 
   void _showPreview(BuildContext context, WidgetDefinition<dynamic> widget) {
-    final mockData = _getMockData(widget.id);
-    final widgetData = WidgetData.fromJson(mockData);
+    final widgetData = WidgetData(
+      data: widget.sampleData,
+      generatedAt: DateTime.now(),
+    );
 
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Text(widget.name),
           content: SizedBox(
@@ -238,7 +212,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: widget.buildView(
+                child: widget.buildViewFromData(
                   context,
                   widgetData,
                   WidgetDataState.ready,
@@ -249,7 +223,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: Text(context.l10n.close),
             ),
             ElevatedButton.icon(
@@ -257,8 +231,9 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
                 ref
                     .read(dashboardWidgetsProvider.notifier)
                     .addWidget(widget.id);
-                Navigator.pop(context);
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
+                // Opened directly by URL, there is no page to go back to
+                if (Navigator.canPop(context)) Navigator.pop(context);
               },
               icon: const Icon(Icons.add),
               label: Text(context.l10n.add),

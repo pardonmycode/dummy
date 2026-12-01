@@ -22,6 +22,24 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Briefing';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'summary':
+        'Heute ist ein guter Tag für deine Fitness-Ziele. Du hast 2 wichtige Termine und das Wetter ist ideal für deinen geplanten Lauf.',
+    'weather': 'Sonnig, 22°C. Perfekt für Outdoor-Aktivitäten.',
+    'appointments': [
+      {'title': '10:00 - Meeting mit Team'},
+      {'title': '14:00 - Zahnarzt'},
+    ],
+    'tasks': [
+      {'title': 'Einkaufen für die Woche'},
+      {'title': 'Projektbericht fertigstellen'},
+    ],
+    'news': [
+      {'headline': 'Deine Lieblingsband gibt Konzert in Berlin'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.wb_sunny;
 
   @override

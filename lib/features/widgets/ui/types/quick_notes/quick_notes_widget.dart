@@ -20,6 +20,27 @@ class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Produktivität';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'notes': [
+      {
+        'content': 'Einkaufsliste: Milch, Brot, Eier',
+        'type': 'text',
+        'tags': ['einkaufen'],
+      },
+      {
+        'content': 'Meeting-Notes: Deadline verschoben auf Freitag',
+        'type': 'text',
+        'tags': ['arbeit'],
+      },
+      {
+        'content': 'Gespräch mit Dr. Schmidt',
+        'type': 'voice',
+        'timestamp': '10:30',
+      },
+    ],
+  };
+
+  @override
   IconData get icon => Icons.sticky_note_2;
 
   @override

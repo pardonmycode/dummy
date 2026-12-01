@@ -80,6 +80,10 @@ abstract class WidgetDefinition<T> {
   /// Returns a list of config field definitions.
   List<WidgetConfigField> get configFields => [];
 
+  /// Example data in the same format as the backend's `data` object.
+  /// Used without a backend, in the catalog preview and in tests.
+  Map<String, dynamic> get sampleData;
+
   /// Parse raw WidgetData into the typed data model [T].
   T parseData(WidgetData? data);
 

@@ -20,6 +20,18 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'total': 315,
+    'goal': 480,
+    'apps': [
+      {'name': 'WhatsApp', 'minutes': 45},
+      {'name': 'Instagram', 'minutes': 90},
+      {'name': 'YouTube', 'minutes': 120},
+      {'name': 'Browser', 'minutes': 60},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.screen_lock_portrait;
 
   @override

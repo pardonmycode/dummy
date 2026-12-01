@@ -21,6 +21,14 @@ class StepsTrackerWidget extends WidgetDefinition<StepsData> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'goal': 10000,
+    'steps': 6847,
+    'distanceKm': 4.8,
+    'calories': 312,
+  };
+
+  @override
   IconData get icon => Icons.directions_walk;
 
   @override

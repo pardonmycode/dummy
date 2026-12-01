@@ -20,6 +20,13 @@ class MoodTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'mood': 4,
+    'note': 'Fühle mich gut nach dem Training',
+    'week': [3, 4, 5, 4, 3, 4, 4],
+  };
+
+  @override
   IconData get icon => Icons.sentiment_satisfied;
 
   @override

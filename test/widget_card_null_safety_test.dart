@@ -23,6 +23,9 @@ class TestWidgetDefinition extends WidgetDefinition<dynamic> {
   Color get color => Colors.blue;
 
   @override
+  Map<String, dynamic> get sampleData => const {};
+
+  @override
   dynamic parseData(WidgetData? data) => data?.data ?? {};
 
   @override

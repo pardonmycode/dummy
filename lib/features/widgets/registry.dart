@@ -19,13 +19,13 @@ import 'package:widgetly/features/widgets/ui/types/calendar/calendar_widget.dart
 import 'package:widgetly/features/widgets/ui/types/quick_notes/quick_notes_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/distance/distance_tracker_widget.dart';
 import 'package:widgetly/features/widgets/ui/types/custom/custom_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
+import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_trackers.dart';
 import 'package:widgetly/features/widgets/ui/types/metric_tracker/metric_tracker_widget.dart';
 
 /// The one list of all widget types. The dashboard, the "add widget" sheet and
 /// the catalog page all read it. To add a widget type, register it here.
 final widgetRegistryProvider = Provider<WidgetRegistry>((ref) {
-  return WidgetRegistry()
+  final registry = WidgetRegistry()
     ..register(WeatherWidget())
     ..register(PartiesWidget())
     ..register(StepsTrackerWidget())
@@ -53,13 +53,17 @@ final widgetRegistryProvider = Provider<WidgetRegistry>((ref) {
       goalKey: 'goal',
       valueKey: 'minutes',
       defaultGoal: 60,
-    ))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.protein, unit: 'g', defaultGoalKey: 'goal', defaultGoal: 150))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.carbs, unit: 'g', defaultGoalKey: 'goal', defaultGoal: 250))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.fat, unit: 'g', defaultGoalKey: 'goal', defaultGoal: 70))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.calories, unit: 'kcal', defaultGoalKey: 'goal', defaultGoal: 2000))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.fiber, unit: 'g', defaultGoalKey: 'goal', defaultGoal: 30))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.sugar, unit: 'g', defaultGoalKey: 'goal', defaultGoal: 50))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.caffeine, unit: 'mg', defaultGoalKey: 'goal', defaultGoal: 400))
-    ..register(NutrientTrackerWidget(nutrient: Nutrients.water, unit: 'ml', defaultGoalKey: 'goal', defaultGoal: 2000));
+      sampleData: const {
+        'goal': 60,
+        'minutes': 35,
+        'activities': [
+          {'name': 'Laufen', 'minutes': 20, 'time': '07:30'},
+          {'name': 'Treppensteigen', 'minutes': 5, 'time': '09:00'},
+          {'name': 'Radfahren', 'minutes': 10, 'time': '17:00'},
+        ],
+      },
+    ));
+
+  nutrientTrackers.forEach(registry.register);
+  return registry;
 });

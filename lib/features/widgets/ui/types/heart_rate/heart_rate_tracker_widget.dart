@@ -20,6 +20,9 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {'current': 72, 'resting': 62, 'max': 145, 'trend': 'down'};
+
+  @override
   IconData get icon => Icons.favorite;
 
   @override
@@ -59,13 +62,16 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
-                  Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
+                    Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -87,7 +93,9 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(l10n.heartRateMax, style: AppTheme.bodySmall),
+                  Expanded(
+                    child: Text(l10n.heartRateMax, style: AppTheme.bodySmall),
+                  ),
                   Text('$max ${l10n.heartRateBpm}', style: AppTheme.bodyMedium),
                 ],
               ),

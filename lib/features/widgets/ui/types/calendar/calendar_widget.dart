@@ -20,6 +20,29 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Produktivität';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'today': 'Mittwoch, 25. November',
+    'events': [
+      {
+        'title': 'Team Meeting',
+        'start': '09:00',
+        'end': '10:00',
+        'location': 'Konferenzraum',
+      },
+      {
+        'title': 'Mittagessen mit Kunden',
+        'start': '12:30',
+        'end': '13:30',
+      },
+      {'title': 'Projekt Review', 'start': '15:00', 'end': '16:00'},
+    ],
+    'freeSlots': [
+      {'start': '10:00', 'end': '12:30'},
+      {'start': '16:30', 'end': '18:00'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.calendar_today;
 
   @override

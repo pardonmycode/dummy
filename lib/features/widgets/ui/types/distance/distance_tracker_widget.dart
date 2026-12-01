@@ -20,6 +20,17 @@ class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'goal': 10000,
+    'distance': 6500,
+    'activities': [
+      {'name': 'Laufen', 'distance': 3000, 'time': '07:30'},
+      {'name': 'Zu Fuß gehen', 'distance': 2000, 'time': '12:00'},
+      {'name': 'Radfahren', 'distance': 1500, 'time': '17:00'},
+    ],
+  };
+
+  @override
   IconData get icon => Icons.directions_run;
 
   @override

@@ -20,6 +20,9 @@ class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {'goal': 8, 'slept': 7.5, 'quality': 8};
+
+  @override
   IconData get icon => Icons.bedtime;
 
   @override

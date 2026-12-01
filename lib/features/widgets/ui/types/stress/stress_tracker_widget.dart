@@ -20,6 +20,13 @@ class StressTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'level': 45,
+    'trend': 'down',
+    'advice': 'Tiefenatmung kann helfen, den Stress zu reduzieren.',
+  };
+
+  @override
   IconData get icon => Icons.heart_broken;
 
   @override

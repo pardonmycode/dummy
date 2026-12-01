@@ -27,6 +27,36 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
   String get category => 'Events';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'events': [
+      {
+        'name': 'Techno Night',
+        'venue': 'Berghain',
+        'time': '22:00',
+        'genre': 'club',
+        'lat': 52.5233,
+        'lng': 13.4147,
+      },
+      {
+        'name': 'Live Musik: Indie Band',
+        'venue': 'Kesselhaus',
+        'time': '20:00',
+        'genre': 'concert',
+        'lat': 52.4965,
+        'lng': 13.4251,
+      },
+      {
+        'name': 'Sommerfest',
+        'venue': 'Tempelhofer Feld',
+        'time': '18:00',
+        'genre': 'open air',
+        'lat': 52.4707,
+        'lng': 13.4075,
+      },
+    ],
+  };
+
+  @override
   IconData get icon => Icons.celebration_outlined;
 
   @override

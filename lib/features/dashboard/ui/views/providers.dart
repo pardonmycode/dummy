@@ -10,6 +10,7 @@ import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_instance.dart';
 import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
 import 'package:widgetly/features/widgets/framework/widget_data_repository.dart';
+import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/api_widget_data_repository.dart';
 import 'package:widgetly/core/config/app_config.dart';
@@ -76,7 +77,7 @@ final widgetDataRepositoryProvider = Provider<WidgetDataRepository>((ref) {
     );
   }
   debugPrint('[Provider] Using Mock data source');
-  return MockWidgetDataProvider();
+  return MockWidgetDataProvider(ref.watch(widgetRegistryProvider));
 });
 
 // P3: Migrated from StateNotifier to AsyncNotifier

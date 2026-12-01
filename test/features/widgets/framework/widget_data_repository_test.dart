@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:widgetly/features/widgets/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,7 +17,9 @@ void main() {
 
   group('WidgetDataRepository interface', () {
     test('MockWidgetDataProvider implements WidgetDataRepository', () {
-      final repo = MockWidgetDataProvider();
+      final repo = MockWidgetDataProvider(
+      ProviderContainer().read(widgetRegistryProvider),
+    );
       expect(repo, isA<WidgetDataRepository>());
     });
 
@@ -29,14 +33,18 @@ void main() {
     });
 
     test('MockWidgetDataProvider can provide data', () async {
-      final repo = MockWidgetDataProvider();
+      final repo = MockWidgetDataProvider(
+      ProviderContainer().read(widgetRegistryProvider),
+    );
       final data = await repo.getData('weather', {});
       expect(data, isNotNull);
       expect(data['data'], isNotNull);
     });
 
     test('MockWidgetDataProvider supports refresh', () async {
-      final repo = MockWidgetDataProvider();
+      final repo = MockWidgetDataProvider(
+      ProviderContainer().read(widgetRegistryProvider),
+    );
       await repo.getData('weather', {});
       final data2 = await repo.refresh('weather', {});
       expect(data2, isNotNull);

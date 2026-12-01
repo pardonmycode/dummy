@@ -6,6 +6,9 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
 
+/// An example entry for today. [time] is `HH:mm`.
+typedef SampleMeal = ({String time, String name, num value});
+
 /// Generic nutrient/metric tracker widget that can be configured
 /// for any tracker type (protein, carbs, calories, water, etc.).
 class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
@@ -14,6 +17,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   final String defaultGoalKey;
   final String entryKey;
   final double defaultGoal;
+  final List<SampleMeal> sampleMeals;
 
   NutrientTrackerWidget({
     required this.nutrient,
@@ -21,6 +25,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     required this.defaultGoalKey,
     this.entryKey = 'entries',
     this.defaultGoal = 150,
+    this.sampleMeals = const [],
   });
 
   @override
@@ -34,6 +39,22 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
   @override
   String get category => 'Gesundheit';
+
+  /// The entries are dated today, because the widget shows today's total.
+  @override
+  Map<String, dynamic> get sampleData {
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    return {
+      entryKey: [
+        for (final meal in sampleMeals)
+          {'value': meal.value, 'timestamp': '${today}T${meal.time}:00'},
+      ],
+      'meals': [
+        for (final meal in sampleMeals)
+          {'name': meal.name, nutrient: meal.value, 'time': meal.time},
+      ],
+    };
+  }
 
   @override
   IconData get icon => Icons.fitness_center;

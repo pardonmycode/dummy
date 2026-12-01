@@ -232,7 +232,9 @@ void main() {
   });
 
   test('Mock data provider returns correct data for new widgets', () async {
-    final provider = MockWidgetDataProvider();
+    final provider = MockWidgetDataProvider(
+      ProviderContainer().read(widgetRegistryProvider),
+    );
 
     final sleepData = await provider.getData('sleep_tracker', {});
     expect(sleepData['data']['goal'], 8);

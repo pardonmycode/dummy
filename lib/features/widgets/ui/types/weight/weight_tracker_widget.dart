@@ -21,6 +21,15 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Gesundheit';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'current': 82.5,
+    'goal': 75.0,
+    'start': 85.0,
+    'trend': 'down',
+    'lastChange': '-0.5 kg letzte Woche',
+  };
+
+  @override
   IconData get icon => Icons.scale;
 
   @override

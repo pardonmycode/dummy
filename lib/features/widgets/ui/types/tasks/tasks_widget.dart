@@ -20,6 +20,25 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
   String get category => 'Produktivität';
 
   @override
+  Map<String, dynamic> get sampleData => const {
+    'tasks': [
+      {
+        'title': 'Einkaufen für die Woche',
+        'time': '10:00',
+        'priority': 'high',
+      },
+      {
+        'title': 'Projektbericht fertigstellen',
+        'time': '12:00',
+        'priority': 'high',
+      },
+      {'title': 'E-Mails beantworten', 'time': '14:00'},
+      {'title': 'Abendessen vorbereiten', 'time': '18:00'},
+    ],
+    'completed': 2,
+  };
+
+  @override
   IconData get icon => Icons.checklist;
 
   @override

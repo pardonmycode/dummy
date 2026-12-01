@@ -6,28 +6,9 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';
-import 'package:widgetly/features/widgets/framework/widget_type_ids.dart';
+import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
-import 'package:widgetly/features/widgets/ui/types/weather/weather_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/sleep/sleep_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/weight/weight_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/briefing/tagesbriefing_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/body_fat/body_fat_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/heart_rate/heart_rate_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/mood/mood_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/tasks/tasks_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/stress/stress_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/screen_time/screen_time_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/medications/medications_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/calendar/calendar_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/quick_notes/quick_notes_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/active_minutes/active_minutes_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/distance/distance_tracker_widget.dart';
-import 'package:widgetly/features/widgets/ui/types/custom/custom_tracker_widget.dart';
 
-import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
 
 class WidgetCatalogPage extends ConsumerStatefulWidget {
   const WidgetCatalogPage({super.key});
@@ -40,80 +21,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
   String _searchQuery = '';
   String? _selectedCategory;
 
-  late WidgetRegistry registry;
-
-  @override
-  void initState() {
-    super.initState();
-    registry = WidgetRegistry()
-      ..register(WeatherWidget())
-      ..register(PartiesWidget())
-      ..register(StepsTrackerWidget())
-      ..register(SleepTrackerWidget())
-      ..register(WeightTrackerWidget())
-      ..register(TagesbriefingWidget())
-      ..register(BodyFatTrackerWidget())
-      ..register(HeartRateTrackerWidget())
-      ..register(MoodTrackerWidget())
-      ..register(TasksWidget())
-      ..register(StressTrackerWidget())
-      ..register(ScreenTimeTrackerWidget())
-      ..register(MedicationsTrackerWidget())
-      ..register(CalendarWidget())
-      ..register(QuickNotesWidget())
-      ..register(ActiveMinutesTrackerWidget())
-      ..register(DistanceTrackerWidget())
-      ..register(CustomTrackerWidget())
-      // Nutrient trackers use generic NutrientTrackerWidget
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.protein,
-        unit: 'g',
-        defaultGoalKey: 'goal',
-        defaultGoal: 150,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.carbs,
-        unit: 'g',
-        defaultGoalKey: 'goal',
-        defaultGoal: 250,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.fat,
-        unit: 'g',
-        defaultGoalKey: 'goal',
-        defaultGoal: 70,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.calories,
-        unit: 'kcal',
-        defaultGoalKey: 'goal',
-        defaultGoal: 2000,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.fiber,
-        unit: 'g',
-        defaultGoalKey: 'goal',
-        defaultGoal: 30,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.sugar,
-        unit: 'g',
-        defaultGoalKey: 'goal',
-        defaultGoal: 50,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.caffeine,
-        unit: 'mg',
-        defaultGoalKey: 'goal',
-        defaultGoal: 400,
-      ))
-      ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.water,
-        unit: 'ml',
-        defaultGoalKey: 'goal',
-        defaultGoal: 2000,
-      ));
-  }
+  WidgetRegistry get registry => ref.read(widgetRegistryProvider);
 
   List<String> get categories {
     final cats = registry.getCategories();

@@ -16,6 +16,7 @@ import 'package:widgetly/features/widgets/framework/widget_registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/widget_card_builder.dart'
     show buildWidgetCard;
 import 'package:widgetly/features/dashboard/ui/views/providers.dart';
+import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/dashboard/ui/views/pagination_provider.dart';
 import 'package:widgetly/features/dashboard/ui/views/share_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/views/import_layout_dialog.dart';

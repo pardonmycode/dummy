@@ -164,7 +164,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemBuilder: (context, index) {
                 final activity = activities[index];
                 final actName = activity['name'] ?? l10n.activityName;
-                final actValue = (activity['value'] as num?)?.toDouble() ?? 0.0;
+                final actValue = (activity[valueKey] as num?)?.toDouble() ?? 0.0;
                 final time = activity['time'] ?? '';
 
                 return Padding(

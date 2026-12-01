@@ -15,8 +15,6 @@ import 'package:widgetly/features/widgets/framework/api_widget_data_repository.d
 import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/services/auth_client.dart';
 
-export 'widget_catalog.dart' show widgetRegistryProvider;
-
 // Singleton Uuid instance
 const _uuid = Uuid();
 

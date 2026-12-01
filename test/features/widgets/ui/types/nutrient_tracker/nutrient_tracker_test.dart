@@ -6,7 +6,7 @@ void main() {
   group('NutrientTrackerWidget', () {
     test('can be instantiated with different nutrients', () {
       final protein = NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.protein,
+        nutrient: Nutrients.protein,
         unit: 'g',
         defaultGoalKey: 'goal',
       );
@@ -14,7 +14,7 @@ void main() {
       expect(protein.id, WidgetTypeIds.proteinTracker);
 
       final carbs = NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.carbs,
+        nutrient: Nutrients.carbs,
         unit: 'g',
         defaultGoalKey: 'goal',
       );
@@ -22,7 +22,7 @@ void main() {
       expect(carbs.id, WidgetTypeIds.carbsTracker);
 
       final calories = NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.calories,
+        nutrient: Nutrients.calories,
         unit: 'kcal',
         defaultGoalKey: 'goal',
         defaultGoal: 2000,

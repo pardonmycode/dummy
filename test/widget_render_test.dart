@@ -16,8 +16,7 @@ import 'package:widgetly/features/widgets/ui/types/steps/steps_tracker_widget.da
 import 'package:widgetly/features/widgets/ui/types/parties/parties_widget.dart';
 import 'package:widgetly/features/widgets/parties/providers.dart';
 import 'package:widgetly/features/widgets/ui/types/nutrient_tracker/nutrient_tracker_widget.dart';
-import 'package:widgetly/features/dashboard/ui/views/widget_catalog.dart'
-    show widgetRegistryProvider;
+import 'package:widgetly/features/widgets/registry.dart';
 
 /// Mock tile provider that returns transparent tiles without network calls.
 class MockTileProvider extends TileProvider {
@@ -150,7 +149,7 @@ void main() {
   testWidgets('Protein widget renders at medium size', (tester) async {
     final registry = WidgetRegistry()
       ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.protein,
+        nutrient: Nutrients.protein,
         unit: 'g',
         defaultGoalKey: 'goal',
         defaultGoal: 150,
@@ -271,7 +270,7 @@ void main() {
   testWidgets('Water widget renders at medium size', (tester) async {
     final registry = WidgetRegistry()
       ..register(NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.water,
+        nutrient: Nutrients.water,
         unit: 'ml',
         defaultGoalKey: 'goal',
         defaultGoal: 2000,

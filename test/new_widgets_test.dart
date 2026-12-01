@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/generated/app_localizations.dart';
-import "package:widgetly/features/dashboard/ui/views/providers.dart";
+import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/widgets/framework/mock_widget_data_provider.dart';
 import 'package:widgetly/features/widgets/framework/widget_definition.dart';
 import 'package:widgetly/features/widgets/framework/widget_data.dart';

@@ -33,16 +33,6 @@ class WidgetTypeIds {
   static const String activeMinutesTracker = 'active_minutes_tracker';
   static const String distanceTracker = 'distance_tracker';
 
-  // Nutrition (base names for NutrientTrackerWidget)
-  static const String protein = 'protein';
-  static const String carbs = 'carbs';
-  static const String fat = 'fat';
-  static const String calories = 'calories';
-  static const String fiber = 'fiber';
-  static const String sugar = 'sugar';
-  static const String caffeine = 'caffeine';
-  static const String water = 'water';
-
   // Nutrition widget type IDs (derived from nutrient names)
   static const String proteinTracker = 'protein_tracker';
   static const String carbsTracker = 'carbs_tracker';
@@ -68,4 +58,34 @@ class WidgetTypeIds {
   static const String briefing = 'tagesbriefing';
 
   static const String customTracker = 'custom_tracker';
+
+  /// Every widget type. A test checks that it matches the registry.
+  static const List<String> all = [
+    weather,
+    stepsTracker,
+    sleepTracker,
+    weightTracker,
+    bodyFatTracker,
+    heartRateTracker,
+    activeMinutesTracker,
+    distanceTracker,
+    proteinTracker,
+    carbsTracker,
+    fatTracker,
+    caloriesTracker,
+    fiberTracker,
+    sugarTracker,
+    caffeineTracker,
+    waterTracker,
+    tasks,
+    calendar,
+    quickNotes,
+    parties,
+    moodTracker,
+    stressTracker,
+    screenTimeTracker,
+    medicationsTracker,
+    briefing,
+    customTracker,
+  ];
 }

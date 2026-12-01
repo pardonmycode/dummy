@@ -24,7 +24,7 @@ void main() {
 
     test('Protein tracker widget has correct properties', () {
       final protein = NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.protein,
+        nutrient: Nutrients.protein,
         unit: 'g',
         defaultGoalKey: 'goal',
         defaultGoal: 150,
@@ -236,7 +236,7 @@ void main() {
 
     testWidgets('Protein tracker handles missing goal', (tester) async {
       final protein = NutrientTrackerWidget(
-        nutrient: WidgetTypeIds.protein,
+        nutrient: Nutrients.protein,
         unit: 'g',
         defaultGoalKey: 'goal',
         defaultGoal: 150,

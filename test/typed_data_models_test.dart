@@ -4,9 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetly/core/models/tracker_base.dart';
 import 'package:widgetly/features/widgets/weather/data/weather_data.dart';
 import 'package:widgetly/features/widgets/steps/data/steps_data.dart';
-import 'package:widgetly/features/widgets/protein/data/protein_data.dart';
 import 'package:widgetly/features/widgets/parties/data/party_event.dart';
-import 'package:widgetly/features/widgets/water/data/water_data.dart';
 
 void main() {
   group('Typed data models - JSON roundtrip', () {
@@ -55,26 +53,6 @@ void main() {
       expect(restored.streak, 3);
     });
 
-    test('ProteinData roundtrip via jsonEncode/Decode', () {
-      const data = ProteinData(
-        consumed: 120,
-        goal: 150,
-        meals: [
-          ProteinMeal(name: 'Eier', protein: 30, time: '08:00'),
-          ProteinMeal(name: 'Hähnchen', protein: 45, time: '12:30'),
-        ],
-      );
-
-      final jsonStr = jsonEncode(data.toJson());
-      final json = jsonDecode(jsonStr) as Map<String, dynamic>;
-      final restored = ProteinData.fromJson(json);
-
-      expect(restored.consumed, 120);
-      expect(restored.meals.length, 2);
-      expect(restored.meals[0].name, 'Eier');
-      expect(restored.meals[1].protein, 45);
-    });
-
     test('PartiesData roundtrip via jsonEncode/Decode', () {
       const data = PartiesData(
         events: [
@@ -97,26 +75,6 @@ void main() {
       expect(restored.events[0].name, 'Club Night');
       expect(restored.events[0].lat, 52.51);
       expect(restored.events[0].genre, 'club');
-    });
-
-    test('WaterData roundtrip via jsonEncode/Decode', () {
-      final entry = WaterEntry(
-        amountMl: 250,
-        timestamp: DateTime(2026, 11, 27, 10, 0),
-      );
-      final data = WaterData(
-        consumed: 1250,
-        goal: 2000,
-        entries: [entry],
-      );
-
-      final jsonStr = jsonEncode(data.toJson());
-      final json = jsonDecode(jsonStr) as Map<String, dynamic>;
-      final restored = WaterData.fromJson(json);
-
-      expect(restored.consumed, 1250);
-      expect(restored.entries.length, 1);
-      expect(restored.entries[0].amountMl, 250);
     });
 
     test('TrackerBase methods via extension', () {

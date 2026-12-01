@@ -113,6 +113,3 @@ class WidgetLocalCache {
     return '$_timestampPrefix$widgetType:$instanceId';
   }
 }
-
-/// Singleton instance of the local cache.
-final widgetLocalCache = WidgetLocalCache();

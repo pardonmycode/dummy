@@ -41,6 +41,9 @@ git config core.hooksPath   # must print: .githooks
 - Freezed for immutable data classes
 - Always use `package:widgetly/` imports (never relative)
 - Generated files in `lib/generated/` are excluded from analyzer
+- Data on the device that belongs to one user is stored per user
+  (`DashboardOwner.keyFor`), or deleted at logout like the widget cache. The
+  next user on the same device must not see it or sync it into their account.
 
 ## Architecture
 

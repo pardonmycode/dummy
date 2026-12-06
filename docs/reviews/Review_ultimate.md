@@ -12,16 +12,16 @@ All findings were checked again against the current code: branch `review-fixes`,
 
 **How it was verified (locally, the same steps as CI):**
 
-- `pytest`: 209 passed on SQLite and 209 on Postgres 17.
+- `pytest`: 212 passed on SQLite and 212 on Postgres 17.
 - Flutter 3.50.2, as in CI; the golden images on Linux (Docker):
   - `flutter analyze`: 0 issues.
-  - `flutter test`: 362 passed; the 146 golden tests run on Linux only.
+  - `flutter test`: 371 passed; the 146 golden tests run on Linux only.
   - Coverage of the critical packages is 85%; the CI minimum is 60%.
   - `build_runner` produces no changes.
-- `tool/run_e2e.sh` (real app against real backend: login, token refresh, per-widget sync between two devices, logout, account deletion) and `flutter build web --release`: both pass.
+- `tool/run_e2e.sh` (real app against real backend: login, token refresh, per-widget sync between two devices, logout, a second user on the same device, account deletion) and `flutter build web --release`: both pass.
 - I also ran some of the new tests against broken code (no link filter, no event check, no shared refresh, no text cap), and they failed as expected.
 
-**Still to do:** run CI after a push, test on a real device, and decide 3.5 (whether similar trackers should look the same).
+**Still to do:** run CI after the next push, test on a real device, and decide 3.5 (whether similar trackers should look the same).
 
 | ID | Status | What was done / what is open |
 |---|---|---|
@@ -35,7 +35,7 @@ All findings were checked again against the current code: branch `review-fixes`,
 | H4 | Fixed now | Refresh, scheduler and SSE store only `ok` results. Errors keep the last valid data. |
 | H5 | Fixed on `main` | `USE_API` flag, login page and token in secure storage. An API data source exists, and weather comes from Open-Meteo with the correct source label. |
 | H6 | Fixed on `main` | Route order; `{dashboard_id:int}`. |
-| H7 | Fixed | **On `main`:** `SlowAPIMiddleware` and the login limiter. **Now:** the `RATE_LIMIT` environment variable is read. **Open:** limit by user ID when logged in (today it limits by IP). |
+| H7 | Fixed now | **On `main`:** `SlowAPIMiddleware` and the login limiter. **Now:** the `RATE_LIMIT` environment variable is read. Logged-in requests count per user ID (from the access token), all others per IP address. Login stays at 5 per minute per IP. |
 | H8 | Fixed now | Another user's job returns 404. Job submission checks the widget type. Finished jobs are deleted after one hour. |
 | H9 | Fixed now | **On `main`:** production requires `SECRET_KEY`. **Now:** cache, budget, traces, jobs and schedules live in the database (Postgres in production). Jobs and schedules are claimed with conditional updates, so several instances do not run them twice, and a restart loses nothing. |
 | H10 | Fixed now | AI results are stored per user, widget type and location. Data, stream, refresh, schedules and jobs pass the location on. |
@@ -66,6 +66,8 @@ All findings were checked again against the current code: branch `review-fixes`,
 | L8 | Fixed on `main` | The tests use a temporary database (`conftest.py`). |
 | L9 | Fixed | The 8 old review files are deleted; only this one is left. |
 | L10 | Not checked again | The tracker layout has changed since. Small tiles are now tested at their real size (261 px). |
+
+**Found while fixing:** after a logout, or when the backend ended the session, the next user on the same device saw the previous user's dashboard, and the next sync would have put it into their account. Fixed now: the dashboard and its sync data are stored per user on the device. The previous user gets theirs back at the next login, including changes that were not synced yet.
 
 **Cannot be fixed in code:**
 

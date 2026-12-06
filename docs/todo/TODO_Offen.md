@@ -1,13 +1,13 @@
 # TODO: Was nach dem Review noch offen ist
 
-**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `142a861`).
+**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `b392685`).
 
 Diese Liste sammelt alles, was nach dem Review noch zu tun ist, zusammen mit den Entscheidungen vom 06.12.2026. Die Herkunft jedes Punkts steht in Klammern: Befunde wie H9 oder M3 aus [Review_ultimate.md](../reviews/Review_ultimate.md), Nummern wie 3.2 aus der Flutter-Review (früher `docs/todo/TODO_Review.md`, steht in der Git-Historie).
 
 - `[x]` heißt: erledigt, mit Test, alle Prüfungen lokal grün.
 - `[ ]` heißt: offen.
 
-Alles hier ist auf `review-fixes` umgesetzt, aber noch nicht committet. Offen sind nur noch 3.5 (braucht eine Design-Entscheidung), der Cloud-KMS und Abschnitt L.
+Alles hier ist auf `review-fixes` umgesetzt. Offen sind nur noch 3.5 (braucht eine Design-Entscheidung), der Cloud-KMS und Abschnitt L.
 
 ---
 
@@ -66,7 +66,7 @@ Hauptschlüssel (ENCRYPTION_KEYS jetzt, Cloud-KMS später)
 - [x] **Doku** im README: Schlüssel erzeugen, rotieren, Backup.
 - [ ] **Später, wenn das Hosting feststeht:** einen `MasterKeyProvider` für einen Cloud-KMS bauen (AWS KMS, Google Cloud KMS oder Azure Key Vault, EU-Region). Die gespeicherten Daten bleiben dabei unverändert.
 
-## D. Login mit Refresh-Tokens (L3)
+## D. Login, Sitzungen und Rate-Limit (L3, H7)
 
 Ziel: Kurze Zugangs-Tokens, und eine gestohlene Sitzung lässt sich beenden.
 
@@ -80,6 +80,19 @@ Ziel: Kurze Zugangs-Tokens, und eine gestohlene Sitzung lässt sich beenden.
   - Eine Minute vor Ablauf oder bei einem 401 einmal erneuern und die Anfrage wiederholen. Parallele Anfragen teilen sich eine Erneuerung. Lehnt das Backend ab, wird abgemeldet; offline bleibt die Sitzung.
   - Logout meldet die Sitzung auch beim Backend ab (geht auch offline).
 - [x] **Tests:** Backend (`test_refresh_tokens.py`: Rotation, Wiederverwendung, Rennen, Logout, Logout überall, Wartung), Flutter (`auth_client_test.dart`: genau eine Erneuerung, parallel, abgelehnt, offline, vor Ablauf), E2E (abgelehnter Access-Token wird erneuert, Logout macht das Refresh-Token ungültig).
+- [x] **Dashboard pro Nutzer auf dem Gerät** (nach dem Review gefunden). Bisher sah der nächste Nutzer nach einem Logout oder einer erzwungenen Abmeldung das Dashboard seines Vorgängers, und der nächste Sync hätte es in sein Konto übernommen.
+  - Dashboard und Sync-Daten liegen jetzt pro Nutzer (`dashboard_widgets.user.<id>`, die ID kommt aus dem Access-Token; [dashboard_owner.dart](../../lib/features/dashboard/data/dashboard_owner.dart)). Nach jedem Login und Logout lädt das Dashboard neu.
+  - Beim Logout wird nichts gelöscht: Der Vorgänger bekommt beim nächsten Login sein Dashboard zurück, auch Änderungen, die noch nicht synchronisiert waren. Das zählt vor allem bei der erzwungenen Abmeldung.
+  - Das Dashboard aus der Zeit vor dem Update übernimmt nur, wer beim Update angemeldet war (die Sitzung kommt beim Start aus dem Secure Storage). Wer damals abgemeldet war, bekommt sein altes Layout nur über den Sync zurück.
+  - „Konto löschen“ entfernt nur das eigene Dashboard. Ohne Backend (`USE_API=false`) bleibt alles wie bisher.
+  - Eine Sync-Antwort, die erst nach einem Nutzerwechsel ankommt, wird verworfen. Änderungen, während das Dashboard lädt, werden ignoriert, statt das gespeicherte zu überschreiben.
+  - Bleibt bewusst so: Das Dashboard eines abgemeldeten Nutzers bleibt in den SharedPreferences des Geräts, bis er sein Konto löscht. Gezeigt wird es niemandem.
+  - Tests: `dashboard_owner_test.dart` (Nutzerwechsel, Altdaten, späte Sync-Antwort, Änderung beim Laden), `dashboard_notifier_test.dart` (überholter Ladevorgang), `delete_account_test.dart`; E2E: Nach einer erzwungenen Abmeldung registriert sich ein zweiter Nutzer, sieht und synchronisiert nichts vom ersten, löscht sein Konto, und das Dashboard des ersten bleibt.
+- [x] **Rate-Limit pro Nutzer (H7).** Angemeldete Anfragen zählen pro Nutzer-ID aus dem Access-Token, alle anderen pro IP-Adresse (`rate_limit_key` in [auth.py](../../backend/app/auth.py)). Nutzer hinter einer gemeinsamen IP (Büro, Mobilfunk) teilen sich kein Limit mehr.
+  - Ein ungültiges oder abgelaufenes Token zählt pro IP; mit erfundenen Tokens bekommt niemand neue Limits.
+  - Login bleibt bei 5 pro Minute und IP. Die Registrierung hat kein Token und zählt deshalb pro IP.
+  - Kompromiss: Wer viele Konten anlegt, hat entsprechend viele Limits.
+  - Test: `test_rate_limit.py` (zwei Nutzer hinter einer IP, ungültige Tokens).
 
 ## E. Sync pro Widget (M3)
 
@@ -152,9 +165,9 @@ Heute liefert das Backend ein gespeichertes Ergebnis für jeden Ort aus: Zwei Pa
 - [x] **Stand nachgetragen** in `Review_ultimate.md` (Abschnitt 0).
 - [x] **Alle Prüfungen grün** (lokal, 06.12.2026):
   - `flutter analyze`: keine Befunde
-  - `flutter test`: 362 bestanden; Coverage der kritischen Pakete 85 % (Minimum 60 %)
+  - `flutter test`: 371 bestanden; Coverage der kritischen Pakete 85 % (Minimum 60 %)
   - Golden-Tests unter Linux (Docker, Flutter 3.50.2): 146
-  - `pytest`: 209 auf SQLite, 209 auf Postgres 17
+  - `pytest`: 212 auf SQLite, 212 auf Postgres 17
   - E2E-Test: bestanden
   - `build_runner`: keine Änderungen
   - Web-Build: bestanden

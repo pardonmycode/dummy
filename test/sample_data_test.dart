@@ -35,46 +35,57 @@ void main() {
   final definitions =
       ProviderContainer().read(widgetRegistryProvider).getAll();
 
-  // New widget types are covered automatically.
-  for (final definition in definitions) {
-    for (final size in definition.supportedSizes) {
-      testWidgets('${definition.id} (${size.name}) shows its sample data',
-          (tester) async {
-        expect(definition.sampleData, isNotEmpty);
+  // New widget types are covered automatically. 2.0 is the largest system
+  // font size (200 %) that the tiles must handle without overflow (5.6).
+  for (final textScale in [1.0, 2.0]) {
+    for (final definition in definitions) {
+      for (final size in definition.supportedSizes) {
+        final scale = textScale == 1.0 ? '' : ', text x$textScale';
+        testWidgets('${definition.id} (${size.name}$scale) shows its sample data',
+            (tester) async {
+          expect(definition.sampleData, isNotEmpty);
 
-        await pumpApp(
-          tester,
-          ProviderScope(
-            overrides: [
-              tileProviderProvider.overrideWithValue(_BlankTileProvider()),
-            ],
-            child: Center(
-              child: SizedBox.fromSize(
-                size: _tileSizes[size],
-                child: WidgetCard(
-                  definition: definition,
-                  instance: WidgetInstance(
-                    id: 'test',
-                    widgetType: definition.id,
-                    size: size,
+          await pumpApp(
+            tester,
+            ProviderScope(
+              overrides: [
+                tileProviderProvider.overrideWithValue(_BlankTileProvider()),
+              ],
+              child: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(textScale),
                   ),
-                  data: WidgetData(
-                    data: definition.sampleData,
-                    generatedAt: DateTime.now(),
-                    // The source line takes space below the widget
-                    sources: const [{'name': 'Beispiel'}],
+                  child: Center(
+                    child: SizedBox.fromSize(
+                      size: _tileSizes[size],
+                      child: WidgetCard(
+                        definition: definition,
+                        instance: WidgetInstance(
+                          id: 'test',
+                          widgetType: definition.id,
+                          size: size,
+                        ),
+                        data: WidgetData(
+                          data: definition.sampleData,
+                          generatedAt: DateTime.now(),
+                          // The source line takes space below the widget
+                          sources: const [{'name': 'Beispiel'}],
+                        ),
+                        state: WidgetDataState.ready,
+                        config: const WidgetConfig(),
+                      ),
+                    ),
                   ),
-                  state: WidgetDataState.ready,
-                  config: const WidgetConfig(),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pump(const Duration(seconds: 1));
+          );
+          await tester.pump(const Duration(seconds: 1));
 
-        expect(tester.takeException(), isNull);
-      });
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   }
 

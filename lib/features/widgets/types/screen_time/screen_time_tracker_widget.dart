@@ -67,8 +67,11 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<ScreenTimeData> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text('$hours${l10n.screenTimeHours} $minutes${l10n.screenTimeMinutes}', style: AppTheme.titleMedium),
               Text(l10n.screenTimeGoal(goalHours), style: AppTheme.labelSmall),

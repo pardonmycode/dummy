@@ -167,28 +167,26 @@ class WeatherWidget extends WidgetDefinition<WeatherData> {
           if (hourly.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppTheme.spacingSm),
-              child: SizedBox(
-                height: 60,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: hourly.take(6).map((h) {
-                    return Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            h.time,
-                            style: AppTheme.caption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Icon(_weatherIcon(h.icon), size: 16),
-                          Text('${h.temp}°', style: AppTheme.caption),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
+              // Sized by its text, so a larger system font fits
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: hourly.take(6).map((h) {
+                  return Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          h.time,
+                          style: AppTheme.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Icon(_weatherIcon(h.icon), size: 16),
+                        Text('${h.temp}°', style: AppTheme.caption),
+                      ],
+                    ),
+                  );
+                }).toList(),
               ),
             ),
 
@@ -196,31 +194,29 @@ class WeatherWidget extends WidgetDefinition<WeatherData> {
           if (daily.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppTheme.spacingSm),
-              child: SizedBox(
-                height: 60,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: daily.take(5).map((d) {
-                    return Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.date,
-                            style: AppTheme.caption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Icon(_weatherIcon(d.icon), size: 16),
-                          Text(
-                            '${d.high.toInt()}°/${d.low.toInt()}°',
-                            style: AppTheme.caption,
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
+              // Sized by its text, so a larger system font fits
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: daily.take(5).map((d) {
+                  return Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          d.date,
+                          style: AppTheme.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Icon(_weatherIcon(d.icon), size: 16),
+                        Text(
+                          '${d.high.toInt()}°/${d.low.toInt()}°',
+                          style: AppTheme.caption,
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
               ),
             ),
         ],

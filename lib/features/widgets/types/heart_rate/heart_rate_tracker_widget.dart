@@ -55,19 +55,19 @@ class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
-                    Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
-                  ],
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
+                  Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
+                ],
               ),
-              const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

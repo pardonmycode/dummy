@@ -71,8 +71,11 @@ class SleepTrackerWidget extends WidgetDefinition<SleepData> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Progress header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text('$slept${l10n.sleepHours} ${l10n.sleepOf} $goal${l10n.sleepHours}', style: AppTheme.titleMedium),
               Text(

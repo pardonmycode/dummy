@@ -68,8 +68,11 @@ class CustomTrackerWidget extends WidgetDefinition<CustomTrackerData> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(trackerName, style: AppTheme.titleMedium),
               Text(
@@ -79,8 +82,11 @@ class CustomTrackerWidget extends WidgetDefinition<CustomTrackerData> {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(l10n.customCurrent(current, unit), style: AppTheme.bodySmall),
               Text(l10n.customOf(goal, unit), style: AppTheme.bodySmall),

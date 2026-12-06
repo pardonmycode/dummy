@@ -69,8 +69,11 @@ class WeightTrackerWidget extends WidgetDefinition<WeightData> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Current weight display
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

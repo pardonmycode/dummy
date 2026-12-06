@@ -11,7 +11,13 @@ import 'package:widgetly/features/widgets/core/widget_instance.dart';
 import 'package:widgetly/features/widgets/ui/card/widget_action_menu.dart';
 
 /// Base card wrapper for all widgets with header, states, and actions.
+///
+/// Tiles have a fixed size in the grid, so text grows with the system font
+/// only up to [maxTextScale] (iOS home screen widgets stop at about the
+/// same size). Everything else in the app scales fully.
 class WidgetCard extends ConsumerWidget {
+  static const maxTextScale = 1.35;
+
   final WidgetDefinition<dynamic> definition;
   final WidgetInstance instance;
   final WidgetData? data;
@@ -55,6 +61,8 @@ class WidgetCard extends ConsumerWidget {
         definition.name,
         _stateText(context, state),
       ),
+      child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
       child: Container(
       decoration: BoxDecoration(
         color: bg,
@@ -117,6 +125,7 @@ class WidgetCard extends ConsumerWidget {
             ),
         ],
       ),
+    ),
     ),
     );
   }

@@ -74,8 +74,11 @@ class TasksWidget extends WidgetDefinition<TasksData> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Progress header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(l10n.tasksTodayLabel, style: AppTheme.titleMedium),
               Text(

@@ -29,8 +29,10 @@ class Settings:
     if not secret_from_env:
         warnings.warn("SECRET_KEY not set; using random default that changes on restart", stacklevel=2)
     ALGORITHM = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24
-    
+    # Short-lived access tokens; the app renews them with a refresh token
+    ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+    REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "30"))
+
     IS_PRODUCTION = os.getenv("ENVIRONMENT") == "production"
 
     # Extra allowed web origins, comma-separated

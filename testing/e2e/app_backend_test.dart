@@ -21,6 +21,7 @@ import 'package:widgetly/main.dart' show WidgetlyApp;
 
 const _email = 'e2e@example.com';
 const _password = 'e2e-password';
+const _storage = FlutterSecureStorage();
 
 void main() {
   LiveTestWidgetsFlutterBinding.ensureInitialized();
@@ -148,11 +149,31 @@ void main() {
       isA<Ok<List<Map<String, dynamic>>, String>>(),
     );
 
+    // An access token the backend rejects is refreshed without a new login,
+    // and the request (with its body) is sent again
+    final firstRefresh = await _storage.read(key: 'widgetly_refresh_token');
+    expect(firstRefresh, isNotNull);
+    await _storage.write(key: 'widgetly_access_token', value: 'expired');
+    expect(await dashboard.sync(), isA<Ok<void, String>>());
+    expect(await auth.getToken(), isNot('expired'));
+    final secondRefresh = await _storage.read(key: 'widgetly_refresh_token');
+    expect(secondRefresh, isNot(firstRefresh));
+
     // Logout removes the token and the cached data
     await tap(tester, find.byKey(const Key('open_settings')));
     await tap(tester, find.byKey(const Key('logout')));
     await pumpUntil(tester, find.byType(LoginPage));
-    expect(await container.read(authServiceProvider).getToken(), isNull);
+    expect(await auth.getToken(), isNull);
+
+    // and ends the session on the backend: the refresh token is dead.
+    // Only one try, because a second use would count as reuse anyway.
+    await tester.pump(const Duration(seconds: 1));
+    final reuse = await http.post(
+      Uri.parse('${AppConfig.fromEnvironment().apiBaseUrl}/auth/refresh'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'refresh_token': secondRefresh}),
+    );
+    expect(reuse.statusCode, 401);
     final prefs = await SharedPreferences.getInstance();
     expect(
       prefs.getKeys().where((key) => key.startsWith('widget_cache_')),

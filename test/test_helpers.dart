@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/core/services/auth_service.dart';
@@ -24,12 +25,17 @@ Future<void> teardownTestEnvironment() async {
   }
 }
 
-/// AuthService for tests that send no login requests.
-AuthService createAuthService({Future<void> Function()? onLogout}) {
+/// AuthService for tests. Without [client] it must send no requests.
+AuthService createAuthService({
+  Future<void> Function()? onLogout,
+  http.Client? client,
+  DateTime Function()? clock,
+}) {
   return AuthService(
     baseUrl: 'http://example.com/api',
-    client: MockClient((request) async => fail('Unexpected $request')),
+    client: client ?? MockClient((request) async => fail('Unexpected $request')),
     onLogout: onLogout,
+    clock: clock,
   );
 }
 

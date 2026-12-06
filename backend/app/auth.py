@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 import logging
 from slowapi import Limiter
 
+from app import refresh_tokens
 from app.config import settings
 from app.models import User, get_db
 
@@ -56,6 +57,9 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user = db.query(User).filter(User.id == uid).first()
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
+    # Tokens from before a logout everywhere carry an older version
+    if payload.get("ver", 0) != user.token_version:
+        raise HTTPException(status_code=401, detail="Token revoked")
     return user
 
 class LoginRequest(BaseModel):
@@ -70,6 +74,27 @@ class RegisterRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    refresh_token: str
+    expires_in: int  # seconds until the access token expires
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1, max_length=200)
+
+
+def issue_tokens(db: Session, user: User, family_id: Optional[str] = None,
+                 refresh_token: Optional[str] = None) -> dict:
+    """An access token plus a refresh token; commits the new refresh token."""
+    if refresh_token is None:
+        refresh_token = refresh_tokens.issue(db, user.id, family_id)
+        db.commit()
+    access = create_access_token(data={"sub": str(user.id), "email": user.email, "ver": user.token_version})
+    return {
+        "access_token": access,
+        "token_type": "bearer",
+        "refresh_token": refresh_token,
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    }
 
 @router.post("/register", response_model=dict)
 def register(request: RegisterRequest, db: Session = Depends(get_db)):
@@ -99,8 +124,7 @@ def oauth_token(
     user = db.query(User).filter(User.email == username).first()
     if not user or not verify_password(password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    token = create_access_token(data={"sub": str(user.id), "email": user.email})
-    return {"access_token": token, "token_type": "bearer"}
+    return issue_tokens(db, user)
 
 @router.post("/login", response_model=TokenResponse)
 @auth_limiter.limit("5/minute")
@@ -112,9 +136,38 @@ def login(
     user = db.query(User).filter(User.email == request_body.email).first()
     if not user or not verify_password(request_body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    
-    token = create_access_token(data={"sub": str(user.id), "email": user.email})
-    return TokenResponse(access_token=token)
+    return TokenResponse(**issue_tokens(db, user))
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(request_body: RefreshRequest, db: Session = Depends(get_db)):
+    """Swap a refresh token for a new pair. Each refresh token works once."""
+    try:
+        user_id, new_refresh = refresh_tokens.rotate(db, request_body.refresh_token)
+    except refresh_tokens.RefreshError as e:
+        if str(e) == "reused":
+            logger.warning("Refresh token reused; family revoked")
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    return TokenResponse(**issue_tokens(db, user, refresh_token=new_refresh))
+
+
+@router.post("/logout")
+def logout(request_body: RefreshRequest, db: Session = Depends(get_db)):
+    """End this session. Works without a valid access token."""
+    refresh_tokens.revoke_token(db, request_body.refresh_token)
+    return {"message": "Logged out"}
+
+
+@router.post("/logout-all")
+def logout_all(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """End every session: all refresh tokens and all access tokens."""
+    refresh_tokens.revoke_user(db, current_user.id)
+    current_user.token_version += 1
+    db.commit()
+    return {"message": "Logged out everywhere"}
 
 @router.get("/me", response_model=dict)
 def get_me(current_user: User = Depends(get_current_user)):
@@ -148,8 +201,7 @@ def oauth_login(provider: str, request: OAuthLoginRequest, db: Session = Depends
         db.commit()
         db.refresh(user)
     
-    token = create_access_token(data={"sub": str(user.id), "email": user.email})
-    return {"access_token": token, "token_type": "bearer", "provider": provider}
+    return {**issue_tokens(db, user), "provider": provider}
 
 
 class DeleteAccountRequest(BaseModel):

@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, master]
 
+# The jobs only read the repository (R2-L10)
+permissions:
+  contents: read
+
 jobs:
   analyze:
     runs-on: ubuntu-latest

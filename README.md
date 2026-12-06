@@ -89,6 +89,16 @@ python -m app.crypto rotate
 
 Keep the master keys in a secrets manager and back them up separately from the database: without them the data cannot be read. Without `ENCRYPTION_KEYS`, development uses a key file in `~/.widgetly/`; production refuses to start.
 
+### Behind a reverse proxy
+
+Rate limits count per user, and requests without a login (such as `/login`) per client address. Behind a load balancer or reverse proxy that address is the proxy's, so all users would share one limit, and 5 failed logins by anyone would lock out everyone. Let uvicorn take the client address from `X-Forwarded-For`, and trust only the proxy:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --proxy-headers --forwarded-allow-ips="10.0.0.5"
+```
+
+`--forwarded-allow-ips` lists the proxy's addresses (comma-separated). Use `"*"` only if the backend cannot be reached except through the proxy; otherwise anyone can send a made-up `X-Forwarded-For` and get a fresh limit with each request.
+
 ### Dependencies
 
 `requirements.txt` lists the direct dependencies, `requirements.lock` pins everything with hashes. After changing `requirements.txt`, generate the lock file on Linux like CI. pip-compile only locks what the current platform needs; on a Mac it leaves out `greenlet`, which SQLAlchemy needs on Linux, and CI fails.
@@ -172,10 +182,16 @@ backend/
 | `AUTO_MIGRATE` | `false` skips the migrations on start | `true` |
 | `RUN_BACKGROUND_WORKERS` | `false` runs no job workers and no scheduler in this instance | `true` |
 | `OPENAI_API_KEY` | Key for the AI widgets; without it they show no AI data | - |
-| `AI_DAILY_TOKEN_BUDGET` | AI tokens per user and day | `50000` |
+| `AI_ENABLED` | `false` turns all AI calls off (kill switch; restart needed) | `true` |
+| `AI_DAILY_TOKEN_BUDGET` | AI tokens per user and day (UTC) | `50000` |
+| `AI_GLOBAL_DAILY_TOKEN_BUDGET` | AI tokens of all users together per day (UTC); `0` means no limit | `1000000` |
+| `RATE_LIMIT` | Requests per user (or per address without login), like `100/minute`; `/login` allows 5 a minute per address | `100/minute` |
+| `MAX_REQUEST_BYTES` | Largest request body; larger requests get 413 | `1000000` |
 | `DATA_API_URL` | Base URL of the data API; empty uses the built-in fake | - |
 | `DATA_API_KEY` | Sent to the data API as `Authorization: Bearer` | - |
-| `ALLOWED_LINK_DOMAINS` | Domains links in AI answers may point to, comma-separated (subdomains included) | `widgetly.example,openstreetmap.org` |
+| `ALLOWED_LINK_DOMAINS` | Domains links in AI answers may point to, comma-separated (subdomains included) | `widgetly.example,openstreetmap.org,open-meteo.com` |
+| `DEV_OAUTH` | `1` turns on the mock Apple/Google login (development only; ignored in production) | - |
+| `DEV_ENDPOINTS` | `1` turns on the demo push and notification routes, which send made-up content (development only; ignored in production) | - |
 
 The app reads its settings at build time, via `--dart-define=NAME=value`:
 
@@ -187,8 +203,8 @@ The app reads its settings at build time, via `--dart-define=NAME=value`:
 ## Documentation
 
 - API spec: `backend/openapi.json`
-- Data API contract: `docs/DATA_API.md`
-- Review: `docs/reviews/Review_ultimate.md`, open items: `docs/todo/TODO_Offen.md`
+- Data API contract: `docs/DATA_API.md`; data formats app and backend share: `contracts/widget_data/`
+- Reviews: `docs/reviews/Review_ultimate.md`, `docs/reviews/Review_ultimate_2.md`, open items: `docs/todo/TODO_Offen.md`
 - Architecture and how to add a widget: `docs/CONVENTIONS.md`
 
 ## License

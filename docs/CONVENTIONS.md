@@ -56,7 +56,8 @@ lib/
     application/       Riverpod notifiers and state
     ui/                pages, sheets, dialogs
   features/widgets/
-    core/              WidgetDefinition and other shared types
+    core/              WidgetDefinition, shared types and shared widget
+                       logic (goal_trend.dart: goal progress, trend banner)
     types/<widget>/    one folder per widget: UI, data model, sample data
     registry.dart      the one list of all widgets
 ```
@@ -65,6 +66,13 @@ lib/
   `test/architecture_test.dart` checks the most important import rules.
 - Shared objects (config, HTTP client, cache, registry) are Riverpod providers,
   not global variables. Settings come from `appConfigProvider`.
+- Logic that several widget types use goes to `features/widgets/core/`;
+  widget types must not import `features/widgets/ui/` (the architecture
+  test checks this).
+- A tile and its detail page (`/widget/:id`) get their data and state from
+  `watchShownData` and draw it with `WidgetStateView`. Anything else that
+  shows widget data uses them too, so offline and error states look the
+  same everywhere.
 
 ### Add a widget
 
@@ -82,11 +90,16 @@ lib/
 with the largest system font. The smallest tile is about 260 × 260 pixels
 (three columns at 800 pixels), including a source line below the widget, so
 keep small layouts compact. Tiles grow text only up to 135 %
-(`WidgetCard.maxTextScale`); put two texts side by side in a `Wrap`, not a
+(`WidgetCard.maxTextScale`); the detail page shows the same view at the
+full system text size. Put two texts side by side in a `Wrap`, not a
 `Row`, so the second one moves down instead of overflowing.
 For real data, the backend must also support the ID
 (`backend/app/api/widgets.py`). A tracker that saves entries must also be added
-to `_trackerTypes` in `api_widget_data_repository.dart`.
+to `_trackerTypes` in `api_widget_data_repository.dart` and, with its unit, to
+`TRACKER_UNITS` in `backend/app/tracker_store.py`.
+If app and backend share a data format that the app's sample data does not
+cover, add an example to `contracts/widget_data/` and check it on both sides
+(`backend/tests/test_contracts.py`, `test/contracts_test.dart`).
 
 ## Backend
 
@@ -102,7 +115,20 @@ to `_trackerTypes` in `api_widget_data_repository.dart`.
   traces) lives in the database, not in process memory.
 - Facts for the AI come from the data API (`app/data_api.py`, contract in
   `docs/DATA_API.md`). Tool results go to the model as data, never as
-  instructions; answers are checked in `app/ai/grounding.py`.
+  instructions; answers are checked in `app/ai/grounding.py`. Facts the
+  user acts on (place, time, price, link) are copied from the tool data,
+  not taken from the model's answer.
+- A tool only runs if it was offered for this widget. A tool that cannot
+  get its data returns an error, never made-up values.
+- Dashboard widgets change only through `POST /dashboard/sync`; the other
+  dashboard routes create, rename and delete.
+- Routes for demos and manual tests depend on `dev_endpoints_only`
+  (`DEV_ENDPOINTS=1`, never in production). Use `dev_switch()` from
+  `app/config.py` for any new switch of this kind.
+- Every text field a client sends has a maximum length, and every list a
+  user can grow has a limit per user.
+- After changing routes or models, run `python generate_openapi.py`;
+  `tests/test_openapi.py` fails while `openapi.json` is out of date.
 - Routes without `await` are plain `def`, so FastAPI runs them in its
   thread pool; async routes call the database through `run_in_threadpool`.
 

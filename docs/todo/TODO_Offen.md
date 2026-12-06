@@ -1,13 +1,13 @@
 # TODO: Was nach dem Review noch offen ist
 
-**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `b392685`).
+**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `6f10d3c`, dazu das zweite Review, noch nicht committet).
 
-Diese Liste sammelt alles, was nach dem Review noch zu tun ist, zusammen mit den Entscheidungen vom 06.12.2026. Die Herkunft jedes Punkts steht in Klammern: Befunde wie H9 oder M3 aus [Review_ultimate.md](../reviews/Review_ultimate.md), Nummern wie 3.2 aus der Flutter-Review (früher `docs/todo/TODO_Review.md`, steht in der Git-Historie).
+Diese Liste sammelt alles, was nach den Reviews noch zu tun ist, zusammen mit den Entscheidungen vom 06.12.2026. Die Herkunft jedes Punkts steht in Klammern: Befunde wie H9 oder M3 aus [Review_ultimate.md](../reviews/Review_ultimate.md), Befunde wie R2-M1 aus [Review_ultimate_2.md](../reviews/Review_ultimate_2.md), Nummern wie 3.2 aus der Flutter-Review (früher `docs/todo/TODO_Review.md`, steht in der Git-Historie).
 
 - `[x]` heißt: erledigt, mit Test, alle Prüfungen lokal grün.
 - `[ ]` heißt: offen.
 
-Alles hier ist auf `review-fixes` umgesetzt. Offen sind nur noch 3.5 (braucht eine Design-Entscheidung), der Cloud-KMS und Abschnitt L.
+Alles hier ist auf `review-fixes` umgesetzt, auch alle Befunde des zweiten Reviews (Abschnitt M). Offen sind nur noch der Cloud-KMS und Abschnitt L.
 
 ---
 
@@ -22,6 +22,8 @@ Alles hier ist auf `review-fixes` umgesetzt. Offen sind nur noch 3.5 (braucht ei
 | Crash-Reporting | Vorerst nicht |
 | KI-Tests mit echten Antworten | Vorerst mit einer gefakten KI |
 | Alte Reviews | Gelöscht |
+| Tracker zusammenlegen (3.5) | Gemeinsame Logik, kein gemeinsames Aussehen: ein Ziel-Fortschritt und ein Trend-Banner für Gewicht, Körperfett und Puls. Grün heißt „zum Ziel hin“, Gelb „vom Ziel weg“, Grau „stabil“ |
+| Detailansicht | Eine Seite pro Widget (`/widget/:id`) mit voller Schriftgröße, allen Quellen, Datenstand, Aktualisieren und Einstellungen |
 
 ---
 
@@ -137,7 +139,7 @@ Ziel: Die KI bekommt ihre Fakten aus einer festen Quelle mit festem Vertrag. Die
 Ziel: Prüfen, dass die Pipeline schlechte KI-Antworten erkennt, ohne API-Key und ohne Kosten.
 
 - [x] **Skriptbare Fake-KI** ([evals.py](../../backend/app/ai/evals.py)): richtig mit Werkzeugen, erfundenes Event, Text statt JSON, Schema verletzt, eingeschleuste Anweisung, fremde Links, Korrektur im zweiten Versuch.
-- [x] **Eval-Suite** über die echte Pipeline und die Fake-API: 12 Fälle, Bericht per `python -m app.ai.evals`; `--real` nutzt OpenAI für die „richtig“-Fälle (braucht `OPENAI_API_KEY`).
+- [x] **Eval-Suite** über die echte Pipeline und die Fake-API: 13 Fälle, Bericht per `python -m app.ai.evals` (ohne Netz, auch das Wetter ist gefakt); `--real` nutzt OpenAI für die „richtig“-Fälle (braucht `OPENAI_API_KEY`).
 - [x] **pytest führt die Suite aus** und prüft, dass sie ohne Link-Filter oder Event-Prüfung fehlschlägt.
 
 ## I. KI-Ergebnisse pro Ort statt pro Widget-Typ (H10)
@@ -149,12 +151,12 @@ Heute liefert das Backend ein gespeichertes Ergebnis für jeden Ort aus: Zwei Pa
 ## J. Flutter
 
 - [x] **3.2 Typisierte Datenmodelle für alle Widgets.** Jedes Widget hat ein eigenes Modell (Freezed mit `fromJson`; Metrik- und Nährstoff-Tracker eigene Klassen, weil ihre Schlüssel variieren). `parseTyped` zeigt bei kaputten Daten das leere Widget statt eines Fehlers. Ein Test verhindert neue Widgets mit `Map`-Daten und prüft, dass alle Beispieldaten ohne Rückfall gelesen werden.
-- [ ] **3.5 Ähnliche Tracker zusammenlegen.**
-  - Gewicht, Körperfett, Puls, Schlaf und Distanz haben eigene Darstellungen (Trend, Zonen, Phasen).
-  - Braucht eine Design-Entscheidung: Sollen sie gleich aussehen?
+- [x] **3.5 Ähnliche Tracker zusammenlegen** (entschieden im zweiten Review, R2-M9).
+  - Gewicht, Körperfett und Puls teilen sich `goalProgress` und `TrendBanner` ([goal_trend.dart](../../lib/features/widgets/core/goal_trend.dart)). Schlaf und Distanz behalten ihre eigene Darstellung (Phasen, Strecken).
+  - Der Fortschritt stimmt jetzt auch beim Zunehmen; „Ziel erreicht“ erscheint erst, wenn das Ziel wirklich erreicht ist.
 - [x] **5.6 Kacheln bei 200 % Systemschrift.** Der Beispieldaten-Test rendert jedes Widget in jeder Größe auch mit Textfaktor 2.0 ohne Überlauf.
   - Kacheln lassen Text nur bis 135 % wachsen (`WidgetCard.maxTextScale`), wie iOS-Home-Widgets; der Rest der App skaliert voll. Darunter überliefen schon 8 Kacheln; die sind repariert (Zeilen mit zwei Texten umbrechen jetzt, die Wetter-Vorhersage hat keine feste Höhe mehr).
-  - Zur Entscheidung: Wer 200 % braucht, sieht in Kacheln 135 %. Eine Detailansicht pro Widget mit voller Schriftgröße gibt es noch nicht (`onOpen` ist nirgends belegt).
+  - Wer 200 % braucht, sieht in Kacheln 135 % und öffnet für mehr die Detailansicht ([widget_detail_page.dart](../../lib/features/dashboard/ui/widget_detail_page.dart), „Details öffnen“ im Kachelmenü). Sie skaliert voll; ein Test prüft 200 % ohne Überlauf.
 - [x] **6.3 Golden-Tests pro Widget und Größe, hell und dunkel** ([test/goldens](../../test/goldens)). 146 Referenzbilder, erzeugt unter Linux mit derselben Flutter-Version wie die CI (`tool/update_goldens.sh`, Docker). Auf macOS werden sie übersprungen; in der CI laufen sie mit `flutter test`.
 - [x] **App-Teile zu C, D und E:** „Konto löschen“, automatische Token-Erneuerung, Knopf „Synchronisieren“.
 
@@ -163,14 +165,33 @@ Heute liefert das Backend ein gespeichertes Ergebnis für jeden Ort aus: Zwei Pa
 - [x] **README:** Postgres lokal (Docker), Installation aus `requirements.lock`, Migrationen, Schlüssel erzeugen und rotieren, alle Umgebungsvariablen, Golden- und E2E-Tests, Evals.
 - [x] **CONVENTIONS.md:** Personendaten nur über `tracker_store` und `widget_results` (verschlüsselt, mit Eintrag in `account.py`); Schemaänderungen nur per Alembic; geteilter Zustand in der Datenbank; typisierte Widget-Daten; `Wrap` statt `Row` für zwei Texte nebeneinander; neue Golden-Bilder.
 - [x] **Stand nachgetragen** in `Review_ultimate.md` (Abschnitt 0).
-- [x] **Alle Prüfungen grün** (lokal, 06.12.2026):
+- [x] **Alle Prüfungen grün** (lokal, 06.12.2026, nach dem zweiten Review):
   - `flutter analyze`: keine Befunde
-  - `flutter test`: 371 bestanden; Coverage der kritischen Pakete 85 % (Minimum 60 %)
-  - Golden-Tests unter Linux (Docker, Flutter 3.50.2): 146
-  - `pytest`: 212 auf SQLite, 212 auf Postgres 17
+  - `flutter test`: 390 bestanden; Coverage der kritischen Pakete 88,5 % (Minimum 60 %)
+  - Golden-Tests unter Linux (Docker, Flutter 3.50.2): 146; die 18 Bilder von Gewicht, Körperfett und Puls sind bewusst neu erzeugt
+  - `pytest`: 315 auf SQLite, 315 auf Postgres 17
   - E2E-Test: bestanden
+  - Evals: 13 von 13
   - `build_runner`: keine Änderungen
   - Web-Build: bestanden
+
+## M. Zweites Review ([Review_ultimate_2.md](../reviews/Review_ultimate_2.md))
+
+Alle Befunde sind umgesetzt, jeder mit Test. Jeder neue Test schlägt fehl, wenn man die Korrektur wieder entfernt. Die Einzelheiten stehen in Abschnitt 0 des Reviews.
+
+- [x] **Party-Vertrag (R2-H1).** App und Backend lesen dasselbe Format, geprüft an einem gemeinsamen Beispiel in [contracts/widget_data/](../../contracts/widget_data/). Dabei gefunden: KI-Widgets lieferten nie Quellen in der Hülle.
+- [x] **Tracker-Einträge prüfen (R2-H2).** Wert endlich und im Bereich, Einheit passend zum Tracker, Längen begrenzt, Zeit höchstens einen Tag in der Zukunft.
+- [x] **Worker, Token-Version, SQLite in Produktion (R2-H3, R2-H4).** Ein kaputter Job stoppt den Worker nicht mehr; `token_version` startet zufällig; Produktion verweigert SQLite.
+- [x] **Offline-Kacheln (R2-M1).** Bei einem vorübergehenden Fehler zeigt die Kachel die gespeicherten Daten mit Wolken-Symbol, sonst den Fehler. Aktualisieren, Einstellungen und Details gehen in jedem Zustand.
+- [x] **Gespeicherte Ergebnisse nutzen (R2-M2).** Frisch (15 Minuten, Partys 30) direkt ausliefern, sonst neu erzeugen; scheitert das, das alte Ergebnis als `stale`. Widgets ohne Prompt kosten nichts.
+- [x] **KI-Sicherheit (R2-M3 bis R2-M5, R2-L6).** Party-Fakten kommen nur aus den Werkzeug-Daten; nur angebotene Werkzeuge laufen; Wetter über Open-Meteo, ohne erfundene Werte; Links unabhängig von Groß- und Kleinschreibung geprüft.
+- [x] **Grenzen (R2-M6, R2-L7 bis R2-L9).** Höchstens 1 MB pro Anfrage, 50 Dashboards pro Nutzer, Längen für Namen und Benachrichtigungen, Push-Protokoll nach 30 Tagen gelöscht. Widgets ändern sich nur noch über `/sync`. Job-Grenze pro Nutzer sicher bei parallelen Anfragen.
+- [x] **Test-Endpunkte (R2-M7).** Push- und Trigger-Routen nur mit `DEV_ENDPOINTS=1` und nie in Produktion. Dabei gefunden: `DEV_OAUTH` ging auch in Produktion; jetzt nicht mehr.
+- [x] **KI-Kosten (R2-M8).** Notschalter `AI_ENABLED` und ein Tages-Budget für alle Nutzer zusammen (`AI_GLOBAL_DAILY_TOKEN_BUDGET`).
+- [x] **Login (R2-L2, R2-L3).** Gleiche Antwortzeit für unbekannte E-Mails; Passwort höchstens 72 Byte; die App speichert das Refresh-Token zuerst.
+- [x] **Aufgeräumt (R2-L5).** Unbenutzte Prüfungen, DuckDuckGo-Suche, OpenWeatherMap, `/widgets/available`, Vorlagen-Endpunkte. Dabei gefunden: Die Routen-Funktion schickte keine Koordinaten an OSRM und schlug immer fehl.
+- [x] **Doku und CI (R2-M10, R2-M11, R2-L10, R2-L11).** `openapi.json` aktuell und per Test geprüft; README mit Reverse-Proxy und allen neuen Umgebungsvariablen; CI nur mit Leserechten.
+- [ ] **Noch nicht in der CI gelaufen.** Lokal ist alles grün; nach dem Push den CI-Lauf prüfen.
 
 ## L. Bewusst nicht jetzt
 

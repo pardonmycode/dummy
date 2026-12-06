@@ -70,6 +70,7 @@
           "widgets"
         ],
         "summary": "Stream Widget Data",
+        "description": "Stream widget data with SSE, sending progress events (loading, processing, complete).",
         "operationId": "stream_widget_data_api_widgets__widget_id__data_stream_get",
         "security": [
           {
@@ -84,6 +85,24 @@
             "schema": {
               "type": "string",
               "title": "Widget Id"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
             }
           }
         ],
@@ -130,6 +149,24 @@
               "type": "string",
               "title": "Widget Id"
             }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
           }
         ],
         "responses": {
@@ -154,12 +191,38 @@
         }
       }
     },
+    "/api/widgets/schedules": {
+      "get": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Get Schedules",
+        "description": "The user's scheduled refreshes.",
+        "operationId": "get_schedules_api_widgets_schedules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/api/widgets/{widget_id}/schedule": {
       "post": {
         "tags": [
           "widgets"
         ],
         "summary": "Schedule Refresh",
+        "description": "Schedule periodic refresh for a widget.",
         "operationId": "schedule_refresh_api_widgets__widget_id__schedule_post",
         "security": [
           {
@@ -187,6 +250,50 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "widgets"
+        ],
+        "summary": "Delete Schedule",
+        "description": "Stop the scheduled refresh of a widget.",
+        "operationId": "delete_schedule_api_widgets__widget_id__schedule_delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Widget Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -264,30 +371,6 @@
         }
       }
     },
-    "/api/widgets/available": {
-      "get": {
-        "tags": [
-          "widgets"
-        ],
-        "summary": "List Available Widgets",
-        "operationId": "list_available_widgets_api_widgets_available_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
-      }
-    },
     "/api/widgets/jobs/{widget_id}": {
       "post": {
         "tags": [
@@ -309,6 +392,24 @@
             "schema": {
               "type": "string",
               "title": "Widget Id"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
             }
           }
         ],
@@ -365,7 +466,7 @@
           "widgets"
         ],
         "summary": "Get Queue Stats",
-        "description": "Get queue statistics.",
+        "description": "The user's own queued and running jobs (not the global queue, R2-L9).",
         "operationId": "get_queue_stats_api_widgets_jobs_stats_get",
         "responses": {
           "200": {
@@ -553,6 +654,113 @@
         }
       }
     },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Refresh",
+        "description": "Swap a refresh token for a new pair. Each refresh token works once.",
+        "operationId": "refresh_api_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "End this session. Works without a valid access token.",
+        "operationId": "logout_api_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout-all": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout All",
+        "description": "End every session: all refresh tokens and all access tokens.",
+        "operationId": "logout_all_api_auth_logout_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/api/auth/me": {
       "get": {
         "tags": [
@@ -568,6 +776,49 @@
                 "schema": {
                   "type": "object",
                   "title": "Response Get Me Api Auth Me Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Delete Me",
+        "description": "Delete the account and all its data. Needs the password again.",
+        "operationId": "delete_me_api_auth_me_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -844,7 +1095,7 @@
           "dashboard"
         ],
         "summary": "Get Synced Layouts",
-        "description": "Get all synced layouts from server.",
+        "description": "All synced layouts, without tombstones (older apps do not know them).",
         "operationId": "get_synced_layouts_api_dashboard_sync_get",
         "responses": {
           "200": {
@@ -867,7 +1118,7 @@
           "dashboard"
         ],
         "summary": "Sync Layouts",
-        "description": "Sync all dashboards from client to server. Overwrites server state.",
+        "description": "Merge the given dashboards with the stored ones, widget by widget.\n\nOnly the dashboards in the request are touched. The answer holds the\nmerged state, which the app takes over.",
         "operationId": "sync_layouts_api_dashboard_sync_post",
         "requestBody": {
           "content": {
@@ -963,105 +1214,6 @@
             }
           }
         }
-      }
-    },
-    "/api/dashboard/templates/{template_id}/apply": {
-      "post": {
-        "tags": [
-          "dashboard"
-        ],
-        "summary": "Apply Template",
-        "operationId": "apply_template_api_dashboard_templates__template_id__apply_post",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "template_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Template Id"
-            }
-          },
-          {
-            "name": "dashboard_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Dashboard Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/dashboard/import": {
-      "post": {
-        "tags": [
-          "dashboard"
-        ],
-        "summary": "Import Layout",
-        "description": "Import a shared layout as a new dashboard.",
-        "operationId": "import_layout_api_dashboard_import_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ImportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
       }
     },
     "/api/tracker/{tracker_type}/entries": {
@@ -1984,20 +2136,12 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
             "title": "Name"
-          },
-          "layout": {
-            "anyOf": [
-              {
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Layout"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -2007,39 +2151,44 @@
       "DashboardUpdate": {
         "properties": {
           "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
             "title": "Name"
-          },
-          "layout": {
-            "anyOf": [
-              {
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Layout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "DashboardUpdate"
+      },
+      "DeleteAccountRequest": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "title": "Password"
           }
         },
         "type": "object",
-        "title": "DashboardUpdate"
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountRequest"
       },
       "DeviceTokenRequest": {
         "properties": {
           "token": {
             "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
             "title": "Token"
           },
           "platform": {
             "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
             "title": "Platform",
             "default": "unknown"
           }
@@ -2079,19 +2228,6 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "ImportRequest": {
-        "properties": {
-          "layout": {
-            "type": "object",
-            "title": "Layout"
-          }
-        },
-        "type": "object",
-        "required": [
-          "layout"
-        ],
-        "title": "ImportRequest"
-      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -2115,14 +2251,18 @@
         "properties": {
           "type": {
             "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
             "title": "Type"
           },
           "title": {
             "type": "string",
+            "maxLength": 200,
             "title": "Title"
           },
           "message": {
             "type": "string",
+            "maxLength": 2000,
             "title": "Message"
           },
           "data": {
@@ -2203,14 +2343,18 @@
         "properties": {
           "type": {
             "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
             "title": "Type"
           },
           "title": {
             "type": "string",
+            "maxLength": 200,
             "title": "Title"
           },
           "message": {
             "type": "string",
+            "maxLength": 2000,
             "title": "Message"
           },
           "data": {
@@ -2233,6 +2377,21 @@
         ],
         "title": "PushTriggerRequest"
       },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest"
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -2247,6 +2406,7 @@
           },
           "name": {
             "type": "string",
+            "maxLength": 100,
             "title": "Name"
           }
         },
@@ -2263,21 +2423,94 @@
           "interval_minutes": {
             "type": "integer",
             "maximum": 1440.0,
-            "minimum": 1.0,
+            "minimum": 15.0,
             "title": "Interval Minutes",
             "default": 30
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
           }
         },
         "type": "object",
         "title": "ScheduleRequest"
       },
-      "SyncRequest": {
+      "SyncDashboard": {
         "properties": {
-          "dashboards": {
+          "sync_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Key"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name",
+            "default": "Unbenannt"
+          },
+          "widgets": {
             "items": {
               "type": "object"
             },
             "type": "array",
+            "maxItems": 500,
+            "title": "Widgets"
+          },
+          "orderUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderupdatedat"
+          }
+        },
+        "type": "object",
+        "title": "SyncDashboard",
+        "description": "One dashboard as the app sends it. See app/sync_merge.py."
+      },
+      "SyncRequest": {
+        "properties": {
+          "dashboards": {
+            "items": {
+              "$ref": "#/components/schemas/SyncDashboard"
+            },
+            "type": "array",
+            "maxItems": 20,
             "title": "Dashboards"
           }
         },
@@ -2297,11 +2530,21 @@
             "type": "string",
             "title": "Token Type",
             "default": "bearer"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
           }
         },
         "type": "object",
         "required": [
-          "access_token"
+          "access_token",
+          "refresh_token",
+          "expires_in"
         ],
         "title": "TokenResponse"
       },
@@ -2309,10 +2552,20 @@
         "properties": {
           "value": {
             "type": "number",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
             "title": "Value"
           },
           "unit": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Unit"
           },
           "timestamp": {
@@ -2330,7 +2583,8 @@
           "note": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 500
               },
               {
                 "type": "null"
@@ -2341,7 +2595,8 @@
           "meal_name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               {
                 "type": "null"
@@ -2352,8 +2607,7 @@
         },
         "type": "object",
         "required": [
-          "value",
-          "unit"
+          "value"
         ],
         "title": "TrackerEntryRequest"
       },
@@ -2430,8 +2684,7 @@
           "caffeine",
           "water"
         ],
-        "title": "TrackerType",
-        "description": "Valid tracker types."
+        "title": "TrackerType"
       },
       "ValidationError": {
         "properties": {

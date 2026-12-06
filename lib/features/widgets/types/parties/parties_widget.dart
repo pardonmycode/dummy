@@ -28,32 +28,30 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
   @override
   String get category => 'Events';
 
+  /// In the format the backend sends (see [partiesFromJson]).
   @override
   Map<String, dynamic> get sampleData => const {
     'events': [
       {
         'name': 'Techno Night',
-        'venue': 'Berghain',
-        'time': '22:00',
+        'location': 'Berghain',
+        'start': '2026-12-06T22:00:00',
         'genre': 'club',
-        'lat': 52.5233,
-        'lng': 13.4147,
+        'coordinates': {'lat': 52.5233, 'lon': 13.4147},
       },
       {
         'name': 'Live Musik: Indie Band',
-        'venue': 'Kesselhaus',
-        'time': '20:00',
+        'location': 'Kesselhaus',
+        'start': '2026-12-06T20:00:00',
         'genre': 'concert',
-        'lat': 52.4965,
-        'lng': 13.4251,
+        'coordinates': {'lat': 52.4965, 'lon': 13.4251},
       },
       {
         'name': 'Sommerfest',
-        'venue': 'Tempelhofer Feld',
-        'time': '18:00',
+        'location': 'Tempelhofer Feld',
+        'start': '2026-12-06T18:00:00',
         'genre': 'open air',
-        'lat': 52.4707,
-        'lng': 13.4075,
+        'coordinates': {'lat': 52.4707, 'lon': 13.4075},
       },
     ],
   };
@@ -72,32 +70,10 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
 
   @override
   PartiesData parseData(WidgetData? data) {
-    if (data == null) {
-      return const PartiesData(events: []);
-    }
+    if (data == null) return const PartiesData(events: []);
     try {
-      final rawEvents = data.data['events'] as List? ?? [];
-      final events = <PartyEvent>[];
-      
-      for (final e in rawEvents) {
-        if (e is Map) {
-          final lat = (e['lat'] ?? e['y'] ?? 0.0) as num;
-          final lng = (e['lng'] ?? e['x'] ?? 0.0) as num;
-          if (lat == 0.0 && lng == 0.0) continue;
-          
-          events.add(PartyEvent(
-            name: e['name']?.toString() ?? 'Event',
-            venue: e['venue']?.toString() ?? '',
-            time: e['time']?.toString() ?? '',
-            lat: lat.toDouble(),
-            lng: lng.toDouble(),
-            genre: e['genre']?.toString(),
-          ));
-        }
-      }
-      
-      return PartiesData(events: events);
-    } catch (e) {
+      return partiesFromJson(data.data);
+    } on Object {
       return const PartiesData(events: []);
     }
   }
@@ -128,11 +104,13 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       );
     }
 
-    // Convert event coordinates to LatLng markers
+    // Events with coordinates go on the map; the list shows all of them
     final markers = <Marker>[];
     final locations = <LatLng>[];
     for (final e in events) {
-      final point = LatLng(e.lat, e.lng);
+      final lat = e.lat, lng = e.lng;
+      if (lat == null || lng == null) continue;
+      final point = LatLng(lat, lng);
       locations.add(point);
       markers.add(
         Marker(
@@ -168,27 +146,29 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       children: [
         // The map in the tile only shows the events. Dragging it would fight
         // with scrolling the dashboard, so a tap opens a full-screen map.
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            child: Stack(
-              children: [
-                EventMap(center: mapCenter, markers: markers, interactive: false),
-                Positioned.fill(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      key: const Key('open_event_map'),
-                      onTap: () => openEventMap(context, name, mapCenter, markers),
-                      child: Semantics(button: true, label: l10n.openMap),
+        if (markers.isNotEmpty) ...[
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+              child: Stack(
+                children: [
+                  EventMap(center: mapCenter, markers: markers, interactive: false),
+                  Positioned.fill(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: const Key('open_event_map'),
+                        onTap: () => openEventMap(context, name, mapCenter, markers),
+                        child: Semantics(button: true, label: l10n.openMap),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: AppTheme.spacingSm),
+          const SizedBox(height: AppTheme.spacingSm),
+        ],
         // Event list
         Expanded(
           child: ListView.builder(

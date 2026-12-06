@@ -395,13 +395,19 @@ def build_user_message(widget_id: str, user_context: Dict, location: Optional[st
 
 
 def _validated_sources(sources: List) -> List[Dict]:
+    """Sources as `{"name", "url"}` objects, at most 5."""
     validated = []
-    for source in sources or []:
+    for source in sources if isinstance(sources, list) else []:
         if isinstance(source, str) and source.startswith(("http://", "https://")) and not validate_url(source):
             logger.warning("Invalid source URL dropped")
             continue
-        validated.append(source if isinstance(source, dict) else {"name": str(source)})
-    return validated
+        if isinstance(source, dict):
+            entry = {key: str(source[key])[:200] for key in ("name", "url") if source.get(key)}
+            if entry:
+                validated.append(entry)
+        elif source:
+            validated.append({"name": str(source)[:200]})
+    return validated[:5]
 
 
 def _build(widget_id: str, result: Dict, tool_results: List[Dict]) -> Tuple[Dict, List[str]]:
@@ -433,10 +439,15 @@ def _build(widget_id: str, result: Dict, tool_results: List[Dict]) -> Tuple[Dict
             logger.warning("Invalid data for %s: %s", widget_id, errors[:5])
             status = "invalid"
 
+    # The tile shows the sources of the envelope. Models name them in the
+    # data (the schema asks for it there), after the link filter above.
+    sources = result.get("sources") or []
+    if status == "ok" and not sources:
+        sources = content.get("sources") or []
     return {
         "schemaVersion": 1,
         "data": content if status == "ok" else {},
-        "sources": _validated_sources(result.get("sources", [])),
+        "sources": _validated_sources(sources),
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "expiresAt": None,
         "status": status,

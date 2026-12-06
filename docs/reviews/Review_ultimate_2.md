@@ -8,7 +8,7 @@
 
 ## 0. Status
 
-All findings are fixed on `review-fixes` (not committed yet). How it was verified is at the end of this section.
+All findings are fixed on `review-fixes` (commits `4a959e6` to `39580e2`). How it was verified is at the end of this section.
 
 | ID | Status | What was done / what is open |
 |---|---|---|
@@ -48,7 +48,7 @@ All findings are fixed on `review-fixes` (not committed yet). How it was verifie
 - Golden images in Docker: 146 pass; the 18 of weight, body fat and heart rate were regenerated on purpose.
 - Also passed: the E2E test, the scripted evals (13/13) and `flutter build web --release`. `build_runner` reported no changes.
 - Every new test was also run against the code with its fix removed, and it failed.
-- CI has not run on these changes yet.
+- CI passed on commit `39580e2` (run 47692648588): analyze, Flutter tests with the golden images on Linux, backend tests on SQLite and Postgres, E2E and the web build.
 
 ---
 

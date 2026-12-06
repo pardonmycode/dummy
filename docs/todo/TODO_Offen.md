@@ -1,6 +1,6 @@
 # TODO: Was nach dem Review noch offen ist
 
-**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `6f10d3c`, dazu das zweite Review, noch nicht committet).
+**Stand 06.12.2026**, Branch `review-fixes` (nach Commit `39580e2`, dem letzten des zweiten Reviews).
 
 Diese Liste sammelt alles, was nach den Reviews noch zu tun ist, zusammen mit den Entscheidungen vom 06.12.2026. Die Herkunft jedes Punkts steht in Klammern: Befunde wie H9 oder M3 aus [Review_ultimate.md](../reviews/Review_ultimate.md), Befunde wie R2-M1 aus [Review_ultimate_2.md](../reviews/Review_ultimate_2.md), Nummern wie 3.2 aus der Flutter-Review (früher `docs/todo/TODO_Review.md`, steht in der Git-Historie).
 
@@ -191,7 +191,7 @@ Alle Befunde sind umgesetzt, jeder mit Test. Jeder neue Test schlägt fehl, wenn
 - [x] **Login (R2-L2, R2-L3).** Gleiche Antwortzeit für unbekannte E-Mails; Passwort höchstens 72 Byte; die App speichert das Refresh-Token zuerst.
 - [x] **Aufgeräumt (R2-L5).** Unbenutzte Prüfungen, DuckDuckGo-Suche, OpenWeatherMap, `/widgets/available`, Vorlagen-Endpunkte. Dabei gefunden: Die Routen-Funktion schickte keine Koordinaten an OSRM und schlug immer fehl.
 - [x] **Doku und CI (R2-M10, R2-M11, R2-L10, R2-L11).** `openapi.json` aktuell und per Test geprüft; README mit Reverse-Proxy und allen neuen Umgebungsvariablen; CI nur mit Leserechten.
-- [ ] **Noch nicht in der CI gelaufen.** Lokal ist alles grün; nach dem Push den CI-Lauf prüfen.
+- [x] **CI grün.** Lauf 47692648588 auf Commit `39580e2`: alle 6 Jobs bestanden (Analyse, Flutter-Tests mit Golden-Bildern, Backend auf SQLite und Postgres, E2E, Web-Build).
 
 ## L. Bewusst nicht jetzt
 

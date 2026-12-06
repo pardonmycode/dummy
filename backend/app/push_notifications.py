@@ -14,8 +14,9 @@ import json
 import logging
 import time
 import uuid
+from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,23 @@ class FCMMessage:
         return msg
 
 
+MAX_KEPT_MESSAGES = 1000
+PUSH_LOG_RETENTION_DAYS = 30
+
+
+def purge_old_push_logs() -> int:
+    """Delete push logs older than PUSH_LOG_RETENTION_DAYS (R2-L7)."""
+    from sqlalchemy import delete
+
+    from app.models import PushNotificationLog, SessionLocal
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=PUSH_LOG_RETENTION_DAYS)
+    with SessionLocal() as db:
+        result = db.execute(delete(PushNotificationLog).where(PushNotificationLog.sent_at < cutoff))
+        db.commit()
+        return result.rowcount or 0
+
+
 class FCMService:
     """
     Mock FCM service that simulates sending push notifications.
@@ -83,7 +101,8 @@ class FCMService:
     def __init__(self, project_id: str = "widgetly-project", api_key: str = ""):
         self.project_id = project_id
         self.api_key = api_key
-        self.sent_messages: List[Dict[str, Any]] = []
+        # The last messages, for tests and debugging; older ones are dropped
+        self.sent_messages: "deque[Dict[str, Any]]" = deque(maxlen=MAX_KEPT_MESSAGES)
         self.fcm_url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
 
     def send(self, message: FCMMessage) -> Dict[str, Any]:

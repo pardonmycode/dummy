@@ -330,31 +330,16 @@ def widget_action(
     }
 
 
-@router.get("/available")
-def list_available_widgets(user=Depends(get_current_user)):
-    return {
-        "widgets": [
-            "weather_summary",
-            "party_recommendations",
-            "health_insights",
-            "meal_suggestions",
-            "protein_tracker",
-            "carbs_tracker",
-            "water_tracker",
-            "steps_tracker"
-        ]
-    }
-
-
 @router.post("/jobs/{widget_id}")
 async def submit_widget_job(widget_id: str, location: Optional[str] = LocationQuery,
                             user=Depends(get_current_user)):
     """Submit a widget refresh job to the queue."""
     validate_widget_type(widget_id)
-    if await run_in_threadpool(jobs.active_jobs_for, user.id) >= MAX_ACTIVE_JOBS_PER_USER:
-        raise HTTPException(status_code=429, detail="Too many jobs in progress")
     params = {"location": location} if location else {}
-    job_id = await jobs.job_queue.submit(widget_id, user.id, params)
+    try:
+        job_id = await jobs.job_queue.submit(widget_id, user.id, params, max_active=MAX_ACTIVE_JOBS_PER_USER)
+    except jobs.TooManyJobs:
+        raise HTTPException(status_code=429, detail="Too many jobs in progress")
     return {"job_id": job_id, "status": "submitted"}
 
 
@@ -366,8 +351,8 @@ def list_user_jobs(user=Depends(get_current_user)):
 
 @router.get("/jobs/stats")
 def get_queue_stats(user=Depends(get_current_user)):
-    """Get queue statistics."""
-    return {"pending_jobs": jobs.queue_size()}
+    """The user's own queued and running jobs (not the global queue, R2-L9)."""
+    return {"active_jobs": jobs.active_jobs_for(user.id), "max_active_jobs": MAX_ACTIVE_JOBS_PER_USER}
 
 
 @router.get("/jobs/{job_id}")

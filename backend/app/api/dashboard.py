@@ -1,7 +1,13 @@
+"""Dashboards of a user.
+
+Widgets change only through POST /sync, which merges them widget by widget
+(app/sync_merge.py). The other routes read dashboards, create empty ones,
+rename and delete them.
+"""
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional, Union
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -11,13 +17,27 @@ from app.auth import get_current_user, User
 
 router = APIRouter()
 
+MAX_DASHBOARDS_PER_USER = 50
+MAX_NAME_LENGTH = 200
+
+
 class DashboardCreate(BaseModel):
-    name: str
-    layout: Optional[dict] = None
+    model_config = ConfigDict(extra="forbid")  # widgets come with /sync
+
+    name: str = Field(..., min_length=1, max_length=MAX_NAME_LENGTH)
+
 
 class DashboardUpdate(BaseModel):
-    name: Optional[str] = None
-    layout: Optional[dict] = None
+    model_config = ConfigDict(extra="forbid")  # widgets change with /sync
+
+    name: str = Field(..., min_length=1, max_length=MAX_NAME_LENGTH)
+
+
+def _check_dashboard_limit(db: Session, user_id: int) -> None:
+    count = db.scalar(select(func.count()).select_from(Dashboard).where(Dashboard.user_id == user_id))
+    if count >= MAX_DASHBOARDS_PER_USER:
+        raise HTTPException(status_code=409, detail=f"At most {MAX_DASHBOARDS_PER_USER} dashboards")
+
 
 class DashboardResponse(BaseModel):
     id: int
@@ -74,10 +94,11 @@ def create_dashboard(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    _check_dashboard_limit(db, current_user.id)
     dashboard = Dashboard(
         user_id=current_user.id,
         name=request.name,
-        layout=request.layout or {}
+        layout={"widgets": []}
     )
     db.add(dashboard)
     db.commit()
@@ -102,12 +123,11 @@ def update_dashboard(
     ).first()
     if not dashboard:
         raise HTTPException(status_code=404, detail="Dashboard not found")
-    
-    if request.name is not None:
-        dashboard.name = request.name  # type: ignore[assignment]
-    if request.layout is not None:
-        dashboard.layout = request.layout  # type: ignore[assignment]
-    
+    # A sync that read the old version merges again (see _sync_one)
+    db.execute(
+        update(Dashboard).where(Dashboard.id == dashboard.id)
+        .values(name=request.name, version=Dashboard.version + 1, updated_at=utcnow())
+    )
     db.commit()
     db.refresh(dashboard)
     return {
@@ -183,6 +203,7 @@ def _sync_one(db: Session, user_id: int, incoming: SyncDashboard) -> dict:
         row = _find_synced(db, user_id, key)
         merged = sync_merge.merge(row.layout if row is not None else None, client)
         if row is None:
+            _check_dashboard_limit(db, user_id)
             row = Dashboard(user_id=user_id, name=incoming.name, sync_key=key, layout=merged)
             db.add(row)
             try:
@@ -295,59 +316,3 @@ def get_template(template_id: str):
     if template_id not in TEMPLATES:
         raise HTTPException(status_code=404, detail="Template not found")
     return TEMPLATES[template_id]
-
-@router.post("/templates/{template_id}/apply")
-def apply_template(
-    template_id: str,
-    dashboard_id: int,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    if template_id not in TEMPLATES:
-        raise HTTPException(status_code=404, detail="Template not found")
-    
-    dashboard = db.query(Dashboard).filter(
-        Dashboard.id == dashboard_id,
-        Dashboard.user_id == current_user.id
-    ).first()
-    if not dashboard:
-        raise HTTPException(status_code=404, detail="Dashboard not found")
-    
-    template = TEMPLATES[template_id]
-    dashboard.layout = {"widgets": template["widgets"]}  # type: ignore[assignment]
-    db.commit()
-    db.refresh(dashboard)
-    return {
-        "id": dashboard.id,
-        "name": dashboard.name,
-        "layout": dashboard.layout,
-        "message": f"Template '{template_id}' applied"
-    }
-
-# Share / Import
-
-class ImportRequest(BaseModel):
-    layout: dict
-
-@router.post("/import")
-def import_layout(
-    request: ImportRequest,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Import a shared layout as a new dashboard."""
-    name = request.layout.get("name", "Importiertes Dashboard")
-    dashboard = Dashboard(
-        user_id=current_user.id,
-        name=name,
-        layout=request.layout
-    )
-    db.add(dashboard)
-    db.commit()
-    db.refresh(dashboard)
-    return {
-        "id": dashboard.id,
-        "name": dashboard.name,
-        "layout": dashboard.layout,
-        "message": "Layout imported"
-    }

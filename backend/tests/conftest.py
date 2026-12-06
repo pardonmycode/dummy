@@ -22,6 +22,8 @@ os.environ.pop("ENCRYPTION_KEY", None)
 os.environ["DATA_API_URL"] = ""
 os.environ["ENVIRONMENT"] = ""
 os.environ["OPENAI_API_KEY"] = ""
+# The demo notification routes are tested (tests/test_notifications.py)
+os.environ["DEV_ENDPOINTS"] = "1"
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -1,13 +1,19 @@
+"""In-app notifications, device tokens and push settings.
+
+The push and trigger routes send invented content (a storm warning, a
+party, a health insight, or any text). They are for development only and
+answer 404 unless DEV_ENDPOINTS=1 is set; never in production (R2-M7).
+"""
 import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-logger = logging.getLogger(__name__)
 from fastapi import APIRouter, HTTPException, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
+from app.config import dev_switch
 from app.models import User, Notification, DeviceToken, PushNotificationLog, NotificationPreferences, get_db
 from app.push_notifications import (
     fcm_service,
@@ -20,14 +26,29 @@ from app.push_notifications import (
     NOTIFICATION_TYPES,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
+
+MAX_TYPE = 50
+MAX_TITLE = 200
+MAX_MESSAGE = 2000
+
+
+def dev_endpoints_only() -> None:
+    """Routes with invented content exist only with DEV_ENDPOINTS=1."""
+    if not dev_switch("DEV_ENDPOINTS"):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+DEV_ONLY = [Depends(dev_endpoints_only)]
 
 
 # Request/Response models
 class NotificationCreate(BaseModel):
-    type: str
-    title: str
-    message: str
+    type: str = Field(..., min_length=1, max_length=MAX_TYPE)
+    title: str = Field(..., max_length=MAX_TITLE)
+    message: str = Field(..., max_length=MAX_MESSAGE)
     data: Optional[dict] = None
 
 
@@ -42,14 +63,16 @@ class NotificationResponse(BaseModel):
 
 
 class DeviceTokenRequest(BaseModel):
-    token: str
-    platform: str = "unknown"
+    # FCM tokens are about 160 characters, APNs tokens 64
+    token: str = Field(..., min_length=1, max_length=512)
+    platform: str = Field("unknown", min_length=1, max_length=20)
 
 
 class PushTriggerRequest(BaseModel):
-    type: str  # weather_alert, party_reminder, tracker_goal, tracker_milestone, ai_insight
-    title: str
-    message: str
+    # weather_alert, party_reminder, tracker_goal, tracker_milestone, ai_insight
+    type: str = Field(..., min_length=1, max_length=MAX_TYPE)
+    title: str = Field(..., max_length=MAX_TITLE)
+    message: str = Field(..., max_length=MAX_MESSAGE)
     data: Optional[dict] = None
 
 
@@ -256,7 +279,7 @@ def unregister_device_token(
 
 
 # Push notification trigger endpoints
-@router.post("/push")
+@router.post("/push", dependencies=DEV_ONLY)
 def send_push_notification(
     req: PushTriggerRequest,
     db: Session = Depends(get_db),
@@ -325,7 +348,7 @@ def send_push_notification(
 
 
 # Convenience endpoints for specific notification types
-@router.post("/push/weather-alert")
+@router.post("/push/weather-alert", dependencies=DEV_ONLY)
 def trigger_weather_alert(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -359,7 +382,7 @@ def trigger_weather_alert(
     return {"status": "ok", "sent": len(tokens)}
 
 
-@router.post("/push/party-reminder")
+@router.post("/push/party-reminder", dependencies=DEV_ONLY)
 def trigger_party_reminder(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -393,7 +416,7 @@ def trigger_party_reminder(
     return {"status": "ok", "sent": len(tokens)}
 
 
-@router.post("/push/tracker-goal")
+@router.post("/push/tracker-goal", dependencies=DEV_ONLY)
 def trigger_tracker_goal(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -428,7 +451,7 @@ def trigger_tracker_goal(
     return {"status": "ok", "sent": len(tokens)}
 
 
-@router.post("/push/ai-insight")
+@router.post("/push/ai-insight", dependencies=DEV_ONLY)
 def trigger_ai_insight(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -533,7 +556,7 @@ def update_preferences(
 
 
 # Test trigger endpoint (for development)
-@router.post("/trigger")
+@router.post("/trigger", dependencies=DEV_ONLY)
 def test_trigger_notification(
     req: NotificationCreate,
     db: Session = Depends(get_db),

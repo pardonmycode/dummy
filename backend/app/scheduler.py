@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 
 from sqlalchemy import func, select, update
 
-from app import refresh_tokens
+from app import push_notifications, refresh_tokens
 from app.ai import cache, job_queue as jobs, tracing
 from app.models import SessionLocal, WidgetSchedule
 
@@ -100,6 +100,7 @@ def maintenance() -> None:
     jobs.prune()
     jobs.recover_stale_jobs()
     tracing.purge_old_traces()
+    push_notifications.purge_old_push_logs()
     with SessionLocal() as db:
         refresh_tokens.purge_expired(db)
 

@@ -1,9 +1,9 @@
-import os
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, Form, Request
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 import jwt
 from jwt.exceptions import InvalidTokenError
 import bcrypt
@@ -13,7 +13,7 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 
 from app import refresh_tokens
-from app.config import settings
+from app.config import dev_switch, settings
 from app.models import User, get_db
 
 logger = logging.getLogger(__name__)
@@ -22,7 +22,9 @@ router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
 
 # Rate limiter for auth endpoints
-auth_limiter = Limiter(key_func=lambda request: request.client.host)
+# Login tries per client address, the same address as in rate_limit_key.
+# Behind a proxy, uvicorn needs --proxy-headers (see README, R2-M11).
+auth_limiter = Limiter(key_func=get_remote_address)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
@@ -32,6 +34,29 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+
+# bcrypt uses only the first 72 bytes; newer versions refuse longer ones
+MAX_PASSWORD_BYTES = 72
+
+
+@lru_cache(maxsize=1)
+def _dummy_hash() -> str:
+    return get_password_hash("no-account-has-this-password")
+
+
+def authenticate(db: Session, email: str, password: str) -> Optional[User]:
+    """The user with this email and password, or None.
+
+    Without an account (or with an OAuth account, which has no password)
+    the password is still checked against a dummy hash, so the response
+    time does not tell whether the email is registered (R2-L2).
+    """
+    user = db.query(User).filter(User.email == email).first()
+    if user is None or not (user.password_hash or "").startswith("$2"):
+        verify_password(password, _dummy_hash())
+        return None
+    return user if verify_password(password, user.password_hash) else None
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
@@ -84,7 +109,14 @@ class LoginRequest(BaseModel):
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8)
-    name: str
+    name: str = Field(..., max_length=100)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
+        return value
 
 class TokenResponse(BaseModel):
     access_token: str
@@ -136,8 +168,8 @@ def oauth_token(
     db: Session = Depends(get_db),
 ):
     """OAuth2-compatible token endpoint for Swagger UI."""
-    user = db.query(User).filter(User.email == username).first()
-    if not user or not verify_password(password, user.password_hash):
+    user = authenticate(db, username, password)
+    if user is None:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return issue_tokens(db, user)
 
@@ -148,8 +180,8 @@ def login(
     request_body: LoginRequest,
     db: Session = Depends(get_db),
 ):
-    user = db.query(User).filter(User.email == request_body.email).first()
-    if not user or not verify_password(request_body.password, user.password_hash):
+    user = authenticate(db, request_body.email, request_body.password)
+    if user is None:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return TokenResponse(**issue_tokens(db, user))
 
@@ -194,7 +226,7 @@ class OAuthLoginRequest(BaseModel):
     token: str
 
 def _is_dev_oauth():
-    return os.getenv("DEV_OAUTH") == "1"
+    return dev_switch("DEV_OAUTH")
 
 @router.post("/oauth/{provider}")
 def oauth_login(provider: str, request: OAuthLoginRequest, db: Session = Depends(get_db)):

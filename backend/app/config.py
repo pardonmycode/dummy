@@ -10,6 +10,13 @@ def _list(name: str, default: str = "") -> list:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
+def dev_switch(name: str) -> bool:
+    """A development switch such as DEV_OAUTH or DEV_ENDPOINTS: on only with
+    the value "1", and never in production. Read on every call, so tests
+    can change it."""
+    return os.getenv(name) == "1" and os.getenv("ENVIRONMENT") != "production"
+
+
 class Settings:
     # SQLite for local development and tests, Postgres in production:
     # DATABASE_URL=postgresql://user:password@host:5432/widgetly
@@ -37,6 +44,9 @@ class Settings:
     REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "30"))
 
     IS_PRODUCTION = os.getenv("ENVIRONMENT") == "production"
+
+    # Largest request body in bytes; larger requests get 413
+    MAX_REQUEST_BYTES = int(os.getenv("MAX_REQUEST_BYTES", "1000000"))
 
     # Extra allowed web origins, comma-separated
     CORS_ORIGINS = _list("CORS_ORIGINS")

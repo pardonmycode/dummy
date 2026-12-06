@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.api import widgets
 from app import auth
+from app.body_limit import BodySizeLimit
 from app.api import dashboard
 from app.api import tracker
 from app.api import notifications
@@ -59,6 +60,9 @@ async def validation_error_handler(request, exc):
     # cannot be sent back as JSON at all (R2-H2)
     errors = [{key: value for key, value in error.items() if key != "input"} for error in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+# Added before CORS, so a 413 still carries the CORS headers
+app.add_middleware(BodySizeLimit, max_bytes=settings.MAX_REQUEST_BYTES)
 
 app.add_middleware(
     CORSMiddleware,

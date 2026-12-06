@@ -16,7 +16,7 @@ from typing import Dict, List, Optional
 from sqlalchemy import delete, func, select, update
 
 from app import crypto
-from app.models import AIJob, SessionLocal
+from app.models import AIJob, SessionLocal, User
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +69,10 @@ def enqueue(db, widget_id: str, user_id: int, params: Optional[Dict] = None) -> 
     db.add(AIJob(id=job_id, widget_id=widget_id, user_id=user_id, params=params or {},
                  status=JobStatus.PENDING.value, created_at=_now()))
     return job_id
+
+
+class TooManyJobs(Exception):
+    """The user already has the allowed number of queued or running jobs."""
 
 
 def prune(max_age_seconds: float = FINISHED_JOB_SECONDS) -> int:
@@ -159,13 +163,6 @@ def get_user_jobs(user_id: int, limit: int = 10) -> List[Dict]:
         return [_job_dict(db, job) for job in jobs]
 
 
-def queue_size() -> int:
-    """Number of pending jobs."""
-    with SessionLocal() as db:
-        return db.scalar(select(func.count()).select_from(AIJob)
-                         .where(AIJob.status == JobStatus.PENDING.value)) or 0
-
-
 class JobQueue:
     """Worker tasks that run queued jobs in this process."""
 
@@ -193,10 +190,23 @@ class JobQueue:
         if self._wake is not None:
             self._wake.set()
 
-    async def submit(self, widget_id: str, user_id: int, params: Optional[Dict] = None) -> str:
-        """Queue a job and return its ID."""
+    async def submit(self, widget_id: str, user_id: int, params: Optional[Dict] = None,
+                     max_active: Optional[int] = None) -> str:
+        """Queue a job and return its ID.
+
+        With `max_active`, raises TooManyJobs if the user already has that
+        many active jobs. A no-op write locks the user's row first (a row
+        lock in Postgres, the write lock in SQLite), so parallel requests
+        count one after the other and cannot both pass the check (R2-L9).
+        """
         def add():
             with SessionLocal() as db:
+                if max_active is not None:
+                    db.execute(update(User).where(User.id == user_id).values(id=User.id))
+                    active = db.scalar(select(func.count()).select_from(AIJob)
+                                       .where(AIJob.user_id == user_id, AIJob.status.in_(ACTIVE)))
+                    if active >= max_active:
+                        raise TooManyJobs()
                 job_id = enqueue(db, widget_id, user_id, params)
                 db.commit()
                 return job_id

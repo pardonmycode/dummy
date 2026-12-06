@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/custom/custom_tracker_data.dart';
 
 /// Custom tracker widget - user can define name, unit, and goal.
-class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class CustomTrackerWidget extends WidgetDefinition<CustomTrackerData> {
   @override
   String get id => 'custom_tracker';
 
@@ -42,38 +43,36 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  CustomTrackerData parseData(WidgetData? data) =>
+      parseTyped(data, CustomTrackerData.fromJson, const CustomTrackerData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    CustomTrackerData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final trackerName = data['name'] ?? l10n.myTracker;
-    final unit = data['unit'] ?? l10n.units;
-    final goal = (data['goal'] as num?)?.toInt() ?? 100;
-    final current = (data['current'] as num?)?.toInt() ?? 0;
+    final trackerName = data.name ?? l10n.myTracker;
+    final unit = data.unit ?? l10n.units;
+    final goal = data.goal;
+    final current = data.current;
     final remaining = goal - current;
     final progress = current / goal;
-    final entries = data['entries'] as List? ?? [];
+    final entries = data.entries;
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(trackerName, style: AppTheme.titleMedium),
               Text(
@@ -83,8 +82,11 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(l10n.customCurrent(current, unit), style: AppTheme.bodySmall),
               Text(l10n.customOf(goal, unit), style: AppTheme.bodySmall),
@@ -105,10 +107,13 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     children: [
                       CircularProgressIndicator(
                         value: progress,
+                        semanticsLabel: context.l10n.progressSemantics(
+                          ((progress).clamp(0, 1) * 100).round(),
+                        ),
                         strokeWidth: 8,
                         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0 ? Colors.green : Colors.purple,
+                          progress >= 1.0 ? context.appColors.success : Colors.purple,
                         ),
                       ),
                       Column(
@@ -135,7 +140,7 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                         Text(
                           l10n.goalReached,
                           style: AppTheme.bodySmall.copyWith(
-                            color: Colors.green,
+                            color: context.appColors.success,
                           ),
                         ),
                     ],
@@ -153,15 +158,15 @@ class CustomTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: entries.length,
               itemBuilder: (context, index) {
                 final entry = entries[index];
-                final name = entry['name'] ?? l10n.entryName;
-                final amount = (entry['amount'] as num?)?.toInt() ?? 0;
-                final time = entry['time'] ?? '';
+                final name = entry.name ?? l10n.entryName;
+                final amount = entry.amount;
+                final time = entry.time;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.add_circle, size: 16, color: Colors.grey),
+                      Icon(Icons.add_circle, size: 16, color: context.colors.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(

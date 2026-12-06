@@ -74,11 +74,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherTemplateDesc => 'Weather, UV & Air Quality';
 
   @override
-  String downloadFailed(Object error) {
-    return 'Download failed: $error';
-  }
-
-  @override
   String importFailed(Object error) {
     return 'Import failed: $error';
   }
@@ -194,28 +189,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importLayout => 'Import';
 
   @override
-  String get uploadToServer => 'Upload to Server';
-
-  @override
-  String get uploadDescription => 'Upload layout to backend';
-
-  @override
   String get layoutSynced => 'Layout synced';
 
   @override
-  String get syncFailed => 'Sync failed';
-
-  @override
-  String get downloadFromServer => 'Download from Server';
-
-  @override
-  String get downloadDescription => 'Download saved layout';
-
-  @override
-  String get layoutDownloaded => 'Layout downloaded from server';
-
-  @override
-  String get noLayoutOnServer => 'No layout on server';
+  String syncFailed(Object error) {
+    return 'Sync failed: $error';
+  }
 
   @override
   String get fitnessTemplateApplied => 'Fitness template applied';
@@ -882,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String weightToGoal(Object kg) {
-    return 'Still $kg kg to go';
+    return 'Still $kg kg to lose';
   }
 
   @override
@@ -969,4 +948,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entrySaveFailed => 'The entry could not be saved';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get importLayoutTitle => 'Import layout';
+
+  @override
+  String get pasteLayoutHint => 'Paste the layout JSON here';
+
+  @override
+  String errorLoadingDashboard(String error) {
+    return 'The dashboard could not be loaded: $error';
+  }
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap contributors';
+
+  @override
+  String widgetCardSemantics(String name, String state) {
+    return '$name widget, $state';
+  }
+
+  @override
+  String get stateLoading => 'loading';
+
+  @override
+  String get stateReady => 'up to date';
+
+  @override
+  String get stateStale => 'showing saved data';
+
+  @override
+  String get stateEmpty => 'no data';
+
+  @override
+  String get stateError => 'error';
+
+  @override
+  String progressSemantics(int percent) {
+    return '$percent percent of goal';
+  }
+
+  @override
+  String get moveWidgetHint => 'Hold and drag to move';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'All your data will be deleted: dashboards, tracker entries and AI results. This cannot be undone. Enter your password to confirm.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get wrongPassword => 'Wrong password';
+
+  @override
+  String deleteAccountFailed(Object error) {
+    return 'The account could not be deleted: $error';
+  }
+
+  @override
+  String get widgetGone => 'This widget no longer exists.';
+
+  @override
+  String widgetUpdated(String time) {
+    return 'Updated: $time';
+  }
+
+  @override
+  String weightToGain(String kg) {
+    return 'Still $kg kg to gain';
+  }
+
+  @override
+  String get bodyFatRising => 'Body fat rising';
+
+  @override
+  String get heartRateRising => 'Resting heart rate rising';
 }

@@ -20,11 +20,12 @@ class _BlankTileProvider extends TileProvider {
       MemoryImage(TileProvider.transparentImage);
 }
 
-/// Tile sizes on the narrowest screen with two columns (600 px).
+/// The smallest tiles in the app: three columns at 800 px width
+/// (cell = (800 - 2 * 8) / 3 ≈ 261 px, see ResponsiveGridConfig).
 const _tileSizes = {
-  WidgetSize.small: Size(300, 300),
-  WidgetSize.medium: Size(600, 300),
-  WidgetSize.large: Size(600, 600),
+  WidgetSize.small: Size(261, 261),
+  WidgetSize.medium: Size(530, 261),
+  WidgetSize.large: Size(530, 530),
 };
 
 void main() {
@@ -34,44 +35,57 @@ void main() {
   final definitions =
       ProviderContainer().read(widgetRegistryProvider).getAll();
 
-  // New widget types are covered automatically.
-  for (final definition in definitions) {
-    for (final size in definition.supportedSizes) {
-      testWidgets('${definition.id} (${size.name}) shows its sample data',
-          (tester) async {
-        expect(definition.sampleData, isNotEmpty);
+  // New widget types are covered automatically. 2.0 is the largest system
+  // font size (200 %) that the tiles must handle without overflow (5.6).
+  for (final textScale in [1.0, 2.0]) {
+    for (final definition in definitions) {
+      for (final size in definition.supportedSizes) {
+        final scale = textScale == 1.0 ? '' : ', text x$textScale';
+        testWidgets('${definition.id} (${size.name}$scale) shows its sample data',
+            (tester) async {
+          expect(definition.sampleData, isNotEmpty);
 
-        await pumpApp(
-          tester,
-          ProviderScope(
-            overrides: [
-              tileProviderProvider.overrideWithValue(_BlankTileProvider()),
-            ],
-            child: Center(
-              child: SizedBox.fromSize(
-                size: _tileSizes[size],
-                child: WidgetCard(
-                  definition: definition,
-                  instance: WidgetInstance(
-                    id: 'test',
-                    widgetType: definition.id,
-                    size: size,
+          await pumpApp(
+            tester,
+            ProviderScope(
+              overrides: [
+                tileProviderProvider.overrideWithValue(_BlankTileProvider()),
+              ],
+              child: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(textScale),
                   ),
-                  data: WidgetData(
-                    data: definition.sampleData,
-                    generatedAt: DateTime.now(),
+                  child: Center(
+                    child: SizedBox.fromSize(
+                      size: _tileSizes[size],
+                      child: WidgetCard(
+                        definition: definition,
+                        instance: WidgetInstance(
+                          id: 'test',
+                          widgetType: definition.id,
+                          size: size,
+                        ),
+                        data: WidgetData(
+                          data: definition.sampleData,
+                          generatedAt: DateTime.now(),
+                          // The source line takes space below the widget
+                          sources: const [{'name': 'Beispiel'}],
+                        ),
+                        state: WidgetDataState.ready,
+                        config: const WidgetConfig(),
+                      ),
+                    ),
                   ),
-                  state: WidgetDataState.ready,
-                  config: const WidgetConfig(),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pump(const Duration(seconds: 1));
+          );
+          await tester.pump(const Duration(seconds: 1));
 
-        expect(tester.takeException(), isNull);
-      });
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   }
 

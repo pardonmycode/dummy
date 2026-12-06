@@ -27,8 +27,8 @@ def test_user_b_does_not_see_user_a_data(db_session):
     user_b = setup_test_user(db_session, f"test_b_{uuid.uuid4().hex[:8]}@example.com")
 
     # Create tokens using user IDs (as the auth system does)
-    token_a = create_access_token({"sub": str(user_a.id)})
-    token_b = create_access_token({"sub": str(user_b.id)})
+    token_a = create_access_token({"sub": str(user_a.id), "ver": user_a.token_version})
+    token_b = create_access_token({"sub": str(user_b.id), "ver": user_b.token_version})
 
     with TestClient(app) as client:
         # User A adds an entry

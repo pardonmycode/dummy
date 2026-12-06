@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/sleep/sleep_data.dart';
 
 /// Sleep tracker widget - shows sleep duration and quality.
-class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class SleepTrackerWidget extends WidgetDefinition<SleepData> {
   @override
   String get id => 'sleep_tracker';
 
@@ -46,27 +47,22 @@ class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   ];
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  SleepData parseData(WidgetData? data) =>
+      parseTyped(data, SleepData.fromJson, const SleepData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    SleepData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final goal = (data['goal'] as num?)?.toInt() ?? 8;
-    final slept = (data['slept'] as num?)?.toDouble() ?? 0.0;
-    final quality = (data['quality'] as num?)?.toInt() ?? 0;
+    final goal = data.goal;
+    final slept = data.slept;
+    final quality = data.quality;
     final progress = slept / goal;
     final remaining = (goal - slept).round();
 
@@ -75,8 +71,11 @@ class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Progress header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text('$slept${l10n.sleepHours} ${l10n.sleepOf} $goal${l10n.sleepHours}', style: AppTheme.titleMedium),
               Text(
@@ -101,10 +100,13 @@ class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     children: [
                       CircularProgressIndicator(
                         value: progress,
+                        semanticsLabel: context.l10n.progressSemantics(
+                          ((progress).clamp(0, 1) * 100).round(),
+                        ),
                         strokeWidth: 8,
                         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0 ? Colors.green : AppTheme.accent,
+                          progress >= 1.0 ? context.appColors.success : AppTheme.accent,
                         ),
                       ),
                       Column(

@@ -10,9 +10,10 @@ _PartyEvent _$PartyEventFromJson(Map<String, dynamic> json) => _PartyEvent(
   name: json['name'] as String,
   venue: json['venue'] as String,
   time: json['time'] as String,
-  lat: (json['lat'] as num).toDouble(),
-  lng: (json['lng'] as num).toDouble(),
+  lat: (json['lat'] as num?)?.toDouble(),
+  lng: (json['lng'] as num?)?.toDouble(),
   genre: json['genre'] as String?,
+  link: json['link'] as String?,
 );
 
 Map<String, dynamic> _$PartyEventToJson(_PartyEvent instance) =>
@@ -23,6 +24,7 @@ Map<String, dynamic> _$PartyEventToJson(_PartyEvent instance) =>
       'lat': instance.lat,
       'lng': instance.lng,
       'genre': instance.genre,
+      'link': instance.link,
     };
 
 _PartiesData _$PartiesDataFromJson(Map<String, dynamic> json) => _PartiesData(

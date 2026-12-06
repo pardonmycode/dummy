@@ -15,9 +15,6 @@ from datetime import datetime
 client = TestClient(app)
 
 
-def get_test_token(user_id=1):
-    """Create a test JWT token."""
-    return create_access_token(data={"sub": str(user_id)})
 
 
 def setup_test_user(db):
@@ -130,7 +127,7 @@ class TestNotificationEndpoints:
         db = next(get_db())
         try:
             self.user = setup_test_user(db)
-            self.token = get_test_token(self.user.id)
+            self.token = create_access_token(data={"sub": str(self.user.id), "ver": self.user.token_version})
         finally:
             db.close()
 

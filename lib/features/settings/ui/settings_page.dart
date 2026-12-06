@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/services/auth_service.dart';
+import 'package:widgetly/features/settings/ui/delete_account_dialog.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -23,6 +24,19 @@ class SettingsPage extends ConsumerWidget {
               leading: const Icon(Icons.logout),
               title: Text(context.l10n.logout),
               onTap: () => ref.read(authServiceProvider).logout(),
+            ),
+          if (ref.watch(appConfigProvider).useApi)
+            ListTile(
+              key: const Key('delete_account'),
+              leading: Icon(
+                Icons.delete_forever,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                context.l10n.deleteAccount,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              onTap: () => showDeleteAccountDialog(context),
             ),
         ],
       ),

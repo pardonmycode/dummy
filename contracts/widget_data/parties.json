@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "events": [
+      {
+        "name": "Latin Rooftop",
+        "location": "Club Tiefgang, Industriestraße 73, Berlin",
+        "start": "2026-12-06T19:00:00",
+        "end": "2026-12-06T22:00:00",
+        "genre": "Latin",
+        "price": "8 €",
+        "link": "https://events.widgetly.example/e/e322b0eadd",
+        "coordinates": {
+          "lat": 52.52781,
+          "lon": 13.44467
+        }
+      },
+      {
+        "name": "Latin Club",
+        "location": "Kulturbunker, Hafenstraße 89, Berlin",
+        "start": "2026-12-06T19:00:00",
+        "end": "2026-12-06T22:00:00",
+        "genre": "Latin",
+        "price": "8 €",
+        "link": "https://events.widgetly.example/e/91388e803b",
+        "coordinates": {
+          "lat": 52.49466,
+          "lon": 13.43766
+        }
+      },
+      {
+        "name": "Late Night House",
+        "location": "Alte Börse, Uferweg 42, Berlin",
+        "start": "2026-12-06T21:00:00",
+        "end": "2026-12-07T02:00:00",
+        "genre": "House",
+        "price": "20 €",
+        "link": "https://events.widgetly.example/e/f27c50e7bd",
+        "coordinates": {
+          "lat": 52.51589,
+          "lon": 13.40497
+        }
+      }
+    ],
+    "sources": [
+      {
+        "name": "Widgetly Data API (Fake)",
+        "url": "https://data.widgetly.example"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Widgetly Data API (Fake)",
+      "url": "https://data.widgetly.example"
+    }
+  ],
+  "generatedAt": "2026-12-06T18:00:00+00:00",
+  "expiresAt": null,
+  "status": "ok"
+}

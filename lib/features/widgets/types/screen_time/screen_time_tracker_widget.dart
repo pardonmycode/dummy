@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/screen_time/screen_time_data.dart';
 
 /// Screen time tracker widget - shows daily screen time by app.
-class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class ScreenTimeTrackerWidget extends WidgetDefinition<ScreenTimeData> {
   @override
   String get id => 'screen_time_tracker';
 
@@ -41,27 +42,22 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  ScreenTimeData parseData(WidgetData? data) =>
+      parseTyped(data, ScreenTimeData.fromJson, const ScreenTimeData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    ScreenTimeData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final totalMinutes = (data['total'] as num?)?.toInt() ?? 0;
-    final goalMinutes = (data['goal'] as num?)?.toInt() ?? 480;
-    final apps = data['apps'] as List<dynamic>? ?? [];
+    final totalMinutes = data.total;
+    final goalMinutes = data.goal;
+    final apps = data.apps;
 
     final hours = totalMinutes ~/ 60;
     final minutes = totalMinutes % 60;
@@ -71,8 +67,11 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text('$hours${l10n.screenTimeHours} $minutes${l10n.screenTimeMinutes}', style: AppTheme.titleMedium),
               Text(l10n.screenTimeGoal(goalHours), style: AppTheme.labelSmall),
@@ -82,6 +81,9 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           LinearProgressIndicator(
             value: (totalMinutes / goalMinutes).clamp(0.0, 1.0),
+            semanticsLabel: context.l10n.progressSemantics(
+              (((totalMinutes / goalMinutes).clamp(0.0, 1.0)).clamp(0, 1) * 100).round(),
+            ),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
@@ -95,8 +97,8 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: apps.length,
               itemBuilder: (context, index) {
                 final app = apps[index];
-                final name = app['name']?.toString() ?? l10n.screenTimeApp;
-                final appMinutes = (app['minutes'] as num?)?.toInt() ?? 0;
+                final name = app.name ?? l10n.screenTimeApp;
+                final appMinutes = app.minutes;
                 final appHours = appMinutes ~/ 60;
                 final appMins = appMinutes % 60;
 
@@ -104,7 +106,7 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.apps, size: 16, color: Colors.grey),
+                      Icon(Icons.apps, size: 16, color: context.colors.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(child: Text(name, style: AppTheme.bodyMedium)),
                       Text(

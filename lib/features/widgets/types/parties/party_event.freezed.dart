@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PartyEvent {
 
- String get name; String get venue; String get time; double get lat; double get lng; String? get genre;
+ String get name; String get venue; String get time;/// Null when the event has no coordinates: it is listed, but not on
+/// the map.
+ double? get lat; double? get lng; String? get genre; String? get link;
 /// Create a copy of PartyEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $PartyEventCopyWith<PartyEvent> get copyWith => _$PartyEventCopyWithImpl<PartyEv
 @override
 bool operator ==(Object other) {
   final _this = this as PartyEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PartyEvent&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.venue, _this.venue) || other.venue == _this.venue)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.lat, _this.lat) || other.lat == _this.lat)&&(identical(other.lng, _this.lng) || other.lng == _this.lng)&&(identical(other.genre, _this.genre) || other.genre == _this.genre));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PartyEvent&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.venue, _this.venue) || other.venue == _this.venue)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.lat, _this.lat) || other.lat == _this.lat)&&(identical(other.lng, _this.lng) || other.lng == _this.lng)&&(identical(other.genre, _this.genre) || other.genre == _this.genre)&&(identical(other.link, _this.link) || other.link == _this.link));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PartyEvent;
-  return Object.hash(runtimeType,_this.name,_this.venue,_this.time,_this.lat,_this.lng,_this.genre);
+  return Object.hash(runtimeType,_this.name,_this.venue,_this.time,_this.lat,_this.lng,_this.genre,_this.link);
 }
 
 @override
 String toString() {
   final _this = this as PartyEvent;
-  return 'PartyEvent(name: ${_this.name}, venue: ${_this.venue}, time: ${_this.time}, lat: ${_this.lat}, lng: ${_this.lng}, genre: ${_this.genre})';
+  return 'PartyEvent(name: ${_this.name}, venue: ${_this.venue}, time: ${_this.time}, lat: ${_this.lat}, lng: ${_this.lng}, genre: ${_this.genre}, link: ${_this.link})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $PartyEventCopyWith<$Res>  {
   factory $PartyEventCopyWith(PartyEvent value, $Res Function(PartyEvent) _then) = _$PartyEventCopyWithImpl;
 @useResult
 $Res call({
- String name, String venue, String time, double lat, double lng, String? genre
+ String name, String venue, String time, double? lat, double? lng, String? genre, String? link
 });
 
 
@@ -71,14 +73,15 @@ class _$PartyEventCopyWithImpl<$Res>
 
 /// Create a copy of PartyEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? venue = null,Object? time = null,Object? lat = null,Object? lng = null,Object? genre = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? venue = null,Object? time = null,Object? lat = freezed,Object? lng = freezed,Object? genre = freezed,Object? link = freezed,}) {
   return _then(PartyEvent(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,venue: null == venue ? _self.venue : venue // ignore: cast_nullable_to_non_nullable
 as String,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as String,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
-as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
-as double,genre: freezed == genre ? _self.genre : genre // ignore: cast_nullable_to_non_nullable
+as String,lat: freezed == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
+as double?,lng: freezed == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
+as double?,genre: freezed == genre ? _self.genre : genre // ignore: cast_nullable_to_non_nullable
+as String?,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String venue,  String time,  double lat,  double lng,  String? genre)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String venue,  String time,  double? lat,  double? lng,  String? genre,  String? link)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PartyEvent() when $default != null:
-return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre);case _:
+return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre,_that.link);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String venue,  String time,  double lat,  double lng,  String? genre)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String venue,  String time,  double? lat,  double? lng,  String? genre,  String? link)  $default,) {final _that = this;
 switch (_that) {
 case _PartyEvent():
-return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre);case _:
+return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre,_that.link);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String venue,  String time,  double lat,  double lng,  String? genre)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String venue,  String time,  double? lat,  double? lng,  String? genre,  String? link)?  $default,) {final _that = this;
 switch (_that) {
 case _PartyEvent() when $default != null:
-return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre);case _:
+return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genre,_that.link);case _:
   return null;
 
 }
@@ -220,15 +223,18 @@ return $default(_that.name,_that.venue,_that.time,_that.lat,_that.lng,_that.genr
 @JsonSerializable()
 
 class _PartyEvent implements PartyEvent {
-  const _PartyEvent({required this.name, required this.venue, required this.time, required this.lat, required this.lng, this.genre});
+  const _PartyEvent({required this.name, required this.venue, required this.time, this.lat, this.lng, this.genre, this.link});
   factory _PartyEvent.fromJson(Map<String, dynamic> json) => _$PartyEventFromJson(json);
 
 @override final  String name;
 @override final  String venue;
 @override final  String time;
-@override final  double lat;
-@override final  double lng;
+/// Null when the event has no coordinates: it is listed, but not on
+/// the map.
+@override final  double? lat;
+@override final  double? lng;
 @override final  String? genre;
+@override final  String? link;
 
 /// Create a copy of PartyEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PartyEvent&&(identical(other.name, name) || other.name == name)&&(identical(other.venue, venue) || other.venue == venue)&&(identical(other.time, time) || other.time == time)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.genre, genre) || other.genre == genre));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PartyEvent&&(identical(other.name, name) || other.name == name)&&(identical(other.venue, venue) || other.venue == venue)&&(identical(other.time, time) || other.time == time)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.genre, genre) || other.genre == genre)&&(identical(other.link, link) || other.link == link));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,venue,time,lat,lng,genre);
+    return Object.hash(runtimeType,name,venue,time,lat,lng,genre,link);
 }
 
 @override
 String toString() {
-    return 'PartyEvent(name: $name, venue: $venue, time: $time, lat: $lat, lng: $lng, genre: $genre)';
+    return 'PartyEvent(name: $name, venue: $venue, time: $time, lat: $lat, lng: $lng, genre: $genre, link: $link)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$PartyEventCopyWith<$Res> implements $PartyEventCopyWith<$
   factory _$PartyEventCopyWith(_PartyEvent value, $Res Function(_PartyEvent) _then) = __$PartyEventCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String venue, String time, double lat, double lng, String? genre
+ String name, String venue, String time, double? lat, double? lng, String? genre, String? link
 });
 
 
@@ -282,14 +288,15 @@ class __$PartyEventCopyWithImpl<$Res>
 
 /// Create a copy of PartyEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? venue = null,Object? time = null,Object? lat = null,Object? lng = null,Object? genre = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? venue = null,Object? time = null,Object? lat = freezed,Object? lng = freezed,Object? genre = freezed,Object? link = freezed,}) {
   return _then(_PartyEvent(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,venue: null == venue ? _self.venue : venue // ignore: cast_nullable_to_non_nullable
 as String,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as String,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
-as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
-as double,genre: freezed == genre ? _self.genre : genre // ignore: cast_nullable_to_non_nullable
+as String,lat: freezed == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
+as double?,lng: freezed == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
+as double?,genre: freezed == genre ? _self.genre : genre // ignore: cast_nullable_to_non_nullable
+as String?,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

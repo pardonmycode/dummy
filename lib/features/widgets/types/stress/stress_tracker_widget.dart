@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/stress/stress_data.dart';
 
 /// Stress tracker widget - shows stress level and trend.
-class StressTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class StressTrackerWidget extends WidgetDefinition<StressData> {
   @override
   String get id => 'stress_tracker';
 
@@ -36,39 +37,37 @@ class StressTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  StressData parseData(WidgetData? data) =>
+      parseTyped(data, StressData.fromJson, const StressData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    StressData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final level = (data['level'] as num?)?.toInt() ?? 50;
-    final advice = data['advice'] as String? ?? '';
+    final level = data.level;
+    final advice = data.advice;
 
     final levelColor = level < 30
-        ? Colors.green
+        ? context.appColors.success
         : level < 70
-        ? Colors.orange
-        : Colors.red;
+        ? context.appColors.warning
+        : context.colors.error;
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(l10n.stressToday, style: AppTheme.titleMedium),
               Text(

@@ -67,7 +67,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Wait for initial async load
-      await Future.delayed(const Duration(milliseconds: 100));
+      await container.read(dashboardWidgetsProvider.future);
 
       final notifier = container.read(dashboardWidgetsProvider.notifier);
       final initialCount = getWidgets(container).length;
@@ -84,7 +84,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Wait for initial async load
-      await Future.delayed(const Duration(milliseconds: 100));
+      await container.read(dashboardWidgetsProvider.future);
 
       final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather);
@@ -102,7 +102,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Wait for initial async load
-      await Future.delayed(const Duration(milliseconds: 100));
+      await container.read(dashboardWidgetsProvider.future);
 
       final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather, config: {'location': 'Berlin'});
@@ -122,7 +122,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Wait for initial async load
-      await Future.delayed(const Duration(milliseconds: 100));
+      await container.read(dashboardWidgetsProvider.future);
 
       final notifier = container.read(dashboardWidgetsProvider.notifier);
       notifier.addWidget(WidgetTypeIds.weather);

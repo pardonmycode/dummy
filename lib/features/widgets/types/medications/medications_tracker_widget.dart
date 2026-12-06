@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/medications/medications_data.dart';
 
 /// Medications and supplements tracker widget.
-class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class MedicationsTrackerWidget extends WidgetDefinition<MedicationsData> {
   @override
   String get id => 'medications_tracker';
 
@@ -58,26 +59,21 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  MedicationsData parseData(WidgetData? data) =>
+      parseTyped(data, MedicationsData.fromJson, const MedicationsData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    MedicationsData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final medications = data['medications'] as List<dynamic>? ?? [];
-    final upcoming = data['upcoming'] as List<dynamic>? ?? [];
+    final medications = data.medications;
+    final upcoming = data.upcoming;
 
     return SingleChildScrollView(
       child: Column(
@@ -91,7 +87,7 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             Center(
               child: Column(
                 children: [
-                  const Icon(Icons.medication, size: 48, color: Colors.grey),
+                  Icon(Icons.medication, size: 48, color: context.colors.onSurfaceVariant),
                   const SizedBox(height: 8),
                   Text(
                     l10n.medicationsNoneToday,
@@ -107,11 +103,11 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: medications.length,
               itemBuilder: (context, index) {
                 final med = medications[index];
-                final name = med['name']?.toString() ?? l10n.medicationName;
-                final dose = med['dose']?.toString() ?? '';
-                final time = med['time']?.toString() ?? '';
-                final taken = med['taken'] == true;
-                final type = med['type']?.toString() ?? 'medication';
+                final name = med.name ?? l10n.medicationName;
+                final dose = med.dose;
+                final time = med.time;
+                final taken = med.taken;
+                final type = med.type;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -120,7 +116,7 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       Icon(
                         taken ? Icons.check_circle : Icons.circle_outlined,
                         size: 16,
-                        color: taken ? Colors.green : null,
+                        color: taken ? context.appColors.success : null,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -153,13 +149,13 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.green.withValues(alpha: 0.1),
+                            color: context.appColors.success.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             l10n.supplementName,
                             style: AppTheme.labelSmall.copyWith(
-                              color: Colors.green,
+                              color: context.appColors.success,
                             ),
                           ),
                         ),
@@ -175,13 +171,13 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             Text(l10n.medicationsNext, style: AppTheme.labelMedium),
             const SizedBox(height: 4),
             ...upcoming.map((u) {
-              final name = u['name']?.toString() ?? l10n.medicationName;
-              final time = u['time']?.toString() ?? '';
+              final name = u.name ?? l10n.medicationName;
+              final time = u.time;
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    const Icon(Icons.alarm, size: 14, color: Colors.orange),
+                    Icon(Icons.alarm, size: 14, color: context.appColors.warning),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text('$name $time', style: AppTheme.bodySmall),

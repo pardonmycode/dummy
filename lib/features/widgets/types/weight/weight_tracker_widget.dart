@@ -5,9 +5,11 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/weight/weight_data.dart';
+import 'package:widgetly/features/widgets/core/goal_trend.dart';
 
 /// Weight tracker widget - shows current weight, goal, and progress.
-class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class WeightTrackerWidget extends WidgetDefinition<WeightData> {
   @override
   String get id => 'weight_tracker';
 
@@ -39,42 +41,39 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  WeightData parseData(WidgetData? data) =>
+      parseTyped(data, WeightData.fromJson, const WeightData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    WeightData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final current = (data['current'] as num?)?.toDouble() ?? 0.0;
-    final goal = (data['goal'] as num?)?.toDouble() ?? 0.0;
-    final start = (data['start'] as num?)?.toDouble() ?? current;
-    final trend = data['trend'] as String? ?? 'stable';
-    final lastChange = data['lastChange'] as String? ?? '';
+    final current = data.current;
+    final goal = data.goal;
+    final start = data.start ?? current;
+    final trend = Trend.parse(data.trend);
+    final lastChange = data.lastChange;
 
-    final diff = current - goal;
-    final progress = (start - goal) != 0
-        ? (current - start) / (start - goal)
-        : 0;
+    final diff = (current - goal).abs();
+    final progress = goalProgress(start: start, current: current, goal: goal);
+    final reached = goalReached(start: start, current: current, goal: goal);
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Current weight display
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +101,8 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           // Progress bar
           LinearProgressIndicator(
-            value: progress.clamp(0.0, 1.0).toDouble(),
+            value: progress,
+            semanticsLabel: context.l10n.progressSemantics((progress * 100).round()),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
@@ -110,72 +110,30 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           // Diff text
           Text(
-            diff > 0
-                ? l10n.weightToGoal(diff.toStringAsFixed(1))
-                : l10n.goalReached,
+            reached
+                ? l10n.goalReached
+                : current > goal
+                    ? l10n.weightToGoal(diff.toStringAsFixed(1))
+                    : l10n.weightToGain(diff.toStringAsFixed(1)),
             style: AppTheme.bodySmall,
           ),
           const SizedBox(height: 8),
 
-          // Trend indicator
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _trendColor(trend).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(_trendIcon(trend), size: 16, color: _trendColor(trend)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_trendText(l10n, trend), style: AppTheme.bodyMedium),
-                      if (lastChange.isNotEmpty)
-                        Text(lastChange, style: AppTheme.caption),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          TrendBanner(
+            trend: trend,
+            text: _trendText(l10n, trend),
+            detail: lastChange,
+            // Losing weight is good when the goal is below the start
+            fallingIsGood: goal <= start,
           ),
         ],
       ),
     );
   }
 
-  Color _trendColor(String trend) {
-    switch (trend) {
-      case 'down':
-        return Colors.green;
-      case 'up':
-        return Colors.orange;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  IconData _trendIcon(String trend) {
-    switch (trend) {
-      case 'down':
-        return Icons.trending_down;
-      case 'up':
-        return Icons.trending_up;
-      default:
-        return Icons.remove;
-    }
-  }
-
-  String _trendText(AppLocalizations l10n, String trend) {
-    switch (trend) {
-      case 'down':
-        return l10n.weightLoss;
-      case 'up':
-        return l10n.weightGain;
-      default:
-        return l10n.weightStable;
-    }
-  }
+  String _trendText(AppLocalizations l10n, Trend trend) => switch (trend) {
+        Trend.falling => l10n.weightLoss,
+        Trend.rising => l10n.weightGain,
+        Trend.stable => l10n.weightStable,
+      };
 }

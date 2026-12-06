@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -217,12 +214,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weather, UV & Air Quality'**
   String get weatherTemplateDesc;
-
-  /// No description provided for @downloadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: {error}'**
-  String downloadFailed(Object error);
 
   /// No description provided for @importFailed.
   ///
@@ -446,18 +437,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get importLayout;
 
-  /// No description provided for @uploadToServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload to Server'**
-  String get uploadToServer;
-
-  /// No description provided for @uploadDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload layout to backend'**
-  String get uploadDescription;
-
   /// No description provided for @layoutSynced.
   ///
   /// In en, this message translates to:
@@ -467,32 +446,8 @@ abstract class AppLocalizations {
   /// No description provided for @syncFailed.
   ///
   /// In en, this message translates to:
-  /// **'Sync failed'**
-  String get syncFailed;
-
-  /// No description provided for @downloadFromServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Download from Server'**
-  String get downloadFromServer;
-
-  /// No description provided for @downloadDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Download saved layout'**
-  String get downloadDescription;
-
-  /// No description provided for @layoutDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Layout downloaded from server'**
-  String get layoutDownloaded;
-
-  /// No description provided for @noLayoutOnServer.
-  ///
-  /// In en, this message translates to:
-  /// **'No layout on server'**
-  String get noLayoutOnServer;
+  /// **'Sync failed: {error}'**
+  String syncFailed(Object error);
 
   /// No description provided for @fitnessTemplateApplied.
   ///
@@ -1691,7 +1646,7 @@ abstract class AppLocalizations {
   /// No description provided for @weightToGoal.
   ///
   /// In en, this message translates to:
-  /// **'Still {kg} kg to go'**
+  /// **'Still {kg} kg to lose'**
   String weightToGoal(Object kg);
 
   /// No description provided for @steps_label.
@@ -1849,6 +1804,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The entry could not be saved'**
   String get entrySaveFailed;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @importLayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import layout'**
+  String get importLayoutTitle;
+
+  /// No description provided for @pasteLayoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the layout JSON here'**
+  String get pasteLayoutHint;
+
+  /// No description provided for @errorLoadingDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard could not be loaded: {error}'**
+  String errorLoadingDashboard(String error);
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get openMap;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap contributors'**
+  String get mapAttribution;
+
+  /// No description provided for @widgetCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} widget, {state}'**
+  String widgetCardSemantics(String name, String state);
+
+  /// No description provided for @stateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'loading'**
+  String get stateLoading;
+
+  /// No description provided for @stateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'up to date'**
+  String get stateReady;
+
+  /// No description provided for @stateStale.
+  ///
+  /// In en, this message translates to:
+  /// **'showing saved data'**
+  String get stateStale;
+
+  /// No description provided for @stateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'no data'**
+  String get stateEmpty;
+
+  /// No description provided for @stateError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get stateError;
+
+  /// No description provided for @progressSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} percent of goal'**
+  String progressSemantics(int percent);
+
+  /// No description provided for @moveWidgetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and drag to move'**
+  String get moveWidgetHint;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All your data will be deleted: dashboards, tracker entries and AI results. This cannot be undone. Enter your password to confirm.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get wrongPassword;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted: {error}'**
+  String deleteAccountFailed(Object error);
+
+  /// No description provided for @widgetGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This widget no longer exists.'**
+  String get widgetGone;
+
+  /// No description provided for @widgetUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {time}'**
+  String widgetUpdated(String time);
+
+  /// No description provided for @weightToGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Still {kg} kg to gain'**
+  String weightToGain(String kg);
+
+  /// No description provided for @bodyFatRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat rising'**
+  String get bodyFatRising;
+
+  /// No description provided for @heartRateRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate rising'**
+  String get heartRateRising;
 }
 
 class _AppLocalizationsDelegate

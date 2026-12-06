@@ -36,7 +36,7 @@ dependencies:
   material_design_icons_flutter: ^7.0.7296
 
   # State management
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: ^3.5.0
 
   # Routing
   go_router: ^16.0.0

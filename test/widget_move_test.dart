@@ -12,6 +12,7 @@ void main() {
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       container = ProviderContainer();
+      await container.read(dashboardWidgetsProvider.future);
     });
 
     tearDown(() {

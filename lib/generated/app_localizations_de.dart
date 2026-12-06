@@ -74,11 +74,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weatherTemplateDesc => 'Wetter, UV & Luftqualität';
 
   @override
-  String downloadFailed(Object error) {
-    return 'Download fehlgeschlagen';
-  }
-
-  @override
   String importFailed(Object error) {
     return 'Import fehlgeschlagen: $error';
   }
@@ -194,28 +189,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importLayout => 'Importieren';
 
   @override
-  String get uploadToServer => 'Upload zum Server';
-
-  @override
-  String get uploadDescription => 'Layout auf Backend hochladen';
-
-  @override
   String get layoutSynced => 'Layout synchronisiert';
 
   @override
-  String get syncFailed => 'Synchronisation fehlgeschlagen';
-
-  @override
-  String get downloadFromServer => 'Vom Server laden';
-
-  @override
-  String get downloadDescription => 'Gespeichertes Layout herunterladen';
-
-  @override
-  String get layoutDownloaded => 'Layout vom Server geladen';
-
-  @override
-  String get noLayoutOnServer => 'Kein Layout auf dem Server';
+  String syncFailed(Object error) {
+    return 'Synchronisieren fehlgeschlagen: $error';
+  }
 
   @override
   String get fitnessTemplateApplied => 'Fitness-Vorlage angewendet';
@@ -969,4 +948,92 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get entrySaveFailed => 'Der Eintrag konnte nicht gespeichert werden';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get importLayoutTitle => 'Layout importieren';
+
+  @override
+  String get pasteLayoutHint => 'Layout-JSON hier einfügen';
+
+  @override
+  String errorLoadingDashboard(String error) {
+    return 'Das Dashboard konnte nicht geladen werden: $error';
+  }
+
+  @override
+  String get openMap => 'Karte öffnen';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap-Mitwirkende';
+
+  @override
+  String widgetCardSemantics(String name, String state) {
+    return 'Widget $name, $state';
+  }
+
+  @override
+  String get stateLoading => 'wird geladen';
+
+  @override
+  String get stateReady => 'aktuell';
+
+  @override
+  String get stateStale => 'zeigt gespeicherte Daten';
+
+  @override
+  String get stateEmpty => 'keine Daten';
+
+  @override
+  String get stateError => 'Fehler';
+
+  @override
+  String progressSemantics(int percent) {
+    return '$percent Prozent vom Ziel';
+  }
+
+  @override
+  String get moveWidgetHint => 'Gedrückt halten und ziehen zum Verschieben';
+
+  @override
+  String get duplicate => 'Duplizieren';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Alle deine Daten werden gelöscht: Dashboards, Tracker-Einträge und KI-Ergebnisse. Das lässt sich nicht rückgängig machen. Gib zur Bestätigung dein Passwort ein.';
+
+  @override
+  String get deleteAccountConfirm => 'Endgültig löschen';
+
+  @override
+  String get wrongPassword => 'Falsches Passwort';
+
+  @override
+  String deleteAccountFailed(Object error) {
+    return 'Das Konto konnte nicht gelöscht werden: $error';
+  }
+
+  @override
+  String get widgetGone => 'Dieses Widget gibt es nicht mehr.';
+
+  @override
+  String widgetUpdated(String time) {
+    return 'Stand: $time';
+  }
+
+  @override
+  String weightToGain(String kg) {
+    return 'Noch $kg kg zunehmen';
+  }
+
+  @override
+  String get bodyFatRising => 'Körperfett steigt';
+
+  @override
+  String get heartRateRising => 'Ruhepuls steigt';
 }

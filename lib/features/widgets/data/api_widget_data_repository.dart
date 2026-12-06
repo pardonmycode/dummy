@@ -57,7 +57,9 @@ class ApiWidgetDataRepository implements WidgetDataRepository {
         cause: 'expected an object with a "data" object',
       );
     }
-    if (body['status'] == 'error') {
+    // "invalid" has empty data: like an error, it must not replace the
+    // cached data of the tile (R2-L4). "stale" is the last valid data.
+    if (body['status'] == 'error' || body['status'] == 'invalid') {
       throw Exception('Backend could not load $widgetType: ${body['data']}');
     }
     return body;

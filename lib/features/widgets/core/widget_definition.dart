@@ -112,6 +112,22 @@ abstract class WidgetDefinition<T> {
   }
 }
 
+/// Parses [data] with [fromJson]. Missing data gives [empty]; malformed
+/// data (wrong types) too, so one bad field does not break the dashboard.
+T parseTyped<T>(
+  WidgetData? data,
+  T Function(Map<String, dynamic> json) fromJson,
+  T empty,
+) {
+  if (data == null) return empty;
+  try {
+    return fromJson(data.data);
+  } on Object catch (e) {
+    debugPrint('[Widget] Unreadable data, showing nothing: $e');
+    return empty;
+  }
+}
+
 /// Configuration field definition for widget forms.
 class WidgetConfigField {
   final String key;

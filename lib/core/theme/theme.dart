@@ -1,7 +1,4 @@
-import 'package:material_ui/material_ui.dart' as flutter;
-import 'package:material_ui/material_ui.dart'
-    show Color, Colors, TextStyle, FontWeight, BoxShadow, Offset, Brightness,
-           ColorScheme;
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens for the Widgetly app.
 class AppTheme {
@@ -150,128 +147,118 @@ class AppTheme {
   );
 
   /// Build light theme using ColorScheme
-  static flutter.ThemeData light() {
-    return flutter.ThemeData(
-      colorScheme: lightScheme,
-      brightness: flutter.Brightness.light,
-      scaffoldBackgroundColor: lightScheme.surfaceContainerHighest,
-      cardTheme: flutter.CardThemeData(
-        color: lightScheme.surface,
+  static ThemeData light() => _build(lightScheme, AppColors.light);
+
+  /// Build dark theme using ColorScheme
+  static ThemeData dark() => _build(darkScheme, AppColors.dark);
+
+  static ThemeData _build(ColorScheme scheme, AppColors colors) {
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radiusMd),
+    );
+    const buttonPadding = EdgeInsets.symmetric(
+      horizontal: spacingMd,
+      vertical: spacingSm,
+    );
+    return ThemeData(
+      colorScheme: scheme,
+      brightness: scheme.brightness,
+      scaffoldBackgroundColor: scheme.surfaceContainerHighest,
+      extensions: [colors],
+      cardTheme: CardThemeData(
+        color: scheme.surface,
         elevation: 0,
-        shape: flutter.RoundedRectangleBorder(
-          borderRadius: flutter.BorderRadius.circular(radiusLg),
-          side: flutter.BorderSide(color: lightScheme.outline, width: 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusLg),
+          side: BorderSide(color: scheme.outline, width: 1),
         ),
       ),
-      appBarTheme: flutter.AppBarTheme(
-        backgroundColor: lightScheme.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
         elevation: 0,
-        titleTextStyle: titleMedium.copyWith(color: lightScheme.onSurface),
-        iconTheme: flutter.IconThemeData(color: lightScheme.onSurface),
+        titleTextStyle: titleMedium.copyWith(color: scheme.onSurface),
+        iconTheme: IconThemeData(color: scheme.onSurface),
         centerTitle: true,
       ),
-      elevatedButtonTheme: flutter.ElevatedButtonThemeData(
-        style: flutter.ElevatedButton.styleFrom(
-          backgroundColor: lightScheme.primary,
-          foregroundColor: lightScheme.onPrimary,
-          padding: const flutter.EdgeInsets.symmetric(
-            horizontal: spacingMd,
-            vertical: spacingSm,
-          ),
-          shape: flutter.RoundedRectangleBorder(
-            borderRadius: flutter.BorderRadius.circular(radiusMd),
-          ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          padding: buttonPadding,
+          shape: buttonShape,
           textStyle: label,
         ),
       ),
-      outlinedButtonTheme: flutter.OutlinedButtonThemeData(
-        style: flutter.OutlinedButton.styleFrom(
-          foregroundColor: lightScheme.primary,
-          side: flutter.BorderSide(color: lightScheme.primary),
-          padding: const flutter.EdgeInsets.symmetric(
-            horizontal: spacingMd,
-            vertical: spacingSm,
-          ),
-          shape: flutter.RoundedRectangleBorder(
-            borderRadius: flutter.BorderRadius.circular(radiusMd),
-          ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
+          side: BorderSide(color: scheme.primary),
+          padding: buttonPadding,
+          shape: buttonShape,
           textStyle: label,
         ),
       ),
-      chipTheme: flutter.ChipThemeData(
-        backgroundColor: lightScheme.outline,
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.outline,
         labelStyle: bodySmall,
-        padding: const flutter.EdgeInsets.symmetric(horizontal: spacingSm, vertical: 2),
-        shape: flutter.RoundedRectangleBorder(
-          borderRadius: flutter.BorderRadius.circular(radiusFull),
+        padding: const EdgeInsets.symmetric(horizontal: spacingSm, vertical: 2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusFull),
         ),
       ),
-      iconTheme: flutter.IconThemeData(color: lightScheme.onSurface, size: 20),
-      dividerTheme: flutter.DividerThemeData(color: lightScheme.outline, thickness: 1),
+      iconTheme: IconThemeData(color: scheme.onSurface, size: 20),
+      dividerTheme: DividerThemeData(color: scheme.outline, thickness: 1),
       useMaterial3: true,
     );
   }
+}
 
-  /// Build dark theme using ColorScheme
-  static flutter.ThemeData dark() {
-    return flutter.ThemeData(
-      colorScheme: darkScheme,
-      brightness: flutter.Brightness.dark,
-      scaffoldBackgroundColor: darkScheme.surfaceContainerHighest,
-      cardTheme: flutter.CardThemeData(
-        color: darkScheme.surface,
-        elevation: 0,
-        shape: flutter.RoundedRectangleBorder(
-          borderRadius: flutter.BorderRadius.circular(radiusLg),
-          side: flutter.BorderSide(color: darkScheme.outline, width: 1),
-        ),
-      ),
-      appBarTheme: flutter.AppBarTheme(
-        backgroundColor: darkScheme.surface,
-        elevation: 0,
-        titleTextStyle: titleMedium.copyWith(color: darkScheme.onSurface),
-        iconTheme: flutter.IconThemeData(color: darkScheme.onSurface),
-        centerTitle: true,
-      ),
-      elevatedButtonTheme: flutter.ElevatedButtonThemeData(
-        style: flutter.ElevatedButton.styleFrom(
-          backgroundColor: darkScheme.primary,
-          foregroundColor: darkScheme.onPrimary,
-          padding: const flutter.EdgeInsets.symmetric(
-            horizontal: spacingMd,
-            vertical: spacingSm,
-          ),
-          shape: flutter.RoundedRectangleBorder(
-            borderRadius: flutter.BorderRadius.circular(radiusMd),
-          ),
-          textStyle: label,
-        ),
-      ),
-      outlinedButtonTheme: flutter.OutlinedButtonThemeData(
-        style: flutter.OutlinedButton.styleFrom(
-          foregroundColor: darkScheme.primary,
-          side: flutter.BorderSide(color: darkScheme.primary),
-          padding: const flutter.EdgeInsets.symmetric(
-            horizontal: spacingMd,
-            vertical: spacingSm,
-          ),
-          shape: flutter.RoundedRectangleBorder(
-            borderRadius: flutter.BorderRadius.circular(radiusMd),
-          ),
-          textStyle: label,
-        ),
-      ),
-      chipTheme: flutter.ChipThemeData(
-        backgroundColor: darkScheme.outline,
-        labelStyle: bodySmall,
-        padding: const flutter.EdgeInsets.symmetric(horizontal: spacingSm, vertical: 2),
-        shape: flutter.RoundedRectangleBorder(
-          borderRadius: flutter.BorderRadius.circular(radiusFull),
-        ),
-      ),
-      iconTheme: flutter.IconThemeData(color: darkScheme.onSurface, size: 20),
-      dividerTheme: flutter.DividerThemeData(color: darkScheme.outline, thickness: 1),
-      useMaterial3: true,
+/// Status colors that ColorScheme has no slot for. Errors use
+/// `colorScheme.error`; muted icons and text use `colorScheme.onSurfaceVariant`.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({required this.success, required this.warning});
+
+  /// A goal is reached, a task or dose is done.
+  final Color success;
+
+  /// Needs attention, but is not an error (for example stale data).
+  final Color warning;
+
+  static const light = AppColors(
+    success: Color(0xFF1E8449),
+    warning: Color(0xFFB9770E),
+  );
+
+  static const dark = AppColors(
+    success: Color(0xFF2ECC71),
+    warning: Color(0xFFF39C12),
+  );
+
+  @override
+  AppColors copyWith({Color? success, Color? warning}) => AppColors(
+        success: success ?? this.success,
+        warning: warning ?? this.warning,
+      );
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    return AppColors(
+      success: Color.lerp(success, other.success, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
     );
+  }
+}
+
+extension AppThemeContext on BuildContext {
+  ColorScheme get colors => Theme.of(this).colorScheme;
+
+  /// Falls back to the default for the current brightness, so widgets also
+  /// work under a plain `MaterialApp` (for example in tests).
+  AppColors get appColors {
+    final theme = Theme.of(this);
+    return theme.extension<AppColors>() ??
+        (theme.brightness == Brightness.dark ? AppColors.dark : AppColors.light);
   }
 }

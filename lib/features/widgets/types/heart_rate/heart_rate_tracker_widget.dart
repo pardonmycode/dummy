@@ -4,9 +4,11 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/heart_rate/heart_rate_data.dart';
+import 'package:widgetly/features/widgets/core/goal_trend.dart';
 
 /// Heart rate tracker widget - shows current and resting heart rate.
-class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
   @override
   String get id => 'heart_rate_tracker';
 
@@ -32,46 +34,41 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  HeartRateData parseData(WidgetData? data) =>
+      parseTyped(data, HeartRateData.fromJson, const HeartRateData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    HeartRateData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final current = (data['current'] as num?)?.toInt() ?? 0;
-    final resting = (data['resting'] as num?)?.toInt() ?? 0;
-    final max = (data['max'] as num?)?.toInt() ?? 0;
-    final trend = data['trend'] as String? ?? 'stable';
+    final current = data.current;
+    final resting = data.resting;
+    final max = data.max;
+    final trend = Trend.parse(data.trend);
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            // Wraps instead of overflowing with a large system font
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
-                    Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
-                  ],
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.heartRateCurrent, style: AppTheme.labelSmall),
+                  Text('$current ${l10n.heartRateBpm}', style: AppTheme.titleMedium),
+                ],
               ),
-              const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -103,26 +100,14 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           const SizedBox(height: 8),
 
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.heart_broken, size: 16, color: Colors.red),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    trend == 'down'
-                        ? l10n.heartRateImproving
-                        : l10n.heartRateStable,
-                    style: AppTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
+          // A falling resting heart rate is a sign of better fitness
+          TrendBanner(
+            trend: trend,
+            text: switch (trend) {
+              Trend.falling => l10n.heartRateImproving,
+              Trend.rising => l10n.heartRateRising,
+              Trend.stable => l10n.heartRateStable,
+            },
           ),
         ],
       ),

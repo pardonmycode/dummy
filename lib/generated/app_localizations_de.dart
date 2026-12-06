@@ -1017,4 +1017,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String deleteAccountFailed(Object error) {
     return 'Das Konto konnte nicht gelöscht werden: $error';
   }
+
+  @override
+  String get widgetGone => 'Dieses Widget gibt es nicht mehr.';
+
+  @override
+  String widgetUpdated(String time) {
+    return 'Stand: $time';
+  }
+
+  @override
+  String weightToGain(String kg) {
+    return 'Noch $kg kg zunehmen';
+  }
+
+  @override
+  String get bodyFatRising => 'Körperfett steigt';
+
+  @override
+  String get heartRateRising => 'Ruhepuls steigt';
 }

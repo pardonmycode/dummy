@@ -53,56 +53,6 @@ class DashboardSyncService {
     }
   }
 
-  /// Get all available dashboard templates.
-  Future<Result<List<Map<String, dynamic>>, String>> getTemplates() async {
-    try {
-      final response = await _client.get(
-        Uri.parse('$_baseUrl/dashboard/templates'),
-        headers: _headers,
-      ).timeout(_timeout);
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(utf8.decode(response.bodyBytes));
-        final templates = List<Map<String, dynamic>>.from(
-          data['templates'] ?? [],
-        );
-        return Ok(templates);
-      }
-      return Err('Server returned ${response.statusCode}');
-    } on TimeoutException {
-      return const Err('Request timed out');
-    } on http.ClientException {
-      return const Err('No network connection');
-    } catch (e) {
-      return Err('Templates failed: $e');
-    }
-  }
-
-  /// Apply a template to a dashboard.
-  Future<Result<bool, String>> applyTemplate(
-    String templateId,
-    int dashboardId,
-  ) async {
-    try {
-      final response = await _client.post(
-        Uri.parse('$_baseUrl/dashboard/templates/$templateId/apply'),
-        headers: _headers,
-        body: jsonEncode({'dashboard_id': dashboardId}),
-      ).timeout(_timeout);
-
-      if (response.statusCode == 200) {
-        return const Ok(true);
-      }
-      return Err('Server returned ${response.statusCode}');
-    } on TimeoutException {
-      return const Err('Request timed out');
-    } on http.ClientException {
-      return const Err('No network connection');
-    } catch (e) {
-      return Err('Template apply failed: $e');
-    }
-  }
-
   /// Export current layout as JSON string with schema versioning.
   String exportLayout(Map<String, dynamic> dashboard) {
     final export = {

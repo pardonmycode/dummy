@@ -1646,7 +1646,7 @@ abstract class AppLocalizations {
   /// No description provided for @weightToGoal.
   ///
   /// In en, this message translates to:
-  /// **'Still {kg} kg to go'**
+  /// **'Still {kg} kg to lose'**
   String weightToGoal(Object kg);
 
   /// No description provided for @steps_label.
@@ -1924,6 +1924,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account could not be deleted: {error}'**
   String deleteAccountFailed(Object error);
+
+  /// No description provided for @widgetGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This widget no longer exists.'**
+  String get widgetGone;
+
+  /// No description provided for @widgetUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {time}'**
+  String widgetUpdated(String time);
+
+  /// No description provided for @weightToGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Still {kg} kg to gain'**
+  String weightToGain(String kg);
+
+  /// No description provided for @bodyFatRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat rising'**
+  String get bodyFatRising;
+
+  /// No description provided for @heartRateRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate rising'**
+  String get heartRateRising;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:widgetly/core/services/auth_service.dart';
 
 import 'package:widgetly/features/dashboard/ui/dashboard_view.dart';
 import 'package:widgetly/features/dashboard/ui/widget_catalog_page.dart';
+import 'package:widgetly/features/dashboard/ui/widget_detail_page.dart';
 import 'package:widgetly/features/settings/ui/settings_page.dart';
 import 'package:widgetly/features/auth/ui/login_page.dart';
 
@@ -40,6 +41,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/widgets',
         name: 'widgets',
         builder: (context, state) => const WidgetCatalogPage(),
+      ),
+      GoRoute(
+        path: '/widget/:id',
+        name: 'widget',
+        builder: (context, state) =>
+            WidgetDetailPage(instanceId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/settings',

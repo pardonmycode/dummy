@@ -309,5 +309,12 @@
   "deleteAccountWarning": "Alle deine Daten werden gelöscht: Dashboards, Tracker-Einträge und KI-Ergebnisse. Das lässt sich nicht rückgängig machen. Gib zur Bestätigung dein Passwort ein.",
   "deleteAccountConfirm": "Endgültig löschen",
   "wrongPassword": "Falsches Passwort",
-  "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden: {error}"
+  "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden: {error}",
+  "widgetGone": "Dieses Widget gibt es nicht mehr.",
+  "widgetUpdated": "Stand: {time}",
+  "@widgetUpdated": {"placeholders": {"time": {"type": "String"}}},
+  "weightToGain": "Noch {kg} kg zunehmen",
+  "@weightToGain": {"placeholders": {"kg": {"type": "String"}}},
+  "bodyFatRising": "Körperfett steigt",
+  "heartRateRising": "Ruhepuls steigt"
 }

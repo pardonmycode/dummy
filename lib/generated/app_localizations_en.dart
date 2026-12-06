@@ -861,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String weightToGoal(Object kg) {
-    return 'Still $kg kg to go';
+    return 'Still $kg kg to lose';
   }
 
   @override
@@ -1017,4 +1017,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteAccountFailed(Object error) {
     return 'The account could not be deleted: $error';
   }
+
+  @override
+  String get widgetGone => 'This widget no longer exists.';
+
+  @override
+  String widgetUpdated(String time) {
+    return 'Updated: $time';
+  }
+
+  @override
+  String weightToGain(String kg) {
+    return 'Still $kg kg to gain';
+  }
+
+  @override
+  String get bodyFatRising => 'Body fat rising';
+
+  @override
+  String get heartRateRising => 'Resting heart rate rising';
 }

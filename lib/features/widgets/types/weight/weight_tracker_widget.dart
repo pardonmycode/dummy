@@ -6,6 +6,7 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
 import 'package:widgetly/features/widgets/types/weight/weight_data.dart';
+import 'package:widgetly/features/widgets/core/goal_trend.dart';
 
 /// Weight tracker widget - shows current weight, goal, and progress.
 class WeightTrackerWidget extends WidgetDefinition<WeightData> {
@@ -56,13 +57,12 @@ class WeightTrackerWidget extends WidgetDefinition<WeightData> {
     final current = data.current;
     final goal = data.goal;
     final start = data.start ?? current;
-    final trend = data.trend;
+    final trend = Trend.parse(data.trend);
     final lastChange = data.lastChange;
 
-    final diff = current - goal;
-    final progress = (start - goal) != 0
-        ? (current - start) / (start - goal)
-        : 0;
+    final diff = (current - goal).abs();
+    final progress = goalProgress(start: start, current: current, goal: goal);
+    final reached = goalReached(start: start, current: current, goal: goal);
 
     return SingleChildScrollView(
       child: Column(
@@ -101,10 +101,8 @@ class WeightTrackerWidget extends WidgetDefinition<WeightData> {
 
           // Progress bar
           LinearProgressIndicator(
-            value: progress.clamp(0.0, 1.0).toDouble(),
-            semanticsLabel: context.l10n.progressSemantics(
-              ((progress.clamp(0.0, 1.0).toDouble()).clamp(0, 1) * 100).round(),
-            ),
+            value: progress,
+            semanticsLabel: context.l10n.progressSemantics((progress * 100).round()),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
@@ -112,72 +110,30 @@ class WeightTrackerWidget extends WidgetDefinition<WeightData> {
 
           // Diff text
           Text(
-            diff > 0
-                ? l10n.weightToGoal(diff.toStringAsFixed(1))
-                : l10n.goalReached,
+            reached
+                ? l10n.goalReached
+                : current > goal
+                    ? l10n.weightToGoal(diff.toStringAsFixed(1))
+                    : l10n.weightToGain(diff.toStringAsFixed(1)),
             style: AppTheme.bodySmall,
           ),
           const SizedBox(height: 8),
 
-          // Trend indicator
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _trendColor(context, trend).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(_trendIcon(trend), size: 16, color: _trendColor(context, trend)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_trendText(l10n, trend), style: AppTheme.bodyMedium),
-                      if (lastChange.isNotEmpty)
-                        Text(lastChange, style: AppTheme.caption),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          TrendBanner(
+            trend: trend,
+            text: _trendText(l10n, trend),
+            detail: lastChange,
+            // Losing weight is good when the goal is below the start
+            fallingIsGood: goal <= start,
           ),
         ],
       ),
     );
   }
 
-  Color _trendColor(BuildContext context, String trend) {
-    switch (trend) {
-      case 'down':
-        return context.appColors.success;
-      case 'up':
-        return context.appColors.warning;
-      default:
-        return context.colors.onSurfaceVariant;
-    }
-  }
-
-  IconData _trendIcon(String trend) {
-    switch (trend) {
-      case 'down':
-        return Icons.trending_down;
-      case 'up':
-        return Icons.trending_up;
-      default:
-        return Icons.remove;
-    }
-  }
-
-  String _trendText(AppLocalizations l10n, String trend) {
-    switch (trend) {
-      case 'down':
-        return l10n.weightLoss;
-      case 'up':
-        return l10n.weightGain;
-      default:
-        return l10n.weightStable;
-    }
-  }
+  String _trendText(AppLocalizations l10n, Trend trend) => switch (trend) {
+        Trend.falling => l10n.weightLoss,
+        Trend.rising => l10n.weightGain,
+        Trend.stable => l10n.weightStable,
+      };
 }

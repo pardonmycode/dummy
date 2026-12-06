@@ -83,10 +83,12 @@ void main() {
   test('unreadable data shows the defaults but is not overwritten', () async {
     final repository = _InMemoryRepository([_a])
       ..loadError = const FormatException();
-    final (container, _) = await start(repository);
+    final (container, notifier) = await start(repository);
 
     expect(ids(container), hasLength(2));
     expect(repository.saved, [_a]);
+    // Untouched defaults: a sync does not add them to the server (R2-L12)
+    expect(notifier.syncMetadata.provisional, ids(container).toSet());
   });
 
   test('undo and redo restore and save the widgets', () async {

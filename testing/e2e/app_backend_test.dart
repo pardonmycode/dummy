@@ -12,7 +12,6 @@ import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/core/services/auth_service.dart';
 import 'package:widgetly/features/auth/ui/login_page.dart';
-import 'package:widgetly/features/dashboard/data/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/ui/dashboard_view.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 import 'package:widgetly/features/widgets/core/widget_instance.dart';
@@ -148,10 +147,6 @@ void main() {
           w['id'],
       ],
       [protein.id],
-    );
-    expect(
-      await container.read(dashboardSyncServiceProvider).getTemplates(),
-      isA<Ok<List<Map<String, dynamic>>, String>>(),
     );
 
     // An access token the backend rejects is refreshed without a new login,

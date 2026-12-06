@@ -5,6 +5,7 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
 import 'package:widgetly/features/widgets/types/heart_rate/heart_rate_data.dart';
+import 'package:widgetly/features/widgets/core/goal_trend.dart';
 
 /// Heart rate tracker widget - shows current and resting heart rate.
 class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
@@ -49,7 +50,7 @@ class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
     final current = data.current;
     final resting = data.resting;
     final max = data.max;
-    final trend = data.trend;
+    final trend = Trend.parse(data.trend);
 
     return SingleChildScrollView(
       child: Column(
@@ -99,26 +100,14 @@ class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
 
           const SizedBox(height: 8),
 
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.heart_broken, size: 16, color: Colors.red),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    trend == 'down'
-                        ? l10n.heartRateImproving
-                        : l10n.heartRateStable,
-                    style: AppTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
+          // A falling resting heart rate is a sign of better fitness
+          TrendBanner(
+            trend: trend,
+            text: switch (trend) {
+              Trend.falling => l10n.heartRateImproving,
+              Trend.rising => l10n.heartRateRising,
+              Trend.stable => l10n.heartRateStable,
+            },
           ),
         ],
       ),

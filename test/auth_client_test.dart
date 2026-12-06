@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -117,6 +118,20 @@ void main() {
     expect(backend.apiTokens, ['Bearer old', 'Bearer new']);
     expect(await auth.getToken(), 'new');
     expect(await _storage.read(key: _refreshKey), 'r2');
+  });
+
+  test('the new refresh token is stored before the new access token', () async {
+    // If the app stops between the two writes, the stored refresh token
+    // must be the new one: the old one is used up on the server (R2-L3)
+    final writes = _RecordingMap({_tokenKey: 'old', _refreshKey: 'r1'});
+    FlutterSecureStorage.setMockInitialValues(writes);
+    final backend = _Backend();
+    final auth = createAuthService(client: backend.client);
+
+    await AuthClient(auth, inner: backend.client).get(_url);
+
+    expect(writes.keys, containsAll([_tokenKey, _refreshKey, _expiresKey]));
+    expect(writes.order, [_refreshKey, _tokenKey, _expiresKey]);
   });
 
   test('parallel 401s share a single refresh', () async {
@@ -252,4 +267,30 @@ void main() {
 
     expect(await auth.getToken(), isNull);
   });
+}
+
+/// A map that remembers in which order keys were written.
+class _RecordingMap extends MapBase<String, String> {
+  _RecordingMap(Map<String, String> initial) : _values = {...initial};
+
+  final Map<String, String> _values;
+  final order = <String>[];
+
+  @override
+  String? operator [](Object? key) => _values[key];
+
+  @override
+  void operator []=(String key, String value) {
+    order.add(key);
+    _values[key] = value;
+  }
+
+  @override
+  void clear() => _values.clear();
+
+  @override
+  Iterable<String> get keys => _values.keys;
+
+  @override
+  String? remove(Object? key) => _values.remove(key);
 }

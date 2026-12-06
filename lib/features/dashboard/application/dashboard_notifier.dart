@@ -76,7 +76,12 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
       return (defaults, SyncMetadata(provisional: provisional), isNew: true);
     } catch (e) {
       debugPrint('[Dashboard] Loading failed: $e');
-      return (_defaultWidgets(), const SyncMetadata(), isNew: false);
+      // Untouched defaults, so the next sync does not add them to the
+      // dashboard on the server (R2-L12). Not saved: the stored dashboard
+      // may be readable again later.
+      final defaults = _defaultWidgets();
+      final provisional = {for (final w in defaults) w.id};
+      return (defaults, SyncMetadata(provisional: provisional), isNew: false);
     }
   }
 

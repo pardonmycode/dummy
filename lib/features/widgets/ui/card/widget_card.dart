@@ -165,6 +165,13 @@ class WidgetCard extends ConsumerWidget {
           color: context.colors.error,
           semanticLabel: context.l10n.stateError,
         );
+      case WidgetDataState.offline:
+        return Icon(
+          Icons.cloud_off,
+          size: 12,
+          color: context.appColors.warning,
+          semanticLabel: context.l10n.offlineCached,
+        );
       default:
         return const SizedBox.shrink();
     }
@@ -179,35 +186,13 @@ class WidgetCard extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref) {
-    Widget body;
-    switch (state) {
-      case WidgetDataState.loading:
-        body = _buildLoading();
-        break;
-      case WidgetDataState.error:
-        body = _buildError(context);
-        break;
-      case WidgetDataState.empty:
-        body = _buildEmpty(context);
-        break;
-      case WidgetDataState.offline:
-        // Use buildViewFromData — no need to know the type parameter
-        body = Column(
-          children: [
-            Icon(Icons.cloud_off, size: 32, color: context.colors.onSurfaceVariant),
-            const SizedBox(height: 8),
-            Text(context.l10n.offlineCached, style: AppTheme.bodySmall),
-            const SizedBox(height: 8),
-            definition.buildViewFromData(context, data, state, config),
-          ],
-        );
-        break;
-      default:
-        // Use buildViewFromData — no need to know the type parameter
-        body = definition.buildViewFromData(context, data, state, config,
-          onQuickAdd: onQuickAdd,
-        );
-    }
+    final body = WidgetStateView(
+      definition: definition,
+      data: data,
+      state: state,
+      config: config,
+      onQuickAdd: onQuickAdd,
+    );
 
     // Wrap with RefreshIndicator for pull-to-refresh if onRefresh is provided
     if (onRefresh != null) {
@@ -222,32 +207,62 @@ class WidgetCard extends ConsumerWidget {
 
     return body;
   }
+}
 
-  Widget _buildLoading() {
-    return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+/// The body of a widget for its state: a spinner, an error, "no data", or
+/// the widget's own view. Used by the tile and the detail page.
+class WidgetStateView extends StatelessWidget {
+  const WidgetStateView({
+    super.key,
+    required this.definition,
+    required this.data,
+    required this.state,
+    required this.config,
+    this.onQuickAdd,
+  });
+
+  final WidgetDefinition<dynamic> definition;
+  final WidgetData? data;
+  final WidgetDataState state;
+  final WidgetConfig config;
+  final void Function(String type, Map<String, dynamic> entry)? onQuickAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state) {
+      WidgetDataState.loading =>
+        const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      WidgetDataState.error => _message(
+          context,
+          Icons.error_outline,
+          context.colors.error,
+          context.l10n.errorLoading,
+        ),
+      WidgetDataState.empty => _message(
+          context,
+          Icons.inbox,
+          context.colors.onSurfaceVariant,
+          context.l10n.noData,
+        ),
+      // Offline and stale show the saved data; the header says so
+      _ => definition.buildViewFromData(
+          context,
+          data,
+          state,
+          config,
+          onQuickAdd: onQuickAdd,
+        ),
+    };
   }
 
-  Widget _buildError(BuildContext context) {
+  Widget _message(BuildContext context, IconData icon, Color color, String text) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 32, color: context.colors.error),
+          Icon(icon, size: 32, color: color),
           const SizedBox(height: 8),
-          Text(context.l10n.errorLoading, style: AppTheme.bodySmall),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmpty(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.inbox, size: 32, color: context.colors.onSurfaceVariant),
-          const SizedBox(height: 8),
-          Text(context.l10n.noData, style: AppTheme.bodySmall),
+          Text(text, style: AppTheme.bodySmall, textAlign: TextAlign.center),
         ],
       ),
     );

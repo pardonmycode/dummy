@@ -5,6 +5,7 @@ import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
 import 'package:widgetly/features/widgets/types/body_fat/body_fat_data.dart';
+import 'package:widgetly/features/widgets/core/goal_trend.dart';
 
 /// Body fat tracker widget - shows body fat percentage and progress.
 class BodyFatTrackerWidget extends WidgetDefinition<BodyFatData> {
@@ -49,11 +50,8 @@ class BodyFatTrackerWidget extends WidgetDefinition<BodyFatData> {
     final current = data.current;
     final goal = data.goal;
     final start = data.start ?? current;
-    final trend = data.trend;
-
-    final progress = (start - goal) != 0
-        ? (current - start) / (start - goal)
-        : 0;
+    final trend = Trend.parse(data.trend);
+    final progress = goalProgress(start: start, current: current, goal: goal);
 
     return SingleChildScrollView(
       child: Column(
@@ -78,39 +76,21 @@ class BodyFatTrackerWidget extends WidgetDefinition<BodyFatData> {
           const SizedBox(height: 8),
 
           LinearProgressIndicator(
-            value: progress.clamp(0.0, 1.0).toDouble(),
-            semanticsLabel: context.l10n.progressSemantics(
-              ((progress.clamp(0.0, 1.0).toDouble()).clamp(0, 1) * 100).round(),
-            ),
+            value: progress,
+            semanticsLabel: context.l10n.progressSemantics((progress * 100).round()),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
           ),
           const SizedBox(height: 4),
 
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  trend == 'down' ? Icons.trending_down : Icons.remove,
-                  size: 16,
-                  color: AppTheme.accent,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    trend == 'down'
-                        ? '${l10n.bodyFatLabel} ${l10n.takingOff}'
-                        : '${l10n.bodyFatLabel} ${l10n.stableLabel}',
-                    style: AppTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
+          TrendBanner(
+            trend: trend,
+            text: switch (trend) {
+              Trend.falling => '${l10n.bodyFatLabel} ${l10n.takingOff}',
+              Trend.rising => l10n.bodyFatRising,
+              Trend.stable => '${l10n.bodyFatLabel} ${l10n.stableLabel}',
+            },
+            fallingIsGood: goal <= start,
           ),
         ],
       ),

@@ -257,7 +257,7 @@
   "opnvPlatform": "Platform {platform}",
   "sugarSpoons": "ca. {spoons} more spoons",
   "tasksCompleted": "{completed}/{total} done",
-  "weightToGoal": "Still {kg} kg to go",
+  "weightToGoal": "Still {kg} kg to lose",
   "steps_label": "Steps",
   "source": "Source: {name}",
   "widgetType": "Widget: {type}",
@@ -309,5 +309,12 @@
   "deleteAccountWarning": "All your data will be deleted: dashboards, tracker entries and AI results. This cannot be undone. Enter your password to confirm.",
   "deleteAccountConfirm": "Delete permanently",
   "wrongPassword": "Wrong password",
-  "deleteAccountFailed": "The account could not be deleted: {error}"
+  "deleteAccountFailed": "The account could not be deleted: {error}",
+  "widgetGone": "This widget no longer exists.",
+  "widgetUpdated": "Updated: {time}",
+  "@widgetUpdated": {"placeholders": {"time": {"type": "String"}}},
+  "weightToGain": "Still {kg} kg to gain",
+  "@weightToGain": {"placeholders": {"kg": {"type": "String"}}},
+  "bodyFatRising": "Body fat rising",
+  "heartRateRising": "Resting heart rate rising"
 }

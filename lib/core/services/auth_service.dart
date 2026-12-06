@@ -171,14 +171,17 @@ class AuthService extends ChangeNotifier {
 
   Future<void> _storeTokens(String body) async {
     final json = jsonDecode(body) as Map<String, dynamic>;
-    await _storage.write(key: _tokenKey, value: json['access_token'] as String);
     final refreshToken = json['refresh_token'] as String?;
     final expiresIn = json['expires_in'] as int?;
+    // The new refresh token first: the old one is used up on the server.
+    // If the app stops after this line, the old access token still works
+    // until it expires, and the next refresh uses the new token (R2-L3).
     if (refreshToken == null) {
       await _storage.delete(key: _refreshKey);
     } else {
       await _storage.write(key: _refreshKey, value: refreshToken);
     }
+    await _storage.write(key: _tokenKey, value: json['access_token'] as String);
     if (expiresIn == null) {
       await _storage.delete(key: _expiresKey);
     } else {

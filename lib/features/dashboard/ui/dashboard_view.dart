@@ -13,7 +13,7 @@ import 'package:widgetly/features/dashboard/ui/dashboard_edit_list.dart';
 import 'package:widgetly/features/dashboard/ui/dashboard_grid.dart';
 import 'package:widgetly/features/dashboard/ui/import_layout_dialog.dart';
 import 'package:widgetly/features/dashboard/ui/share_layout_dialog.dart';
-import 'package:widgetly/features/dashboard/ui/sync_options_sheet.dart';
+import 'package:widgetly/features/dashboard/ui/sync_action.dart';
 import 'package:widgetly/features/dashboard/ui/template_sheet.dart';
 import 'package:widgetly/features/dashboard/ui/widget_catalog_sheet.dart';
 import 'package:widgetly/generated/app_localizations_extension.dart';
@@ -79,7 +79,7 @@ class DashboardView extends ConsumerWidget {
                 : const Icon(Icons.cloud_sync),
             onPressed: ref.watch(isSyncingProvider)
                 ? null
-                : () => _showSyncOptions(context, ref),
+                : () => syncDashboard(context, ref),
             tooltip: context.l10n.sync,
           ),
           IconButton(
@@ -164,10 +164,6 @@ class DashboardView extends ConsumerWidget {
 
   void _importLayout(BuildContext context, WidgetRef ref) {
     showImportLayoutDialog(context, ref);
-  }
-
-  void _showSyncOptions(BuildContext context, WidgetRef ref) {
-    showSyncOptions(context, ref);
   }
 
   void _showTemplates(BuildContext context, WidgetRef ref) {

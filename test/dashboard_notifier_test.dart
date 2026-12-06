@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_state.dart';
 import 'package:widgetly/features/dashboard/data/dashboard_repository.dart';
@@ -35,6 +36,8 @@ const _a = WidgetInstance(id: 'a', widgetType: WidgetTypeIds.weather);
 const _b = WidgetInstance(id: 'b', widgetType: WidgetTypeIds.tasks);
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<(ProviderContainer, DashboardWidgetsNotifier)> start(
     _InMemoryRepository repository,
   ) async {

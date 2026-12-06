@@ -1,9 +1,11 @@
 // Real app against the real backend. Start it with tool/run_e2e.sh.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widgetly/core/config/app_config.dart';
@@ -13,6 +15,8 @@ import 'package:widgetly/features/auth/ui/login_page.dart';
 import 'package:widgetly/features/dashboard/data/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/ui/dashboard_view.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/features/widgets/core/widget_instance.dart';
+import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 import 'package:widgetly/main.dart' show WidgetlyApp;
 
 const _email = 'e2e@example.com';
@@ -48,9 +52,14 @@ void main() {
     await tap(tester, find.byKey(const Key('login_submit')));
   }
 
-  testWidgets('register, login, data, sync, logout and invalid token',
-      (tester) async {
-    expect(AppConfig.fromEnvironment().useApi, isTrue, reason: 'Run this test with tool/run_e2e.sh');
+  testWidgets('register, login, data, sync, logout and invalid token', (
+    tester,
+  ) async {
+    expect(
+      AppConfig.fromEnvironment().useApi,
+      isTrue,
+      reason: 'Run this test with tool/run_e2e.sh',
+    );
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
 
@@ -75,34 +84,67 @@ void main() {
     await tap(tester, find.byKey(const Key('entry_save')));
     await pumpUntil(tester, find.text('30g of 150g'));
 
-    // Sync: upload the layout and download the same one
+    // Sync: the first device brings its default widgets to the server
     final container = ProviderScope.containerOf(
       tester.element(find.byType(DashboardView)),
     );
-    final sync = container.read(dashboardSyncServiceProvider);
-    final layout = container
-        .read(dashboardWidgetsProvider)
-        .requireValue
-        .widgets
-        .map((widget) => widget.toJson())
-        .toList();
-    expect(
-      await sync.syncToServer([
-        {'name': 'E2E', 'widgets': layout},
-      ]),
-      isA<Ok<bool, String>>(),
+    final dashboard = container.read(dashboardWidgetsProvider.notifier);
+    List<WidgetInstance> localWidgets() =>
+        container.read(dashboardWidgetsProvider).requireValue.widgets;
+    expect(await dashboard.sync(), isA<Ok<void, String>>());
+    expect(localWidgets(), hasLength(2));
+    final weather = localWidgets().firstWhere(
+      (w) => w.widgetType == WidgetTypeIds.weather,
     );
-    final download = await sync.syncFromServer();
-    expect(download, isA<Ok<List<Map<String, dynamic>>, String>>());
-    final dashboards =
-        (download as Ok<List<Map<String, dynamic>>, String>).value;
-    expect(dashboards.single['widgets'], hasLength(layout.length));
+    final protein = localWidgets().firstWhere(
+      (w) => w.widgetType == WidgetTypeIds.proteinTracker,
+    );
+
+    // A second device raises the protein goal, this one deletes the weather
+    final api = AppConfig.fromEnvironment().apiBaseUrl;
+    final auth = container.read(authServiceProvider);
+    Map<String, String> authHeaders(String? token) => {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    };
+    final tablet = await http.post(
+      Uri.parse('$api/dashboard/sync'),
+      headers: authHeaders(await auth.getToken()),
+      body: jsonEncode({
+        'dashboards': [
+          {
+            'sync_key': 'default',
+            'widgets': [
+              {
+                ...protein.toJson(),
+                'config': {'goal': 200},
+                'updatedAt': DateTime.now().toUtc().toIso8601String(),
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(tablet.statusCode, 200);
+    dashboard.removeWidget(weather.id);
+    expect(await dashboard.sync(), isA<Ok<void, String>>());
+    await pumpUntil(tester, find.text('30g of 200g'));
+    expect([for (final w in localWidgets()) w.id], [protein.id]);
+    final stored = jsonDecode(
+      (await http.get(
+        Uri.parse('$api/dashboard/sync'),
+        headers: authHeaders(await auth.getToken()),
+      )).body,
+    ) as Map<String, dynamic>;
     expect(
-      [for (final w in dashboards.single['widgets'] as List) w['id']],
-      [for (final w in layout) w['id']],
+      [
+        for (final w in (stored['dashboards'] as List).single['widgets'])
+          w['id'],
+      ],
+      [protein.id],
     );
     expect(
-      await sync.getTemplates(),
+      await container.read(dashboardSyncServiceProvider).getTemplates(),
       isA<Ok<List<Map<String, dynamic>>, String>>(),
     );
 
@@ -122,7 +164,7 @@ void main() {
     await pumpUntil(tester, find.text('Wrong email or password'));
     expect(find.byType(LoginPage), findsOneWidget);
     await submitLogin(tester, _password);
-    await pumpUntil(tester, find.text('30g of 150g'));
+    await pumpUntil(tester, find.text('30g of 200g'));
 
     // After a restart with a token the backend rejects, the app asks for login
     await tester.pumpWidget(const SizedBox());

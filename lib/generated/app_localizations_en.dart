@@ -74,11 +74,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherTemplateDesc => 'Weather, UV & Air Quality';
 
   @override
-  String downloadFailed(Object error) {
-    return 'Download failed: $error';
-  }
-
-  @override
   String importFailed(Object error) {
     return 'Import failed: $error';
   }
@@ -194,28 +189,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importLayout => 'Import';
 
   @override
-  String get uploadToServer => 'Upload to Server';
-
-  @override
-  String get uploadDescription => 'Upload layout to backend';
-
-  @override
   String get layoutSynced => 'Layout synced';
 
   @override
-  String get syncFailed => 'Sync failed';
-
-  @override
-  String get downloadFromServer => 'Download from Server';
-
-  @override
-  String get downloadDescription => 'Download saved layout';
-
-  @override
-  String get layoutDownloaded => 'Layout downloaded from server';
-
-  @override
-  String get noLayoutOnServer => 'No layout on server';
+  String syncFailed(Object error) {
+    return 'Sync failed: $error';
+  }
 
   @override
   String get fitnessTemplateApplied => 'Fitness template applied';

@@ -215,12 +215,6 @@ abstract class AppLocalizations {
   /// **'Weather, UV & Air Quality'**
   String get weatherTemplateDesc;
 
-  /// No description provided for @downloadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: {error}'**
-  String downloadFailed(Object error);
-
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
@@ -443,18 +437,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get importLayout;
 
-  /// No description provided for @uploadToServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload to Server'**
-  String get uploadToServer;
-
-  /// No description provided for @uploadDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload layout to backend'**
-  String get uploadDescription;
-
   /// No description provided for @layoutSynced.
   ///
   /// In en, this message translates to:
@@ -464,32 +446,8 @@ abstract class AppLocalizations {
   /// No description provided for @syncFailed.
   ///
   /// In en, this message translates to:
-  /// **'Sync failed'**
-  String get syncFailed;
-
-  /// No description provided for @downloadFromServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Download from Server'**
-  String get downloadFromServer;
-
-  /// No description provided for @downloadDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Download saved layout'**
-  String get downloadDescription;
-
-  /// No description provided for @layoutDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Layout downloaded from server'**
-  String get layoutDownloaded;
-
-  /// No description provided for @noLayoutOnServer.
-  ///
-  /// In en, this message translates to:
-  /// **'No layout on server'**
-  String get noLayoutOnServer;
+  /// **'Sync failed: {error}'**
+  String syncFailed(Object error);
 
   /// No description provided for @fitnessTemplateApplied.
   ///

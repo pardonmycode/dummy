@@ -1,4 +1,5 @@
-// Regression tests for the open points of docs/todo/TODO_Review.md.
+// Regression tests for the findings of the Flutter review
+// (see docs/todo/TODO_Offen.md).
 // Each group names the item it covers.
 import 'dart:convert';
 
@@ -528,22 +529,25 @@ void main() {
   });
 
   group('1.5 sync messages', () {
-    Future<List<http.Request>> pumpWithServer(WidgetTester tester) async {
+    Future<List<http.Request>> pumpWithServer(
+      WidgetTester tester, {
+      int status = 200,
+    }) async {
       final requests = <http.Request>[];
       final server = MockClient((request) async {
         requests.add(request);
-        if (request.method == 'POST') return http.Response('{}', 200);
         return http.Response(
           jsonEncode({
             'dashboards': [
               {
+                'sync_key': 'default',
                 'widgets': [
                   {'id': 'z', 'widgetType': WidgetTypeIds.weather},
                 ],
               },
             ],
           }),
-          200,
+          status,
         );
       });
       SharedPreferences.setMockInitialValues({
@@ -562,28 +566,32 @@ void main() {
       return requests;
     }
 
-    testWidgets('upload shows a message after the sheet has closed', (tester) async {
+    testWidgets('one button merges with the server and says so', (tester) async {
       final requests = await pumpWithServer(tester);
       await tester.tap(find.byIcon(Icons.cloud_sync));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Upload to Server'));
-      await tester.pumpAndSettle();
 
       expect(requests.single.method, 'POST');
+      final sent = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(
+        (sent['dashboards'] as List).single['widgets'],
+        hasLength(_threeWidgets.length),
+      );
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(DashboardView)));
+      expect(widgetIds(container), ['z']);
       expect(find.text('Layout synced'), findsOneWidget);
     });
 
-    testWidgets('download replaces the widgets and says so', (tester) async {
-      await pumpWithServer(tester);
+    testWidgets('a failed sync keeps the widgets and says why', (tester) async {
+      await pumpWithServer(tester, status: 500);
       await tester.tap(find.byIcon(Icons.cloud_sync));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Download from Server'));
       await tester.pumpAndSettle();
 
       final container =
           ProviderScope.containerOf(tester.element(find.byType(DashboardView)));
-      expect(widgetIds(container), ['z']);
-      expect(find.text('Layout downloaded from server'), findsOneWidget);
+      expect(widgetIds(container), hasLength(_threeWidgets.length));
+      expect(find.text('Sync failed: Server returned 500'), findsOneWidget);
     });
   });
 }

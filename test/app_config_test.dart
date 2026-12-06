@@ -71,7 +71,7 @@ void main() {
         .read(authServiceProvider)
         .login(email: 'a@example.com', password: 'secret');
     await container.read(widgetDataRepositoryProvider).getData('tasks', {});
-    await container.read(dashboardSyncServiceProvider).syncFromServer();
+    await container.read(dashboardSyncServiceProvider).sync([]);
 
     expect(urls, [
       'http://test.example/api/auth/login',

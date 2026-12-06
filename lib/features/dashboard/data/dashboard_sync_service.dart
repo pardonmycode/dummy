@@ -20,8 +20,9 @@ class DashboardSyncService {
   /// Server requests need a client that sends the token (AuthClient).
   DashboardSyncService({required this._baseUrl, required this._client});
 
-  /// Upload all local dashboards to the backend.
-  Future<Result<bool, String>> syncToServer(
+  /// Send the given dashboards; the backend merges them widget by widget
+  /// with what other devices sent and returns the merged dashboards.
+  Future<Result<List<Map<String, dynamic>>, String>> sync(
     List<Map<String, dynamic>> dashboards,
   ) async {
     try {
@@ -31,39 +32,22 @@ class DashboardSyncService {
         body: jsonEncode({'dashboards': dashboards}),
       ).timeout(_timeout);
 
-      if (response.statusCode == 200) {
-        return const Ok(true);
+      if (response.statusCode != 200) {
+        return Err('Server returned ${response.statusCode}');
       }
-      return Err('Server returned ${response.statusCode}');
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      final merged = data is Map ? data['dashboards'] : null;
+      if (merged is! List) return const Err('Invalid server response');
+      return Ok([
+        for (final dashboard in merged)
+          if (dashboard is Map) Map<String, dynamic>.from(dashboard),
+      ]);
     } on TimeoutException {
       return const Err('Request timed out');
     } on http.ClientException {
       return const Err('No network connection');
-    } catch (e) {
-      return Err('Sync failed: $e');
-    }
-  }
-
-  /// Download all synced dashboards from the backend.
-  Future<Result<List<Map<String, dynamic>>, String>> syncFromServer() async {
-    try {
-      final response = await _client.get(
-        Uri.parse('$_baseUrl/dashboard/sync'),
-        headers: _headers,
-      ).timeout(_timeout);
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(utf8.decode(response.bodyBytes));
-        final dashboards = List<Map<String, dynamic>>.from(
-          data['dashboards'] ?? [],
-        );
-        return Ok(dashboards);
-      }
-      return Err('Server returned ${response.statusCode}');
-    } on TimeoutException {
-      return const Err('Request timed out');
-    } on http.ClientException {
-      return const Err('No network connection');
+    } on FormatException {
+      return const Err('Invalid server response');
     } catch (e) {
       return Err('Sync failed: $e');
     }

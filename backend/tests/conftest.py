@@ -48,3 +48,39 @@ def _reset_login_rate_limit():
     from app.auth import auth_limiter
 
     auth_limiter.reset()
+
+
+# Weather from Open-Meteo, without the network (the weather widget and the
+# get_weather tool). Tests that need other answers patch fetch_json again.
+FAKE_FORECAST = {
+    "current": {"temperature_2m": 4.5, "weather_code": 61},
+    "hourly": {
+        "time": ["2026-12-06T18:00", "2026-12-06T19:00"],
+        "temperature_2m": [4.5, 4.1],
+        "weather_code": [61, 3],
+    },
+    "daily": {
+        "time": ["2026-12-06", "2026-12-07"],
+        "weather_code": [61, 3],
+        "temperature_2m_max": [6.0, 5.2],
+        "temperature_2m_min": [1.0, 0.3],
+    },
+}
+UNKNOWN_PLACE = "Nirgendwo"
+
+
+@pytest.fixture(autouse=True)
+def _weather_without_network(monkeypatch):
+    from app import weather
+
+    async def fetch_json(url, params):
+        if url == weather.GEOCODING_URL:
+            if params["name"] == UNKNOWN_PLACE:
+                return {}
+            return {"results": [{"name": params["name"], "latitude": 52.4, "longitude": 9.7}]}
+        return FAKE_FORECAST
+
+    weather._cache.clear()
+    monkeypatch.setattr(weather, "fetch_json", fetch_json)
+    yield
+    weather._cache.clear()

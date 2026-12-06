@@ -54,10 +54,7 @@ class Settings:
     if IS_PRODUCTION and not DATA_API_URL:
         raise RuntimeError("DATA_API_URL must be set in production")
     # Links in AI answers must point to one of these domains (or a subdomain)
-    ALLOWED_LINK_DOMAINS = _list("ALLOWED_LINK_DOMAINS", "widgetly.example,openstreetmap.org")
-
-    # Weather
-    OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "")
+    ALLOWED_LINK_DOMAINS = _list("ALLOWED_LINK_DOMAINS", "widgetly.example,openstreetmap.org,open-meteo.com")
 
     # FCM Push Notifications
     FCM_PROJECT_ID = os.getenv("FCM_PROJECT_ID", "widgetly-project")

@@ -2,35 +2,6 @@
 import pytest
 import asyncio
 from unittest.mock import patch, AsyncMock, MagicMock
-import json
-
-
-@pytest.mark.asyncio
-async def test_web_search_valid():
-    """Test web search with mock HTTP response."""
-    from app.ai.tools import web_search, _parse_ddg_results
-
-    # Test the parser directly with sample HTML
-    html = '''
-    <a class="result__a" href="https://example.com/page">Example Title</a>
-    <div class="result__snippet">Example snippet text here.</div>
-    <a class="result__a" href="https://example2.com/page">Second Title</a>
-    <div class="result__snippet">Second snippet.</div>
-    '''
-    results = _parse_ddg_results(html, 5)
-    assert len(results) == 2
-    assert results[0]["title"] == "Example Title"
-    assert results[0]["url"] == "https://example.com/page"
-    assert "Example snippet" in results[0]["snippet"]
-
-
-@pytest.mark.asyncio
-async def test_web_search_empty_query():
-    """Test web search with empty query."""
-    from app.ai.tools import web_search
-    result = await web_search("")
-    assert "error" in result
-    assert result["results"] == []
 
 
 @pytest.mark.asyncio
@@ -128,6 +99,9 @@ async def test_get_route_valid():
         assert result["duration_seconds"] == 29500
         assert result["mode"] == "car"
         assert "8h 11 min" in result["duration_formatted"]
+        # The coordinates are part of the path ("lon,lat;lon,lat")
+        url = client_instance.get.call_args.args[0]
+        assert url == "https://router.project-osrm.org/route/v1/driving/13.405,52.52;2.3522,48.8566"
 
 
 @pytest.mark.asyncio
@@ -205,8 +179,6 @@ async def test_rate_limiter():
 def test_get_tools():
     """Test tool selection."""
     from app.ai.tools import get_tools
-    tools = get_tools(["web_search", "geocoding", "maps"])
-    assert len(tools) == 3
-    assert tools[0]["function"]["name"] == "web_search"
-    assert tools[1]["function"]["name"] == "geocode"
-    assert tools[2]["function"]["name"] == "get_route"
+    tools = get_tools(["weather_api", "geocoding", "maps", "web_search"])
+    # Unknown names (like the removed web search) are skipped
+    assert [tool["function"]["name"] for tool in tools] == ["get_weather", "geocode", "get_route"]

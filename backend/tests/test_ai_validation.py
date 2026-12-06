@@ -3,7 +3,6 @@ import pytest
 from app.ai.validation import (
     validate_widget_data,
     repair_json,
-    has_sources,
     WIDGET_SCHEMAS,
 )
 
@@ -87,38 +86,10 @@ class TestJSONRepair:
         assert result is not None
         assert result["name"] == "test"
 
-    def test_unparseable_json_returns_wrapped(self):
-        """Unparseable text should be wrapped in a data object as fallback."""
-        json_str = 'this is not json at all {{{'
-        result = repair_json(json_str)
-        # The repair function wraps unparseable text in {"data": "..."}
-        assert result is not None
-        assert "data" in result
-        assert result["data"] == json_str
-
-
-class TestSourcesValidation:
-    """Tests for sources field validation."""
-
-    def test_data_with_sources(self):
-        """Data with non-empty sources list should pass."""
-        data = {"sources": [{"name": "Source 1"}, {"name": "Source 2"}]}
-        assert has_sources(data) is True
-
-    def test_data_without_sources(self):
-        """Data without sources should fail."""
-        data = {"name": "test"}
-        assert has_sources(data) is False
-
-    def test_empty_sources_list(self):
-        """Empty sources list should fail."""
-        data = {"sources": []}
-        assert has_sources(data) is False
-
-    def test_sources_not_a_list(self):
-        """Sources that are not a list should fail."""
-        data = {"sources": "not a list"}
-        assert has_sources(data) is False
+    def test_unparseable_text_is_not_data(self):
+        """Text that is still not JSON after the repair gives None."""
+        assert repair_json('this is not json at all {{{') is None
+        assert repair_json('{"a": "unterminated') is None
 
 
 class TestWidgetSchemas:

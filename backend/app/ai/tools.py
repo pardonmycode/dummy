@@ -3,19 +3,16 @@ AI Tool Definitions and Implementations
 
 Defines tool schemas for the LLM and their implementations. Events, food
 and news come from the Data API (app/data_api.py); tracker data from the
-user's encrypted entries; web search, geocoding and routing from public
-services.
+user's encrypted entries; geocoding and routing from public services.
 
 Rate Limiting Considerations:
 - Nominatim: 1 req/sec, use User-Agent header (required by their TOS)
 - OSRM: No official rate limit, but be reasonable (<10 req/sec)
-- DuckDuckGo: No official API, use sparingly (<1 req/sec)
 """
 import asyncio
-import json
 import logging
 import time
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Optional
 
 import httpx
 
@@ -61,25 +58,9 @@ WEATHER_TOOL = {
         "parameters": {
             "type": "object",
             "properties": {
-                "city": {"type": "string", "description": "City name"},
-                "country": {"type": "string", "description": "Country code (optional)", "default": "DE"}
+                "city": {"type": "string", "description": "City name"}
             },
             "required": ["city"]
-        }
-    }
-}
-
-WEB_SEARCH_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "web_search",
-        "description": "Search the web for information using DuckDuckGo",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Search query"}
-            },
-            "required": ["query"]
         }
     }
 }
@@ -199,7 +180,6 @@ def get_tools(tool_names: List[str]) -> List[Dict]:
     """Get tool definitions by name."""
     tool_map = {
         "weather_api": WEATHER_TOOL,
-        "web_search": WEB_SEARCH_TOOL,
         "geocoding": GEOCODING_TOOL,
         "tracker_data": TRACKER_DATA_TOOL,
         "food_database": FOOD_DATABASE_TOOL,
@@ -214,93 +194,6 @@ def get_tools(tool_names: List[str]) -> List[Dict]:
 # =============================================================================
 # Tool Implementations
 # =============================================================================
-
-async def web_search(query: str, limit: int = 5) -> Dict:
-    """
-    Search the web using DuckDuckGo's HTML API.
-
-    Rate limiting: ~1 req/sec recommended (no official API).
-    Returns: List of results with title, url, snippet.
-    """
-    if not query or not query.strip():
-        return {"error": "Empty search query", "results": []}
-
-    try:
-        await _rate_limit("duckduckgo", 1.0)
-
-        url = "https://html.duckduckgo.com/html/"
-        params = {"q": query, "kl": "de-de"}
-        headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; Widgetly/1.0; +https://widgetly.app)",
-            "Accept-Language": "de-DE,de;q=0.9,en;q=0.8",
-        }
-
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(url, params=params, headers=headers)
-            response.raise_for_status()
-
-        # Parse HTML results
-        results = _parse_ddg_results(response.text, limit)
-        return {
-            "query": query,
-            "results": results,
-            "sources": [f"DuckDuckGo search: {query}"]
-        }
-
-    except httpx.TimeoutException:
-        logger.warning(f"DuckDuckGo search timed out for: {query}")
-        return {"error": "Search timed out", "results": []}
-    except httpx.HTTPError as e:
-        logger.error(f"DuckDuckGo search failed: {e}")
-        return {"error": f"Search failed: {e}", "results": []}
-
-
-def _parse_ddg_results(html: str, limit: int = 5) -> List[Dict]:
-    """Parse DuckDuckGo HTML search results."""
-    import re
-    import html as html_module
-
-    results = []
-    # DuckDuckGo results are in .result-links divs with specific structure
-    # Each result has a link with class "result__a"
-    pattern = re.compile(
-        r'<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]*)"[^>]*>([^<]*)</a>'
-        r'[^<]*'
-        r'<div[^>]*class="[^"]*result__snippet[^"]*"[^>]*>(.*?)</div>',
-        re.DOTALL | re.IGNORECASE
-    )
-
-    for match in pattern.finditer(html):
-        if len(results) >= limit:
-            break
-
-        url = match.group(1)
-        title = html_module.unescape(match.group(2).strip())
-        snippet = html_module.unescape(re.sub(r'<[^>]+>', '', match.group(3)).strip())
-
-        # Clean up URL
-        if url.startswith('/'):
-            url = 'https://duckduckgo.com' + url
-
-        results.append({
-            "title": title,
-            "url": url,
-            "snippet": snippet[:200]
-        })
-
-    # Fallback: if regex parsing didn't work, try simpler approach
-    if not results:
-        link_pattern = re.compile(r'<a[^>]*href="(https?://[^"]+)"[^>]*>([^<]+)</a>')
-        for match in link_pattern.finditer(html):
-            if len(results) >= limit:
-                break
-            url, title = match.groups()
-            if url.startswith('https://duckduckgo.com'):
-                continue
-            results.append({"title": html_module.unescape(title), "url": url, "snippet": ""})
-
-    return results
-
 
 async def geocode(address: str) -> Dict:
     """
@@ -399,11 +292,12 @@ async def get_route(from_addr: str, to_addr: str, mode: str = "car") -> Dict:
         }
         profile = profile_map.get(mode, "driving")
 
-        url = f"https://router.project-osrm.org/route/v1/{profile}"
+        # OSRM wants "lon,lat;lon,lat" in the path
         coords = (
             f"{from_loc['lon']},{from_loc['lat']}"
             f";{to_loc['lon']},{to_loc['lat']}"
         )
+        url = f"https://router.project-osrm.org/route/v1/{profile}/{coords}"
         params = {
             "overview": "true",
             "geometries": "polyline6",

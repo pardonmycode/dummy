@@ -16,7 +16,7 @@ from app.ai.prompts import get_prompt
 from app.ai.provider import get_provider
 from app.ai.tools import (
     geocode, get_food_nutrition, get_news, get_route, get_tools, get_tracker_data,
-    search_events, web_search,
+    search_events,
 )
 from app.ai.tracing import save_trace, start_trace
 from app.ai.validation import WIDGET_SCHEMAS, repair_json, validate_widget_data
@@ -256,6 +256,7 @@ async def call_with_tools(provider, messages, tools, model: Optional[str] = None
     """
     total_tokens = 0
     tool_results: List[Dict] = []
+    offered = {(tool.get("function") or {}).get("name") for tool in tools or []}
     for _ in range(max_iterations):
         response = await asyncio.wait_for(
             provider.chat(messages, model=model, tools=tools or None, json_output=True),
@@ -284,7 +285,12 @@ async def call_with_tools(provider, messages, tools, model: Optional[str] = None
         })
         for tool_call in response.tool_calls:
             tool_name = tool_call["name"]
-            result = await execute_tool(tool_name, tool_call.get("arguments", {}), context or {})
+            if tool_name in offered:
+                result = await execute_tool(tool_name, tool_call.get("arguments", {}), context or {})
+            else:
+                # The model may only use the tools of its widget (R2-M4)
+                logger.warning("The model asked for a tool it was not offered: %s", tool_name)
+                result = {"error": f"Tool not available: {tool_name}"}
             tool_results.append({"name": tool_name, "result": result})
             messages.append({
                 "role": "tool",
@@ -301,9 +307,7 @@ async def execute_tool(tool_name: str, args: Dict, context: Optional[Dict] = Non
     context = context or {}
     try:
         if tool_name == "get_weather":
-            return await get_weather(args.get("city", ""), args.get("country", "DE"))
-        elif tool_name == "web_search":
-            return await web_search(args.get("query", ""))
+            return await get_weather(args.get("city", ""))
         elif tool_name == "geocode":
             return await geocode(args.get("address", ""))
         elif tool_name == "get_route":
@@ -326,50 +330,29 @@ async def execute_tool(tool_name: str, args: Dict, context: Optional[Dict] = Non
         return {"error": "Tool failed"}
 
 
-async def get_weather(city: str, country: str) -> Dict:
-    """Get weather from OpenWeatherMap API with location precision validation."""
-    import httpx
-    from app.config import settings
+async def get_weather(city: str) -> Dict:
+    """Current weather and forecast from Open-Meteo, the same source as
+    GET /api/widgets/weather/data. Never made up: without data the tool
+    returns an error and the widget shows no weather (R2-M5)."""
+    from app import weather
 
-    city = sanitize_text(city)
-
-    if not settings.OPENWEATHER_API_KEY:
-        return {
-            "city": city,
-            "temperature": 20,
-            "feels_like": 21,
-            "condition": "Wolken",
-            "humidity": 50,
-            "wind_speed": 10,
-            "sources": ["OpenWeatherMap (mock)"]
-        }
-
-    url = "https://api.openweathermap.org/data/2.5/weather"
-    if not validate_url(url):
-        raise ValueError(f"Invalid weather API URL: {url}")
-
-    params = {
-        "q": f"{city},{country}",
-        "appid": settings.OPENWEATHER_API_KEY,
-        "units": "metric",
-        "lang": "de"
+    city = sanitize_text(city).strip()
+    if not city:
+        return {"error": "No city given"}
+    try:
+        data = await weather.get_weather_data(city)
+    except weather.LocationNotFound:
+        return {"error": f"Unknown location: {city}"}
+    except weather.WeatherError:
+        return {"error": "Weather service not available"}
+    return {
+        "city": data["location"],
+        "temperature": data["temperature"],
+        "condition": data["condition"],
+        "hourly": data["hourly"],
+        "daily": data["daily"],
+        "sources": [{"name": "Open-Meteo", "url": "https://open-meteo.com"}],
     }
-
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url, params=params, timeout=10)
-        if response.status_code == 200:
-            data = response.json()
-            return {
-                "city": data.get("name", city),
-                "temperature": data["main"]["temp"],
-                "feels_like": data["main"].get("feels_like", data["main"]["temp"]),
-                "condition": data["weather"][0]["description"],
-                "humidity": data["main"].get("humidity", 0),
-                "wind_speed": data["wind"].get("speed", 0),
-                "sources": ["OpenWeatherMap API"]
-            }
-        else:
-            return {"error": "Weather API error", "status_code": response.status_code}
 
 
 def build_user_message(widget_id: str, user_context: Dict, location: Optional[str]) -> str:
@@ -465,9 +448,6 @@ def _parse_json_object(text: str) -> Optional[Dict]:
         value = json.loads(text)
     except json.JSONDecodeError:
         value = repair_json(text)
-        # repair_json wraps unparseable text as {"data": "<text>"}: that is not data
-        if isinstance(value, dict) and list(value) == ["data"] and isinstance(value["data"], str):
-            return None
     return value if isinstance(value, dict) else None
 
 

@@ -181,10 +181,11 @@ def test_links_to_foreign_domains_are_removed_everywhere():
 
 
 def test_invented_events_are_dropped_and_all_invented_is_invalid():
-    tools = [{"name": "search_events", "result": {"events": [{"name": "Techno Night"}]}}]
+    tool_event = {"name": "Techno Night", "venue": "Club", "start": "2026-12-06T23:00:00"}
+    tools = [{"name": "search_events", "result": {"events": [tool_event]}}]
     data = {"events": [{"name": "techno night "}, {"name": "Erfunden"}], "sources": ["x"]}
     kept, errors = grounding.ground_events(data, tools)
-    assert [e["name"] for e in kept["events"]] == ["techno night "] and errors == []
+    assert [e["name"] for e in kept["events"]] == ["Techno Night"] and errors == []
     _, errors = grounding.ground_events({"events": [{"name": "Erfunden"}]}, tools)
     assert errors
 

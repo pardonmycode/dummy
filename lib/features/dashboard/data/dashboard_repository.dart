@@ -34,6 +34,13 @@ class LocalDashboardRepository implements DashboardRepository {
     final json = jsonEncode([for (final widget in widgets) widget.toJson()]);
     await prefs.setString(_key, json);
   }
+
+  /// Forget the dashboard (account deleted). The next start shows the
+  /// default widgets.
+  Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
+  }
 }
 
 final dashboardRepositoryProvider = Provider<DashboardRepository>(

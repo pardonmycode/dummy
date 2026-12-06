@@ -999,4 +999,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get duplicate => 'Duplizieren';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Alle deine Daten werden gelöscht: Dashboards, Tracker-Einträge und KI-Ergebnisse. Das lässt sich nicht rückgängig machen. Gib zur Bestätigung dein Passwort ein.';
+
+  @override
+  String get deleteAccountConfirm => 'Endgültig löschen';
+
+  @override
+  String get wrongPassword => 'Falsches Passwort';
+
+  @override
+  String deleteAccountFailed(Object error) {
+    return 'Das Konto konnte nicht gelöscht werden: $error';
+  }
 }

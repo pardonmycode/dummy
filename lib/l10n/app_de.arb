@@ -304,5 +304,10 @@
   "progressSemantics": "{percent} Prozent vom Ziel",
   "@progressSemantics": {"placeholders": {"percent": {"type": "int"}}},
   "moveWidgetHint": "Gedrückt halten und ziehen zum Verschieben",
-  "duplicate": "Duplizieren"
+  "duplicate": "Duplizieren",
+  "deleteAccount": "Konto löschen",
+  "deleteAccountWarning": "Alle deine Daten werden gelöscht: Dashboards, Tracker-Einträge und KI-Ergebnisse. Das lässt sich nicht rückgängig machen. Gib zur Bestätigung dein Passwort ein.",
+  "deleteAccountConfirm": "Endgültig löschen",
+  "wrongPassword": "Falsches Passwort",
+  "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden: {error}"
 }

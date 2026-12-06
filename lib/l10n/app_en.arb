@@ -304,5 +304,10 @@
   "progressSemantics": "{percent} percent of goal",
   "@progressSemantics": {"placeholders": {"percent": {"type": "int"}}},
   "moveWidgetHint": "Hold and drag to move",
-  "duplicate": "Duplicate"
+  "duplicate": "Duplicate",
+  "deleteAccount": "Delete account",
+  "deleteAccountWarning": "All your data will be deleted: dashboards, tracker entries and AI results. This cannot be undone. Enter your password to confirm.",
+  "deleteAccountConfirm": "Delete permanently",
+  "wrongPassword": "Wrong password",
+  "deleteAccountFailed": "The account could not be deleted: {error}"
 }

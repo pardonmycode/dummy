@@ -200,5 +200,26 @@ void main() {
       tester.element(find.byType(LoginPage)),
     );
     expect(await restarted.read(authServiceProvider).getToken(), isNull);
+
+    // Deleting the account needs the password; afterwards login fails
+    await submitLogin(tester, _password);
+    await pumpUntil(tester, find.byType(DashboardView));
+    await tap(tester, find.byKey(const Key('open_settings')));
+    await tap(tester, find.byKey(const Key('delete_account')));
+    await tester.enterText(
+      find.byKey(const Key('delete_account_password')),
+      'wrong-password',
+    );
+    await tap(tester, find.byKey(const Key('delete_account_confirm')));
+    await pumpUntil(tester, find.text('Wrong password'));
+    await tester.enterText(
+      find.byKey(const Key('delete_account_password')),
+      _password,
+    );
+    await tap(tester, find.byKey(const Key('delete_account_confirm')));
+    await pumpUntil(tester, find.byType(LoginPage));
+    expect(await restarted.read(authServiceProvider).getToken(), isNull);
+    await submitLogin(tester, _password);
+    await pumpUntil(tester, find.text('Wrong email or password'));
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

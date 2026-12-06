@@ -999,4 +999,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicate => 'Duplicate';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'All your data will be deleted: dashboards, tracker entries and AI results. This cannot be undone. Enter your password to confirm.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get wrongPassword => 'Wrong password';
+
+  @override
+  String deleteAccountFailed(Object error) {
+    return 'The account could not be deleted: $error';
+  }
 }

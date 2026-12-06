@@ -46,6 +46,10 @@ class Settings:
     OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     # Tokens one user may spend per day (UTC)
     AI_DAILY_TOKEN_BUDGET = int(os.getenv("AI_DAILY_TOKEN_BUDGET", "50000"))
+    # Tokens all users together may spend per day (UTC); 0 means no limit
+    AI_GLOBAL_DAILY_TOKEN_BUDGET = int(os.getenv("AI_GLOBAL_DAILY_TOKEN_BUDGET", "1000000"))
+    # AI_ENABLED=false turns all AI calls off (kill switch, needs a restart)
+    AI_ENABLED = os.getenv("AI_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 
     # Data API for events, food and news. Without a URL the backend uses
     # the built-in fake (fake_data_api), which is not allowed in production.

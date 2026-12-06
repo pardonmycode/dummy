@@ -19,9 +19,10 @@ from app.models import AICacheEntry, SessionLocal, as_utc
 logger = logging.getLogger(__name__)
 
 # Widgets whose data depends only on the location, never on the user.
-# Only these may share a cache entry between users. Everything else
-# (trackers, health insights, meal suggestions...) is cached per user.
-SHARED_WIDGETS = frozenset({"weather", "weather_summary"})
+# Only these may share a cache entry between users, so the AI cost grows
+# with the number of cities, not of users. Everything else (trackers,
+# health insights, meal suggestions...) is cached per user.
+SHARED_WIDGETS = frozenset({"weather", "weather_summary", "parties", "party_recommendations"})
 
 
 def _now() -> datetime:

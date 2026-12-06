@@ -14,7 +14,7 @@ from app.models import SessionLocal, get_db
 from app.api.tracker import TrackerType
 from app.weather import LocationNotFound, WeatherError, get_weather_data
 from app.auth import get_current_user
-from app.ai.pipeline import run_widget_pipeline
+from app.ai.pipeline import has_ai_data, is_valid_result, no_ai_data_result, run_widget_pipeline
 from app.ai import job_queue as jobs
 from app.scheduler import (
     ScheduleLimitReached, list_schedules, schedule_widget_refresh, unschedule_widget_refresh,
@@ -85,6 +85,10 @@ TRACKER_WIDGETS = {f"{t.value}_tracker": t for t in TrackerType}
 TRACKER_WIDGETS["calorie_tracker"] = TrackerType.calories
 TRACKER_HISTORY_DAYS = 365
 
+# How long GET /data returns a stored AI result without asking the AI again
+RESULT_FRESH_SECONDS = 15 * 60
+RESULT_FRESH_SECONDS_BY_WIDGET = {"parties": 30 * 60, "party_recommendations": 30 * 60}
+
 
 def _live_envelope(data: dict, source: str) -> dict:
     """Wrap live data in the format WidgetData.fromJson expects in the app."""
@@ -121,6 +125,17 @@ def _load_result(user_id: int, widget_id: str, location: Optional[str]):
         return widget_results.load_result(db, user_id, widget_id, location)
 
 
+def _is_fresh(result: dict, widget_id: str) -> bool:
+    try:
+        generated = datetime.fromisoformat(result["generatedAt"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    if generated.tzinfo is None:
+        generated = generated.replace(tzinfo=timezone.utc)
+    age = datetime.now(timezone.utc) - generated
+    return age.total_seconds() < RESULT_FRESH_SECONDS_BY_WIDGET.get(widget_id, RESULT_FRESH_SECONDS)
+
+
 def _store_result(user_id: int, widget_id: str, result, location: Optional[str], create: bool) -> bool:
     """Store a result in its own session (callers run after the request ended)."""
     with SessionLocal() as db:
@@ -149,13 +164,24 @@ async def get_widget_data(
         data = await run_in_threadpool(_tracker_data, user.id, TRACKER_WIDGETS[widget_id])
         return _live_envelope(data, "Widgetly")
 
-    # The last valid result for these parameters (H10: per location)
+    # Widgets without a prompt have no AI data: no pipeline run, no trace
+    if not has_ai_data(widget_id):
+        return no_ai_data_result()
+
+    # The last valid result for these parameters (H10: per location),
+    # while it is fresh (R2-M2)
     stored = await run_in_threadpool(_load_result, user.id, widget_id, location)
-    if stored is not None:
+    if stored is not None and _is_fresh(stored, widget_id):
         return stored
 
-    # No stored data, run pipeline
-    return await run_widget_pipeline(widget_id, {"user_id": user.id}, location=location)
+    result = await run_widget_pipeline(widget_id, {"user_id": user.id}, location=location)
+    if is_valid_result(result):
+        await run_in_threadpool(_store_result, user.id, widget_id, result, location, True)
+        return result
+    if stored is not None:
+        # The AI failed: the last valid data is better than an error
+        return {**stored, "status": "stale"}
+    return result
 
 
 @router.get("/{widget_id}/data/stream")

@@ -29,8 +29,10 @@ def new_user():
         return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id), 'ver': user.token_version})}"}
 
 
-def ok(data):
-    return {"schemaVersion": 1, "data": data, "sources": [], "status": "ok"}
+def ok(data, generated_at=None):
+    generated_at = generated_at or datetime.now(timezone.utc)
+    return {"schemaVersion": 1, "data": data, "sources": [], "status": "ok",
+            "generatedAt": generated_at.isoformat()}
 
 
 class OneAnswer:

@@ -1,4 +1,4 @@
-"""Daily AI token budget per user, stored in the database.
+"""Daily AI token budgets, per user and for all users, stored in the database.
 
 Counting happens with one atomic upsert, so parallel requests and several
 backend instances never lose an increment.
@@ -6,7 +6,7 @@ backend instances never lose an increment.
 from datetime import date, datetime, timezone
 from typing import Dict, Optional
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
@@ -36,6 +36,17 @@ def budget_exceeded(user_id: int) -> Optional[int]:
     """The tokens used today if the budget is used up, else None."""
     used = get_token_usage(user_id)["tokens"]
     return used if used >= daily_budget() else None
+
+
+def global_budget_exceeded() -> Optional[int]:
+    """The tokens all users used today if the global budget is used up,
+    else None. A budget of 0 means no limit."""
+    budget = settings.AI_GLOBAL_DAILY_TOKEN_BUDGET
+    if budget <= 0:
+        return None
+    with SessionLocal() as db:
+        used = db.scalar(select(func.coalesce(func.sum(AIUsage.tokens), 0)).where(AIUsage.day == _today()))
+    return used if used >= budget else None
 
 
 def add_usage(user_id: int, tokens: int, requests: int = 1) -> None:

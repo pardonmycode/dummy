@@ -20,11 +20,12 @@ from app.ai.tools import (
 )
 from app.ai.tracing import save_trace, start_trace
 from app.ai.validation import WIDGET_SCHEMAS, repair_json, validate_widget_data
+from app.config import settings
 from app.security import sanitize_text, validate_url
 
 logger = logging.getLogger(__name__)
 
-ai_killed = False  # Kill-switch flag
+ai_killed = False  # Kill switch at runtime; AI_ENABLED=false turns AI off at start
 
 # Frontend widget IDs that map to a backend prompt
 WIDGET_ALIASES = {
@@ -35,10 +36,21 @@ WIDGET_ALIASES = {
 
 DEFAULT_MODEL = "gpt-4o-mini"
 CACHE_SECONDS = 300
+# Events change rarely; the answer is shared by all users of a city
+CACHE_SECONDS_BY_WIDGET = {"party_recommendations": 1800}
 
 
 def canonical_widget_id(widget_id: str) -> str:
     return WIDGET_ALIASES.get(widget_id, widget_id)
+
+
+def has_ai_data(widget_id: str) -> bool:
+    """True if the widget has a prompt, so the pipeline can load its data."""
+    return get_prompt(canonical_widget_id(widget_id)) is not None
+
+
+def no_ai_data_result() -> Dict:
+    return _status_result("unavailable", "Für dieses Widget gibt es keine KI-Daten")
 
 
 def determine_model(widget_id: str, user_context: Dict) -> str:
@@ -47,7 +59,7 @@ def determine_model(widget_id: str, user_context: Dict) -> str:
     Widgets without a prompt never reach the AI (see run_widget_pipeline),
     so the cheap default only applies to prompts without a model entry.
     """
-    if ai_killed:
+    if ai_disabled():
         return "fallback"
     prompt = get_prompt(canonical_widget_id(widget_id))
     return (prompt or {}).get("model", DEFAULT_MODEL)
@@ -57,6 +69,10 @@ def set_ai_kill_switch(enabled: bool):
     """Enable/disable AI calls entirely."""
     global ai_killed
     ai_killed = enabled
+
+
+def ai_disabled() -> bool:
+    return ai_killed or not settings.AI_ENABLED
 
 
 def _status_result(status: str, message: str) -> Dict:
@@ -160,7 +176,7 @@ async def run_widget_pipeline(widget_id: str, user_context: Dict, location: Opti
 async def _run_pipeline(widget_id, user_id, user_context, location, force_refresh, on_progress, trace, run) -> Dict:
     canonical_id = canonical_widget_id(widget_id)
 
-    if ai_killed:
+    if ai_disabled():
         trace.step("kill_switch")
         return _status_result("error", "AI-Dienst derzeit inaktiv")
 
@@ -169,7 +185,7 @@ async def _run_pipeline(widget_id, user_id, user_context, location, force_refres
     prompt_config = get_prompt(canonical_id)
     if prompt_config is None:
         trace.step("no_prompt", {"widget_id": widget_id})
-        return _status_result("unavailable", "Für dieses Widget gibt es keine KI-Daten")
+        return no_ai_data_result()
 
     if user_id:
         used = await asyncio.to_thread(usage.budget_exceeded, user_id)
@@ -178,6 +194,12 @@ async def _run_pipeline(widget_id, user_id, user_context, location, force_refres
             return _status_result(
                 "error", f"Tages-Budget für KI-Anfragen aufgebraucht ({used}/{usage.daily_budget()})",
             )
+    # All users together: a cap on the daily cost (R2-M8)
+    used_by_all = await asyncio.to_thread(usage.global_budget_exceeded)
+    if used_by_all is not None:
+        trace.step("global_budget_exceeded", {"used": used_by_all})
+        logger.warning("The global daily AI budget is used up (%d tokens)", used_by_all)
+        return _status_result("error", "KI-Dienst für heute ausgelastet, bitte morgen erneut versuchen")
 
     model = determine_model(widget_id, user_context)
 
@@ -233,7 +255,8 @@ async def _run_pipeline(widget_id, user_id, user_context, location, force_refres
 
     # Cache only valid data, so a failed answer is retried next time
     if is_valid_result(widget_json):
-        await asyncio.to_thread(set_cached, widget_id, cache_key_params, widget_json, CACHE_SECONDS)
+        ttl = CACHE_SECONDS_BY_WIDGET.get(canonical_id, CACHE_SECONDS)
+        await asyncio.to_thread(set_cached, widget_id, cache_key_params, widget_json, ttl)
     return widget_json
 
 

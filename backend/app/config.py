@@ -33,6 +33,6 @@ class Settings:
     FCM_API_KEY = os.getenv("FCM_API_KEY", "")
     
     # Rate limiting
-    RATE_LIMIT = "100/minute"
+    RATE_LIMIT = os.getenv("RATE_LIMIT", "100/minute")
 
 settings = Settings()

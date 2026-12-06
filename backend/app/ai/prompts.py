@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 PROMPT_REGISTRY: Dict[str, Dict] = {
     "weather_summary": {
@@ -27,5 +27,6 @@ PROMPT_REGISTRY: Dict[str, Dict] = {
     }
 }
 
-def get_prompt(widget_id: str) -> Dict:
-    return PROMPT_REGISTRY.get(widget_id, PROMPT_REGISTRY["health_insights"])
+def get_prompt(widget_id: str) -> Optional[Dict]:
+    """The prompt for a widget, or None if the widget has no AI data source."""
+    return PROMPT_REGISTRY.get(widget_id)

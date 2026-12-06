@@ -69,6 +69,7 @@ class JobQueue:
 
     async def submit(self, widget_id: str, user_id: int, params: Dict) -> str:
         """Submit a new job and return its job ID."""
+        self._prune()
         job_id = str(uuid.uuid4())
         job = Job(job_id, widget_id, user_id, params)
         self.jobs[job_id] = job
@@ -102,6 +103,23 @@ class JobQueue:
             finally:
                 job.completed_at = time.time()
             self.queue.task_done()
+
+    def _prune(self, max_age_seconds: float = 3600):
+        """Forget finished jobs after an hour, so the job list can't grow forever."""
+        cutoff = time.time() - max_age_seconds
+        finished = (JobStatus.COMPLETED, JobStatus.FAILED)
+        for job_id in [
+            j.job_id for j in self.jobs.values()
+            if j.status in finished and (j.completed_at or 0) < cutoff
+        ]:
+            del self.jobs[job_id]
+
+    def active_jobs_for(self, user_id: int) -> int:
+        """Number of the user's jobs that are queued or running."""
+        return sum(
+            1 for j in self.jobs.values()
+            if j.user_id == user_id and j.status in (JobStatus.PENDING, JobStatus.RUNNING)
+        )
 
     def get_job(self, job_id: str) -> Optional[Job]:
         """Get a job by ID."""

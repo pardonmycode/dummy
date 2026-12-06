@@ -102,6 +102,19 @@ def get_user_preferences(db: Session, user_id: int) -> dict:
     }
 
 
+def _notification_json(n: Notification) -> dict:
+    """A stored notification as plain JSON (the ORM object itself is not)."""
+    return {
+        "id": n.id,
+        "type": n.type,
+        "title": n.title,
+        "message": n.message,
+        "data": n.data or {},
+        "read": bool(n.read),
+        "created_at": n.created_at.isoformat() if n.created_at else None,
+    }
+
+
 # In-app notification endpoints
 @router.get("", response_model=dict)
 async def list_notifications(
@@ -117,7 +130,7 @@ async def list_notifications(
     query = query.order_by(Notification.created_at.desc()).limit(limit)
     notifs = query.all()
     return {
-        "notifications": [n.__dict__ for n in notifs if "_sa_instance_state" not in n.__dict__],
+        "notifications": [_notification_json(n) for n in notifs],
         "count": len(notifs),
     }
 
@@ -183,9 +196,10 @@ async def register_device_token(
     # Check if token already exists
     existing = db.query(DeviceToken).filter(DeviceToken.token == req.token).first()
     if existing:
-        if existing.user_id != user.id:
-            raise HTTPException(status_code=400, detail="Token already registered to another user")
-        # Update last used
+        # The same phone, now logged in to another account: pushes go to
+        # whoever is logged in on the device now.
+        existing.user_id = user.id
+        existing.platform = req.platform
         existing.last_used_at = datetime.now(timezone.utc)
         db.commit()
         return {"status": "ok", "token_id": existing.id}

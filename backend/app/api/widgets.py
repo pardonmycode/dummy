@@ -10,9 +10,9 @@ from app.models import TrackerEntry, WidgetInstance, get_db
 from app.api.tracker import TrackerType
 from app.weather import LocationNotFound, WeatherError, get_weather_data
 from app.auth import get_current_user
-from app.ai.pipeline import run_widget_pipeline
+from app.ai.pipeline import is_valid_result, run_widget_pipeline
 from app.ai.job_queue import job_queue
-from app.scheduler import schedule_widget_refresh
+from app.scheduler import ScheduleLimitReached, schedule_widget_refresh, store_widget_result
 import logging
 import json
 import asyncio
@@ -37,11 +37,15 @@ ALLOWED_WIDGETS = frozenset({
     'weather', 'parties', 'calories_tracker',
 })
 
+# Each job may call the AI; limit how many one user can queue at once
+MAX_ACTIVE_JOBS_PER_USER = 5
+
 class RefreshRequest(BaseModel):
     force: Optional[bool] = False
 
 class ScheduleRequest(BaseModel):
-    interval_minutes: int = Field(30, ge=1, le=1440)
+    # Every refresh can call the AI, so keep the interval reasonable
+    interval_minutes: int = Field(30, ge=15, le=1440)
 
 class ActionRequest(BaseModel):
     action: str = Field(..., min_length=1, max_length=100)
@@ -151,8 +155,8 @@ async def get_widget_data(
 
 @router.get("/{widget_id}/data/stream")
 async def stream_widget_data(widget_id: str, db: Session = Depends(get_db), user=Depends(get_current_user)):
-    validate_widget_type(widget_id)
     """Stream widget data with SSE, sending progress events (loading, processing, complete)."""
+    validate_widget_type(widget_id)
     
     # Use a queue to communicate progress events from the pipeline
     event_queue = asyncio.Queue()
@@ -173,17 +177,8 @@ async def stream_widget_data(widget_id: str, db: Session = Depends(get_db), user
                 {"user_id": user.id},
                 on_progress=on_progress
             )
-            # Store data
-            widget = db.query(WidgetInstance).filter(
-                WidgetInstance.user_id == user.id,
-                WidgetInstance.widget_type == widget_id
-            ).first()
-            if not widget:
-                widget = WidgetInstance(user_id=user.id, widget_type=widget_id, data=result)
-                db.add(widget)
-            else:
-                widget.data = result
-            db.commit()
+            # Store only valid data; an error keeps the last valid data
+            store_widget_result(db, user.id, widget_id, result, create=True)
             await event_queue.put({
                 "status": "complete",
                 "data": result
@@ -238,9 +233,12 @@ async def schedule_refresh(
     db: Session = Depends(get_db),
     user=Depends(get_current_user)
 ):
-    validate_widget_type(widget_id)
     """Schedule periodic refresh for a widget."""
-    schedule_widget_refresh(widget_id, str(user.id), request.interval_minutes)
+    validate_widget_type(widget_id)
+    try:
+        schedule_widget_refresh(widget_id, str(user.id), request.interval_minutes)
+    except ScheduleLimitReached as error:
+        raise HTTPException(status_code=429, detail=str(error))
     return {
         "status": "scheduled",
         "widget_id": widget_id,
@@ -252,15 +250,8 @@ async def refresh_widget_task(user_id: int, widget_id: str):
     db = get_db().__next__()
     try:
         data = await run_widget_pipeline(widget_id, {"user_id": user_id})
-        
-        widget = db.query(WidgetInstance).filter(
-            WidgetInstance.user_id == user_id,
-            WidgetInstance.widget_type == widget_id
-        ).first()
-        
-        if widget:
-            widget.data = data
-            db.commit()
+        # Keep the last valid data if the refresh failed
+        store_widget_result(db, user_id, widget_id, data)
     except Exception as e:
         logger.error(f"Error refreshing widget {widget_id}: {e}")
     finally:
@@ -309,6 +300,9 @@ async def list_available_widgets(user=Depends(get_current_user)):
 @router.post("/jobs/{widget_id}")
 async def submit_widget_job(widget_id: str, db: Session = Depends(get_db), user=Depends(get_current_user)):
     """Submit a widget refresh job to the queue."""
+    validate_widget_type(widget_id)
+    if job_queue.active_jobs_for(user.id) >= MAX_ACTIVE_JOBS_PER_USER:
+        raise HTTPException(status_code=429, detail="Too many jobs in progress")
     job_id = await job_queue.submit(widget_id, user.id, {})
     return {"job_id": job_id, "status": "submitted"}
 
@@ -330,6 +324,7 @@ async def get_queue_stats(user=Depends(get_current_user)):
 async def get_job_status(job_id: str, user=Depends(get_current_user)):
     """Get the status of a widget job."""
     job = job_queue.get_job(job_id)
-    if not job:
+    # Another user's job is reported as missing, so job IDs can't be probed
+    if not job or job.user_id != user.id:
         raise HTTPException(status_code=404, detail="Job not found")
     return job.to_dict()

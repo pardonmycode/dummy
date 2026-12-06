@@ -1,5 +1,6 @@
 import json
 import time
+import uuid
 from datetime import datetime, timezone
 from collections import deque
 from typing import Dict, List, Any, Optional
@@ -10,7 +11,8 @@ traces: deque = deque(maxlen=MAX_TRACES)
 
 def start_trace(user_id: int, widget_id: str, prompt: Optional[str] = None) -> str:
     """Start a new AI run trace."""
-    trace_id = f"trace_{int(time.time() * 1000)}"
+    # Unique even for runs that start in the same millisecond
+    trace_id = f"trace_{uuid.uuid4().hex}"
     trace = {
         "id": trace_id,
         "user_id": user_id,

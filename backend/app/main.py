@@ -18,7 +18,7 @@ from app.scheduler import start_scheduler, shutdown_scheduler
 from app.ai.job_queue import job_queue
 
 # Rate limiter
-limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
+limiter = Limiter(key_func=get_remote_address, default_limits=[settings.RATE_LIMIT])
 
 @asynccontextmanager
 async def lifespan(app):

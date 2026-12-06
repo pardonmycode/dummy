@@ -18,51 +18,54 @@ def get_shared_cache_key(widget_id: str, location: Optional[str] = None) -> str:
     if location:
         params["location"] = location.lower().strip()
     params_str = json.dumps(params, sort_keys=True)
-    return f"shared:{hashlib.md5(params_str.encode()).hexdigest()}"
+    return f"shared:{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
 
 def get_cache_key(widget_id: str, params: Dict) -> str:
     """Generate cache key from widget ID and parameters."""
     params_str = json.dumps(params, sort_keys=True)
     return f"{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
 
-def get_cached(widget_id: str, params: Dict) -> Optional[Dict]:
-    """Get cached data if not expired."""
-    # First check shared cache (location-based, no user_id)
-    location = params.get("location")
-    shared_key = get_shared_cache_key(widget_id, location)
-    if shared_key in cache:
-        entry = cache[shared_key]
-        if time.time() < entry["expires"]:
-            return entry["data"]
-    
-    # Then check user-specific cache
-    key = get_cache_key(widget_id, params)
-    if key in cache:
-        entry = cache[key]
-        if time.time() < entry["expires"]:
-            return entry["data"]
+# Widgets whose data depends only on the location, never on the user.
+# Only these may share a cache entry between users. Everything else
+# (trackers, health insights, meal suggestions...) is cached per user.
+SHARED_WIDGETS = frozenset({"weather", "weather_summary"})
+
+
+def _is_shared(widget_id: str) -> bool:
+    return widget_id in SHARED_WIDGETS
+
+
+def _read(key: str) -> Optional[Dict]:
+    entry = cache.get(key)
+    if entry and time.time() < entry["expires"]:
+        return entry["data"]
     return None
 
+
+def _write(key: str, data: Dict, ttl: int):
+    now = time.time()
+    cache[key] = {"data": data, "expires": now + ttl, "created": now}
+    cache.move_to_end(key)
+
+
+def get_cached(widget_id: str, params: Dict) -> Optional[Dict]:
+    """Get cached data if not expired.
+
+    Public widgets are looked up by location only, so users in the same
+    city share one entry. All other widgets are looked up per user.
+    """
+    if _is_shared(widget_id):
+        return _read(get_shared_cache_key(widget_id, params.get("location")))
+    return _read(get_cache_key(widget_id, params))
+
+
 def set_cached(widget_id: str, params: Dict, data: Dict, ttl: int = 300):
-    """Cache data with TTL. Also stores in shared cache for location-based deduplication."""
-    # Store in user-specific cache
-    key = get_cache_key(widget_id, params)
-    cache[key] = {
-        "data": data,
-        "expires": time.time() + ttl,
-        "created": time.time()
-    }
-    
-    # Also store in shared cache (for other users with same location)
-    location = params.get("location")
-    shared_key = get_shared_cache_key(widget_id, location)
-    if shared_key != key:
-        cache[shared_key] = {
-            "data": data,
-            "expires": time.time() + ttl,
-            "created": time.time()
-        }
-    
+    """Cache data with TTL (shared entry for public widgets, else per user)."""
+    if _is_shared(widget_id):
+        _write(get_shared_cache_key(widget_id, params.get("location")), data, ttl)
+    else:
+        _write(get_cache_key(widget_id, params), data, ttl)
+
     # Evict oldest entries if over max size
     while len(cache) > MAX_CACHE_SIZE:
         cache.popitem(last=False)
@@ -93,7 +96,8 @@ def complete_pending_request(widget_id: str, location: Optional[str]):
 def clear_cache(widget_id: Optional[str] = None):
     """Clear cache for a widget or all."""
     if widget_id:
-        keys_to_remove = [k for k in cache if k.startswith(f"{widget_id}:")]
+        prefixes = (f"{widget_id}:", f"shared:{widget_id}:")
+        keys_to_remove = [k for k in cache if k.startswith(prefixes)]
         for k in keys_to_remove:
             del cache[k]
     else:

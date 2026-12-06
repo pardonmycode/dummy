@@ -49,7 +49,13 @@ class WidgetCard extends ConsumerWidget {
     final border = scheme.outline;
     final subColor = scheme.onSurfaceVariant;
 
-    return Container(
+    return Semantics(
+      container: true,
+      label: context.l10n.widgetCardSemantics(
+        definition.name,
+        _stateText(context, state),
+      ),
+      child: Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
@@ -76,7 +82,7 @@ class WidgetCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                _buildStateIndicator(state),
+                _buildStateIndicator(context, state),
                 // Standardized action menu
                 WidgetActionMenu(
                   onOpen: onOpen,
@@ -111,10 +117,23 @@ class WidgetCard extends ConsumerWidget {
             ),
         ],
       ),
+    ),
     );
   }
 
-  Widget _buildStateIndicator(WidgetDataState state) {
+  static String _stateText(BuildContext context, WidgetDataState state) {
+    final l10n = context.l10n;
+    return switch (state) {
+      WidgetDataState.loading => l10n.stateLoading,
+      WidgetDataState.stale => l10n.stateStale,
+      WidgetDataState.error => l10n.stateError,
+      WidgetDataState.empty => l10n.stateEmpty,
+      WidgetDataState.offline => l10n.offlineCached,
+      WidgetDataState.ready => l10n.stateReady,
+    };
+  }
+
+  Widget _buildStateIndicator(BuildContext context, WidgetDataState state) {
     switch (state) {
       case WidgetDataState.loading:
         return Container(
@@ -124,11 +143,21 @@ class WidgetCard extends ConsumerWidget {
           child: const CircularProgressIndicator(strokeWidth: 2),
         );
       case WidgetDataState.stale:
-        return const Icon(Icons.access_time, size: 12, color: Colors.orange);
+        return Icon(
+          Icons.access_time,
+          size: 12,
+          color: context.appColors.warning,
+          semanticLabel: context.l10n.stateStale,
+        );
       case WidgetDataState.error:
-        return const Icon(Icons.error, size: 12, color: Colors.red);
+        return Icon(
+          Icons.error,
+          size: 12,
+          color: context.colors.error,
+          semanticLabel: context.l10n.stateError,
+        );
       default:
-        return Container();
+        return const SizedBox.shrink();
     }
   }
 
@@ -156,7 +185,7 @@ class WidgetCard extends ConsumerWidget {
         // Use buildViewFromData — no need to know the type parameter
         body = Column(
           children: [
-            const Icon(Icons.cloud_off, size: 32, color: Colors.grey),
+            Icon(Icons.cloud_off, size: 32, color: context.colors.onSurfaceVariant),
             const SizedBox(height: 8),
             Text(context.l10n.offlineCached, style: AppTheme.bodySmall),
             const SizedBox(height: 8),
@@ -186,7 +215,7 @@ class WidgetCard extends ConsumerWidget {
   }
 
   Widget _buildLoading() {
-    return Center(child: CircularProgressIndicator(strokeWidth: 2));
+    return const Center(child: CircularProgressIndicator(strokeWidth: 2));
   }
 
   Widget _buildError(BuildContext context) {
@@ -194,8 +223,8 @@ class WidgetCard extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 32, color: Colors.red),
-          SizedBox(height: 8),
+          Icon(Icons.error_outline, size: 32, color: context.colors.error),
+          const SizedBox(height: 8),
           Text(context.l10n.errorLoading, style: AppTheme.bodySmall),
         ],
       ),
@@ -207,8 +236,8 @@ class WidgetCard extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inbox, size: 32, color: Colors.grey),
-          SizedBox(height: 8),
+          Icon(Icons.inbox, size: 32, color: context.colors.onSurfaceVariant),
+          const SizedBox(height: 8),
           Text(context.l10n.noData, style: AppTheme.bodySmall),
         ],
       ),
@@ -223,140 +252,154 @@ void showWidgetConfigDialog({
   required WidgetInstance instance,
   required void Function(String id, Map<String, dynamic> config) onConfigSaved,
 }) {
-  final configFields = definition.configFields;
-  if (configFields.isEmpty) {
+  if (definition.configFields.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.noConfigFor(definition.name))),
     );
     return;
   }
 
-  final formKey = GlobalKey<FormState>();
-  final config = Map<String, dynamic>.from(instance.config);
-  final controllers = <String, TextEditingController>{};
+  unawaited(showDialog<void>(
+    context: context,
+    builder: (_) => WidgetConfigDialog(
+      definition: definition,
+      instance: instance,
+      onConfigSaved: onConfigSaved,
+    ),
+  ));
+}
 
-  for (final field in configFields) {
-    final currentValue = config[field.key] ?? field.defaultValue;
-    controllers[field.key] =
-        TextEditingController(text: currentValue?.toString() ?? '');
+/// The configuration form. It owns its text controllers, so they are
+/// disposed only after the dialog has fully closed, however it was closed.
+class WidgetConfigDialog extends StatefulWidget {
+  const WidgetConfigDialog({
+    super.key,
+    required this.definition,
+    required this.instance,
+    required this.onConfigSaved,
+  });
+
+  final WidgetDefinition<dynamic> definition;
+  final WidgetInstance instance;
+  final void Function(String id, Map<String, dynamic> config) onConfigSaved;
+
+  @override
+  State<WidgetConfigDialog> createState() => _WidgetConfigDialogState();
+}
+
+class _WidgetConfigDialogState extends State<WidgetConfigDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final Map<String, TextEditingController> _controllers = {
+    for (final field in widget.definition.configFields)
+      field.key: TextEditingController(
+        text: (widget.instance.config[field.key] ?? field.defaultValue)?.toString() ?? '',
+      ),
+  };
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
-  unawaited(showDialog(
-    context: context,
-    builder: (ctx) {
-      return AlertDialog(
-        title: Text(context.l10n.configFor(definition.name)),
-        content: SingleChildScrollView(
-          child: Form(
-            key: formKey,
-            child: StatefulBuilder(
-              builder: (context, setState) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: configFields.map((field) {
-                    final controller = controllers[field.key]!;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(field.label, style: AppTheme.labelMedium),
-                          if (field.description != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(field.description!, style: AppTheme.caption),
-                            ),
-                          if (field.type == 'select' && field.options != null)
-                            DropdownButtonFormField<String>(
-                              initialValue: controller.text.isEmpty
-                                  ? null
-                                  : controller.text,
-                              items: field.options!.map((option) {
-                                return DropdownMenuItem<String>(
-                                  value: option['value']?.toString(),
-                                  child: Text(option['label']?.toString() ?? ''),
-                                );
-                              }).toList(),
-                              onChanged: (value) {
-                                controller.text = value ?? '';
-                                setState(() {});
-                              },
-                            )
-                          else if (field.type == 'bool')
-                            SwitchListTile(
-                              title: const SizedBox.shrink(),
-                              contentPadding: EdgeInsets.zero,
-                              value: controller.text == 'true',
-                              onChanged: (value) {
-                                controller.text = value.toString();
-                                setState(() {});
-                              },
-                            )
-                          else
-                            TextFormField(
-                              controller: controller,
-                              keyboardType:
-                                  field.type == 'number'
-                                      ? TextInputType.number
-                                      : TextInputType.text,
-                              decoration: InputDecoration(
-                                hintText: field.defaultValue?.toString(),
-                                suffixText: field.unit,
-                              ),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return context.l10n.pleaseEnter;
-                                }
-                                if (field.type == 'number') {
-                                  try {
-                                    double.parse(value);
-                                  } on FormatException {
-                                    return context.l10n.invalidNumber;
-                                  }
-                                }
-                                return null;
-                              },
-                            ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                );
-              },
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final config = Map<String, dynamic>.from(widget.instance.config);
+    for (final field in widget.definition.configFields) {
+      final value = _controllers[field.key]!.text;
+      config[field.key] = switch (field.type) {
+        'number' => double.tryParse(value) ?? field.defaultValue,
+        'bool' => value == 'true',
+        _ => value,
+      };
+    }
+    widget.onConfigSaved(widget.instance.id, config);
+    Navigator.pop(context);
+  }
+
+  Widget _buildInput(WidgetConfigField field) {
+    final controller = _controllers[field.key]!;
+    if (field.type == 'select' && field.options != null) {
+      return DropdownButtonFormField<String>(
+        initialValue: controller.text.isEmpty ? null : controller.text,
+        items: [
+          for (final option in field.options!)
+            DropdownMenuItem<String>(
+              value: option['value']?.toString(),
+              child: Text(option['label']?.toString() ?? ''),
             ),
+        ],
+        onChanged: (value) => setState(() => controller.text = value ?? ''),
+      );
+    }
+    if (field.type == 'bool') {
+      return SwitchListTile(
+        title: const SizedBox.shrink(),
+        contentPadding: EdgeInsets.zero,
+        value: controller.text == 'true',
+        onChanged: (value) => setState(() => controller.text = value.toString()),
+      );
+    }
+    return TextFormField(
+      controller: controller,
+      keyboardType:
+          field.type == 'number' ? TextInputType.number : TextInputType.text,
+      decoration: InputDecoration(
+        hintText: field.defaultValue?.toString(),
+        suffixText: field.unit,
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) return context.l10n.pleaseEnter;
+        if (field.type == 'number' && double.tryParse(value) == null) {
+          return context.l10n.invalidNumber;
+        }
+        return null;
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.configFor(widget.definition.name)),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final field in widget.definition.configFields)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(field.label, style: AppTheme.labelMedium),
+                      if (field.description != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(field.description!, style: AppTheme.caption),
+                        ),
+                      _buildInput(field),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                for (final field in configFields) {
-                  final controller = controllers[field.key]!;
-                  final value = controller.text;
-                  if (field.type == 'number') {
-                    config[field.key] = double.tryParse(value) ?? field.defaultValue;
-                  } else if (field.type == 'bool') {
-                    config[field.key] = value == 'true';
-                  } else {
-                    config[field.key] = value;
-                  }
-                }
-                onConfigSaved(instance.id, config);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(context.l10n.save),
-          ),
-        ],
-      );
-    },
-  ).then((_) {
-    for (final c in controllers.values) {
-      c.dispose();
-    }
-  }));
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: _save,
+          child: Text(context.l10n.save),
+        ),
+      ],
+    );
+  }
 }

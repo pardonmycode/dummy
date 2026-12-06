@@ -94,7 +94,7 @@ class WeatherWidget extends WidgetDefinition<WeatherData> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.wb_sunny_outlined, size: 48, color: Colors.grey),
+          Icon(Icons.wb_sunny_outlined, size: 48, color: context.colors.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(l10n.noWeatherData, style: AppTheme.bodySmall),
         ],
@@ -108,7 +108,7 @@ class WeatherWidget extends WidgetDefinition<WeatherData> {
         children: [
           Row(
             children: [
-              const Icon(Icons.cloud_off, size: 16, color: Colors.grey),
+              Icon(Icons.cloud_off, size: 16, color: context.colors.onSurfaceVariant),
               const SizedBox(width: 4),
               Text(l10n.offlineCached, style: AppTheme.caption),
             ],

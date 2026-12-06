@@ -20,11 +20,12 @@ class _BlankTileProvider extends TileProvider {
       MemoryImage(TileProvider.transparentImage);
 }
 
-/// Tile sizes on the narrowest screen with two columns (600 px).
+/// The smallest tiles in the app: three columns at 800 px width
+/// (cell = (800 - 2 * 8) / 3 ≈ 261 px, see ResponsiveGridConfig).
 const _tileSizes = {
-  WidgetSize.small: Size(300, 300),
-  WidgetSize.medium: Size(600, 300),
-  WidgetSize.large: Size(600, 600),
+  WidgetSize.small: Size(261, 261),
+  WidgetSize.medium: Size(530, 261),
+  WidgetSize.large: Size(530, 530),
 };
 
 void main() {
@@ -60,6 +61,8 @@ void main() {
                   data: WidgetData(
                     data: definition.sampleData,
                     generatedAt: DateTime.now(),
+                    // The source line takes space below the widget
+                    sources: const [{'name': 'Beispiel'}],
                   ),
                   state: WidgetDataState.ready,
                   config: const WidgetConfig(),

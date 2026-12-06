@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -117,7 +119,7 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.celebration, size: 48, color: Colors.grey),
+          Icon(Icons.celebration, size: 48, color: context.colors.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(l10n.partiesNoEvents, style: AppTheme.bodySmall),
           const SizedBox(height: 4),
@@ -161,31 +163,26 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       mapCenter = LatLng(avgLat, avgLng);
     }
 
-    // Get the tile provider from Riverpod (injected, mockable in tests)
-    final tileProvider = ProviderScope.containerOf(context).read(tileProviderProvider);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Interactive OpenStreetMap with event markers
+        // The map in the tile only shows the events. Dragging it would fight
+        // with scrolling the dashboard, so a tap opens a full-screen map.
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: mapCenter,
-                initialZoom: 13.0,
-                minZoom: 10.0,
-                maxZoom: 16.0,
-              ),
+            child: Stack(
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  maxZoom: 19,
-                  tileProvider: tileProvider,
-                ),
-                MarkerLayer(
-                  markers: markers,
+                EventMap(center: mapCenter, markers: markers, interactive: false),
+                Positioned.fill(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      key: const Key('open_event_map'),
+                      onTap: () => openEventMap(context, name, mapCenter, markers),
+                      child: Semantics(button: true, label: l10n.openMap),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -244,5 +241,93 @@ class PartiesWidget extends WidgetDefinition<PartiesData> {
       default:
         return Icons.celebration;
     }
+  }
+}
+
+/// Opens the events on a full-screen map that can be moved and zoomed.
+void openEventMap(
+  BuildContext context,
+  String title,
+  LatLng center,
+  List<Marker> markers,
+) {
+  unawaited(Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: EventMap(center: center, markers: markers, interactive: true),
+      ),
+    ),
+  ));
+}
+
+/// OpenStreetMap with event markers and the attribution OSM requires.
+class EventMap extends ConsumerWidget {
+  const EventMap({
+    super.key,
+    required this.center,
+    required this.markers,
+    required this.interactive,
+  });
+
+  final LatLng center;
+  final List<Marker> markers;
+  final bool interactive;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FlutterMap(
+      options: MapOptions(
+        initialCenter: center,
+        initialZoom: 13.0,
+        minZoom: 3.0,
+        maxZoom: 18.0,
+        interactionOptions: InteractionOptions(
+          flags: interactive
+              ? InteractiveFlag.all & ~InteractiveFlag.rotate
+              : InteractiveFlag.none,
+        ),
+      ),
+      children: [
+        TileLayer(
+          // No {s} subdomains: OSM asks clients to use this single host
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.widgetly.widgetly',
+          maxZoom: 19,
+          tileProvider: ref.watch(tileProviderProvider),
+        ),
+        MarkerLayer(markers: markers),
+        _OsmAttribution(compact: !interactive),
+      ],
+    );
+  }
+}
+
+/// The credit OpenStreetMap requires, always visible. The tile uses the
+/// short form "© OpenStreetMap", which the OSM guidelines allow for small maps.
+class _OsmAttribution extends StatelessWidget {
+  const _OsmAttribution({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = compact ? '© OpenStreetMap' : '© ${context.l10n.mapAttribution}';
+    return Align(
+      alignment: Alignment.bottomRight,
+      child: ColoredBox(
+        color: context.colors.surface.withValues(alpha: 0.8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          child: Text(
+            text,
+            key: const Key('osm_attribution'),
+            style: AppTheme.caption.copyWith(color: context.colors.onSurface),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
   }
 }

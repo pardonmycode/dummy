@@ -58,10 +58,10 @@ class StressTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     final advice = data['advice'] as String? ?? '';
 
     final levelColor = level < 30
-        ? Colors.green
+        ? context.appColors.success
         : level < 70
-        ? Colors.orange
-        : Colors.red;
+        ? context.appColors.warning
+        : context.colors.error;
 
     return SingleChildScrollView(
       child: Column(

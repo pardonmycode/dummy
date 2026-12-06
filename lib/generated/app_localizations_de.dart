@@ -969,4 +969,55 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get entrySaveFailed => 'Der Eintrag konnte nicht gespeichert werden';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get importLayoutTitle => 'Layout importieren';
+
+  @override
+  String get pasteLayoutHint => 'Layout-JSON hier einfügen';
+
+  @override
+  String errorLoadingDashboard(String error) {
+    return 'Das Dashboard konnte nicht geladen werden: $error';
+  }
+
+  @override
+  String get openMap => 'Karte öffnen';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap-Mitwirkende';
+
+  @override
+  String widgetCardSemantics(String name, String state) {
+    return 'Widget $name, $state';
+  }
+
+  @override
+  String get stateLoading => 'wird geladen';
+
+  @override
+  String get stateReady => 'aktuell';
+
+  @override
+  String get stateStale => 'zeigt gespeicherte Daten';
+
+  @override
+  String get stateEmpty => 'keine Daten';
+
+  @override
+  String get stateError => 'Fehler';
+
+  @override
+  String progressSemantics(int percent) {
+    return '$percent Prozent vom Ziel';
+  }
+
+  @override
+  String get moveWidgetHint => 'Gedrückt halten und ziehen zum Verschieben';
+
+  @override
+  String get duplicate => 'Duplizieren';
 }

@@ -82,6 +82,9 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           LinearProgressIndicator(
             value: (totalMinutes / goalMinutes).clamp(0.0, 1.0),
+            semanticsLabel: context.l10n.progressSemantics(
+              (((totalMinutes / goalMinutes).clamp(0.0, 1.0)).clamp(0, 1) * 100).round(),
+            ),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
@@ -104,7 +107,7 @@ class ScreenTimeTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.apps, size: 16, color: Colors.grey),
+                      Icon(Icons.apps, size: 16, color: context.colors.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(child: Text(name, style: AppTheme.bodyMedium)),
                       Text(

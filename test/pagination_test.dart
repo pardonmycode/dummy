@@ -22,8 +22,8 @@ void main() {
     // Set 2 widgets directly on the notifier
     final notifier = container.read(dashboardWidgetsProvider.notifier);
     notifier.setWidgets([
-      WidgetInstance(id: '1', widgetType: WidgetTypeIds.weather, size: WidgetSize.medium),
-      WidgetInstance(id: '2', widgetType: WidgetTypeIds.proteinTracker, size: WidgetSize.medium),
+      const WidgetInstance(id: '1', widgetType: WidgetTypeIds.weather, size: WidgetSize.medium),
+      const WidgetInstance(id: '2', widgetType: WidgetTypeIds.proteinTracker, size: WidgetSize.medium),
     ]);
 
     // With 2 widgets, should not show load more

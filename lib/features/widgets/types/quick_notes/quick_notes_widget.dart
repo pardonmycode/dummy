@@ -82,7 +82,7 @@ class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
             Center(
               child: Column(
                 children: [
-                  const Icon(Icons.sticky_note_2, size: 48, color: Colors.grey),
+                  Icon(Icons.sticky_note_2, size: 48, color: context.colors.onSurfaceVariant),
                   const SizedBox(height: 8),
                   Text(l10n.notesEmpty, style: AppTheme.bodySmall),
                 ],

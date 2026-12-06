@@ -200,10 +200,13 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     children: [
                       CircularProgressIndicator(
                         value: progress,
+                        semanticsLabel: context.l10n.progressSemantics(
+                          ((progress).clamp(0, 1) * 100).round(),
+                        ),
                         strokeWidth: 8,
                         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0 ? Colors.green : AppTheme.primary,
+                          progress >= 1.0 ? context.appColors.success : AppTheme.primary,
                         ),
                       ),
                       Column(
@@ -228,9 +231,15 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(
                             children: [
-                              const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
+                              Icon(Icons.local_fire_department, size: 14, color: context.appColors.warning),
                               const SizedBox(width: 4),
-                              Text(l10n.nutrientStreak(streak), style: AppTheme.labelSmall),
+                              Flexible(
+                                child: Text(
+                                  l10n.nutrientStreak(streak),
+                                  style: AppTheme.labelSmall,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -258,7 +267,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.restaurant, size: 16, color: Colors.grey),
+                      Icon(Icons.restaurant, size: 16, color: context.colors.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(

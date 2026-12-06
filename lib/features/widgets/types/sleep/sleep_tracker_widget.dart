@@ -101,10 +101,13 @@ class SleepTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     children: [
                       CircularProgressIndicator(
                         value: progress,
+                        semanticsLabel: context.l10n.progressSemantics(
+                          ((progress).clamp(0, 1) * 100).round(),
+                        ),
                         strokeWidth: 8,
                         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0 ? Colors.green : AppTheme.accent,
+                          progress >= 1.0 ? context.appColors.success : AppTheme.accent,
                         ),
                       ),
                       Column(

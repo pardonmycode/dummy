@@ -15,8 +15,9 @@ class PaginationState {
 }
 
 /// Pagination notifier that increments the visible widget count.
-class PaginationNotifier extends StateNotifier<PaginationState> {
-  PaginationNotifier() : super(const PaginationState());
+class PaginationNotifier extends Notifier<PaginationState> {
+  @override
+  PaginationState build() => const PaginationState();
 
   void loadMore() {
     state = PaginationState(
@@ -32,9 +33,9 @@ class PaginationNotifier extends StateNotifier<PaginationState> {
 
 /// Provider for pagination state.
 final paginationStateProvider =
-    StateNotifierProvider<PaginationNotifier, PaginationState>((ref) {
-  return PaginationNotifier();
-});
+    NotifierProvider<PaginationNotifier, PaginationState>(
+  PaginationNotifier.new,
+);
 
 /// Provider for the list of widgets to display (up to the visible count).
 final visibleWidgetsProvider = Provider<List<WidgetInstance>>((ref) {

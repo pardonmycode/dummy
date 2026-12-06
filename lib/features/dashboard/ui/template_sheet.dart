@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,11 +9,33 @@ import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart'
 import 'package:widgetly/features/widgets/core/widget_instance.dart';
 import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 
+/// Replaces the dashboard with a template. The snack bar offers undo,
+/// so no confirmation dialog is needed.
+void _applyTemplate(
+  BuildContext context,
+  BuildContext sheetContext,
+  WidgetRef ref,
+  String appliedText,
+  List<WidgetInstance> widgets,
+) {
+  final messenger = ScaffoldMessenger.of(context);
+  final undoText = context.l10n.undo;
+  final notifier = ref.read(dashboardWidgetsProvider.notifier);
+  Navigator.pop(sheetContext);
+  notifier.setWidgets(widgets);
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(appliedText),
+      action: SnackBarAction(label: undoText, onPressed: notifier.undo),
+    ),
+  );
+}
+
 void showTemplates(
   BuildContext context,
   WidgetRef ref,
 ) {
-  showModalBottomSheet(
+  unawaited(showModalBottomSheet<void>(
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -28,9 +52,12 @@ void showTemplates(
               leading: const Icon(Icons.fitness_center),
               title: Text(context.l10n.fitnessTemplate),
               subtitle: Text(context.l10n.fitnessTemplateDesc),
-              onTap: () {
-                Navigator.pop(ctx);
-                ref.read(dashboardWidgetsProvider.notifier).setWidgets([
+              onTap: () => _applyTemplate(
+                context,
+                ctx,
+                ref,
+                context.l10n.fitnessTemplateApplied,
+                [
                   WidgetInstance.create(
                     widgetType: WidgetTypeIds.stepsTracker,
                     config: {},
@@ -47,48 +74,45 @@ void showTemplates(
                     widgetType: WidgetTypeIds.weightTracker,
                     config: {},
                   ),
-                ]);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.l10n.fitnessTemplateApplied)),
-                );
-              },
+                ],
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.work),
               title: Text(context.l10n.workTemplate),
               subtitle: Text(context.l10n.workTemplateDesc),
-              onTap: () {
-                Navigator.pop(ctx);
-                ref.read(dashboardWidgetsProvider.notifier).setWidgets([
+              onTap: () => _applyTemplate(
+                context,
+                ctx,
+                ref,
+                context.l10n.workTemplateApplied,
+                [
                   WidgetInstance.create(widgetType: WidgetTypeIds.tasks, config: {}),
                   WidgetInstance.create(widgetType: WidgetTypeIds.calendar, config: {}),
                   WidgetInstance.create(widgetType: WidgetTypeIds.quickNotes, config: {}),
-                ]);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.l10n.workTemplateApplied)),
-                );
-              },
+                ],
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.local_fire_department),
               title: Text(context.l10n.weatherTemplate),
               subtitle: Text(context.l10n.weatherTemplateDesc),
-              onTap: () {
-                Navigator.pop(ctx);
-                ref.read(dashboardWidgetsProvider.notifier).setWidgets([
+              onTap: () => _applyTemplate(
+                context,
+                ctx,
+                ref,
+                context.l10n.weatherTemplateApplied,
+                [
                   WidgetInstance.create(
                     widgetType: WidgetTypeIds.weather,
                     config: {'location': 'Berlin'},
                   ),
-                ]);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.l10n.weatherTemplateApplied)),
-                );
-              },
+                ],
+              ),
             ),
           ],
         ),
       );
     },
-  );
+  ));
 }

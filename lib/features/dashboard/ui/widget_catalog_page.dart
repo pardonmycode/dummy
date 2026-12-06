@@ -8,6 +8,7 @@ import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
 import 'package:widgetly/features/widgets/registry.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_notifier.dart';
+import 'package:widgetly/core/theme/theme.dart';
 
 
 class WidgetCatalogPage extends ConsumerStatefulWidget {
@@ -168,7 +169,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
               widget.category,
               style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey[600],
+                color: context.colors.onSurfaceVariant,
               ),
             ),
             const Spacer(),
@@ -207,7 +208,7 @@ class _WidgetCatalogPageState extends ConsumerState<WidgetCatalogPage> {
             height: 300,
             child: Container(
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey[300]!),
+                border: Border.all(color: context.colors.outlineVariant),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Padding(

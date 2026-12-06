@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +15,7 @@ void showSyncOptions(
   BuildContext context,
   WidgetRef ref,
 ) {
-  showModalBottomSheet(
+  unawaited(showModalBottomSheet<void>(
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -74,6 +76,7 @@ void showSyncOptions(
                 final messenger = ScaffoldMessenger.of(context);
                 final downloadedText = context.l10n.layoutDownloaded;
                 final noLayoutText = context.l10n.noLayoutOnServer;
+                final l10n = context.l10n;
                 Navigator.pop(ctx);
                 ref.read(isSyncingProvider.notifier).setSyncing(true);
                 try {
@@ -105,7 +108,7 @@ void showSyncOptions(
                             messenger.showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  context.l10n.downloadFailed(e.toString()),
+                                  l10n.downloadFailed(e.toString()),
                                 ),
                               ),
                             );
@@ -136,5 +139,5 @@ void showSyncOptions(
         ),
       );
     },
-  );
+  ));
 }

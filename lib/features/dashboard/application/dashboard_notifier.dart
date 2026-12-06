@@ -80,6 +80,16 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
     setWidgets(widgets..insert(newIndex, moved));
   }
 
+  /// Moves widget [id] to the position of widget [targetId] (drag and drop
+  /// in the grid). The widgets in between shift by one.
+  void moveWidgetTo(String id, String targetId) {
+    final widgets = _current.widgets;
+    final from = widgets.indexWhere((w) => w.id == id);
+    final to = widgets.indexWhere((w) => w.id == targetId);
+    if (from == -1 || to == -1 || from == to) return;
+    moveWidget(from, to);
+  }
+
   void resizeWidget(String id, WidgetSize newSize) {
     _replace(id, (widget) => widget.copyWith(size: newSize));
   }

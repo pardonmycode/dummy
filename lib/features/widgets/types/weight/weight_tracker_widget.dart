@@ -103,6 +103,9 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           // Progress bar
           LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: context.l10n.progressSemantics(
+              ((progress.clamp(0.0, 1.0).toDouble()).clamp(0, 1) * 100).round(),
+            ),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
           ),
@@ -121,12 +124,12 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: _trendColor(trend).withValues(alpha: 0.1),
+              color: _trendColor(context, trend).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
             child: Row(
               children: [
-                Icon(_trendIcon(trend), size: 16, color: _trendColor(trend)),
+                Icon(_trendIcon(trend), size: 16, color: _trendColor(context, trend)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -146,14 +149,14 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     );
   }
 
-  Color _trendColor(String trend) {
+  Color _trendColor(BuildContext context, String trend) {
     switch (trend) {
       case 'down':
-        return Colors.green;
+        return context.appColors.success;
       case 'up':
-        return Colors.orange;
+        return context.appColors.warning;
       default:
-        return Colors.grey;
+        return context.colors.onSurfaceVariant;
     }
   }
 

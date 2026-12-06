@@ -93,6 +93,9 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
           if (total > 0)
             LinearProgressIndicator(
               value: (completed / total).clamp(0.0, 1.0),
+              semanticsLabel: context.l10n.progressSemantics(
+                (((completed / total).clamp(0.0, 1.0)).clamp(0, 1) * 100).round(),
+              ),
               backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
             ),
@@ -104,7 +107,7 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
             Center(
               child: Column(
                 children: [
-                  const Icon(Icons.task_alt, size: 48, color: Colors.grey),
+                  Icon(Icons.task_alt, size: 48, color: context.colors.onSurfaceVariant),
                   const SizedBox(height: 8),
                   Text(l10n.tasksEmpty, style: AppTheme.bodySmall),
                 ],
@@ -131,7 +134,7 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
                             ? Icons.check_circle
                             : Icons.circle_outlined,
                         size: 16,
-                        color: isCompleted ? Colors.green : null,
+                        color: isCompleted ? context.appColors.success : null,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -144,7 +147,7 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
                                 decoration: isCompleted
                                     ? TextDecoration.lineThrough
                                     : null,
-                                color: isCompleted ? null : Colors.black,
+                                color: isCompleted ? null : context.colors.onSurface,
                               ),
                             ),
                             if (time.isNotEmpty)
@@ -159,13 +162,13 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.red.withValues(alpha: 0.1),
+                            color: context.colors.error.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             l10n.highPriority,
                             style: AppTheme.labelSmall.copyWith(
-                              color: Colors.red,
+                              color: context.colors.error,
                             ),
                           ),
                         ),

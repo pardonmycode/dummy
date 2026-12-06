@@ -80,6 +80,9 @@ class BodyFatTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
 
           LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: context.l10n.progressSemantics(
+              ((progress.clamp(0.0, 1.0).toDouble()).clamp(0, 1) * 100).round(),
+            ),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
           ),

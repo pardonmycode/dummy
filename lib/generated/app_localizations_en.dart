@@ -969,4 +969,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entrySaveFailed => 'The entry could not be saved';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get importLayoutTitle => 'Import layout';
+
+  @override
+  String get pasteLayoutHint => 'Paste the layout JSON here';
+
+  @override
+  String errorLoadingDashboard(String error) {
+    return 'The dashboard could not be loaded: $error';
+  }
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap contributors';
+
+  @override
+  String widgetCardSemantics(String name, String state) {
+    return '$name widget, $state';
+  }
+
+  @override
+  String get stateLoading => 'loading';
+
+  @override
+  String get stateReady => 'up to date';
+
+  @override
+  String get stateStale => 'showing saved data';
+
+  @override
+  String get stateEmpty => 'no data';
+
+  @override
+  String get stateError => 'error';
+
+  @override
+  String progressSemantics(int percent) {
+    return '$percent percent of goal';
+  }
+
+  @override
+  String get moveWidgetHint => 'Hold and drag to move';
+
+  @override
+  String get duplicate => 'Duplicate';
 }

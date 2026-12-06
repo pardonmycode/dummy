@@ -128,10 +128,13 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                     children: [
                       CircularProgressIndicator(
                         value: progress,
+                        semanticsLabel: context.l10n.progressSemantics(
+                          ((progress).clamp(0, 1) * 100).round(),
+                        ),
                         strokeWidth: 8,
                         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0 ? Colors.green : _color,
+                          progress >= 1.0 ? context.appColors.success : _color,
                         ),
                       ),
                       Column(
@@ -157,7 +160,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       else
                         Text(
                           l10n.goalReached,
-                          style: AppTheme.bodySmall.copyWith(color: Colors.green),
+                          style: AppTheme.bodySmall.copyWith(color: context.appColors.success),
                         ),
                     ],
                   ),
@@ -182,7 +185,7 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      Icon(_icon, size: 16, color: Colors.grey),
+                      Icon(_icon, size: 16, color: context.colors.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(

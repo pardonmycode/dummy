@@ -91,7 +91,7 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             Center(
               child: Column(
                 children: [
-                  const Icon(Icons.medication, size: 48, color: Colors.grey),
+                  Icon(Icons.medication, size: 48, color: context.colors.onSurfaceVariant),
                   const SizedBox(height: 8),
                   Text(
                     l10n.medicationsNoneToday,
@@ -120,7 +120,7 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                       Icon(
                         taken ? Icons.check_circle : Icons.circle_outlined,
                         size: 16,
-                        color: taken ? Colors.green : null,
+                        color: taken ? context.appColors.success : null,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -153,13 +153,13 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.green.withValues(alpha: 0.1),
+                            color: context.appColors.success.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             l10n.supplementName,
                             style: AppTheme.labelSmall.copyWith(
-                              color: Colors.green,
+                              color: context.appColors.success,
                             ),
                           ),
                         ),
@@ -181,7 +181,7 @@ class MedicationsTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    const Icon(Icons.alarm, size: 14, color: Colors.orange),
+                    Icon(Icons.alarm, size: 14, color: context.appColors.warning),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text('$name $time', style: AppTheme.bodySmall),

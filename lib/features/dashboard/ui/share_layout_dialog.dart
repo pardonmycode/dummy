@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,10 +20,10 @@ void showShareLayoutDialog(
     'widgets': widgets.map((w) => w.toJson()).toList(),
   });
 
-  showDialog(
+  unawaited(showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(context.l10n.editDashboard),
+      title: Text(context.l10n.shareLayout),
       content: SingleChildScrollView(
         child: SelectableText(layoutJson),
       ),
@@ -32,7 +34,7 @@ void showShareLayoutDialog(
         ),
         TextButton.icon(
           icon: const Icon(Icons.copy),
-          label: Text(context.l10n.add),
+          label: Text(context.l10n.copy),
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
             final copiedText = context.l10n.layoutCopied;
@@ -45,5 +47,5 @@ void showShareLayoutDialog(
         ),
       ],
     ),
-  );
+  ));
 }

@@ -5,4 +5,3 @@ output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 untranslated-messages-file: lib/l10n/untranslated.txt
 nullable-getter: false
-synthetic-package: false

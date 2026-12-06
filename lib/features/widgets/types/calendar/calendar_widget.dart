@@ -90,7 +90,7 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
             Center(
               child: Column(
                 children: [
-                  const Icon(Icons.event, size: 48, color: Colors.grey),
+                  Icon(Icons.event, size: 48, color: context.colors.onSurfaceVariant),
                   const SizedBox(height: 8),
                   Text(l10n.calendarNoEvents, style: AppTheme.bodySmall),
                 ],
@@ -148,7 +148,7 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    const Icon(Icons.access_time, size: 14, color: Colors.green),
+                    Icon(Icons.access_time, size: 14, color: context.appColors.success),
                     const SizedBox(width: 8),
                     Text('$start - $end', style: AppTheme.bodySmall),
                   ],

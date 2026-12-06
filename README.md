@@ -13,7 +13,7 @@ AI-powered widget dashboard with health tracking, weather, and smart notificatio
 ## Tech Stack
 
 - **Frontend**: Flutter 3.50+ (iOS, Android, Web)
-- **State Management**: Riverpod 2.x
+- **State Management**: Riverpod 3.x
 - **Routing**: go_router
 - **Backend**: FastAPI (Python) with SQLAlchemy
 - **Database**: SQLite (dev) / PostgreSQL (prod)

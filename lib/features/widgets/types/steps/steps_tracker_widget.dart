@@ -76,78 +76,98 @@ class StepsTrackerWidget extends WidgetDefinition<StepsData> {
 
     final progress = goal > 0 ? (steps / goal).clamp(0.0, 1.0) : 0.0;
 
+    // Ring and stats side by side, so the widget fits a 1-cell-high tile
+    // even with the source line below it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('$steps ${l10n.stepsLabel}', style: AppTheme.titleMedium),
+            Expanded(
+              child: Text(
+                '$steps ${l10n.stepsLabel}',
+                style: AppTheme.titleMedium,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
             const Icon(Icons.directions_walk, color: AppTheme.success),
           ],
         ),
         const SizedBox(height: 8),
-
-        // Progress ring
-        SizedBox(
-          width: 80,
-          height: 80,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CircularProgressIndicator(
-                value: progress,
-                strokeWidth: 8,
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  progress >= 1.0 ? Colors.green : AppTheme.success,
-                ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
+        Row(
+          children: [
+            // Progress ring
+            SizedBox(
+              width: 80,
+              height: 80,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Text(
-                    '${(progress * 100).toInt()}%',
-                    style: AppTheme.titleSmall,
+                  CircularProgressIndicator(
+                    value: progress,
+                    semanticsLabel: context.l10n.progressSemantics(
+                      ((progress).clamp(0, 1) * 100).round(),
+                    ),
+                    strokeWidth: 8,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      progress >= 1.0 ? context.appColors.success : AppTheme.success,
+                    ),
                   ),
-                  Text(l10n.stepsGoalLabel, style: AppTheme.labelSmall),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${(progress * 100).toInt()}%',
+                        style: AppTheme.titleSmall,
+                      ),
+                      Text(l10n.stepsGoalLabel, style: AppTheme.labelSmall),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Streak
-        if (streak > 0)
-          Row(
-            children: [
-              const Icon(Icons.local_fire_department, size: 16, color: Colors.orange),
-              const SizedBox(width: 4),
-              Text(l10n.stepsStreak(streak), style: AppTheme.labelMedium),
-            ],
-          ),
-        const SizedBox(height: 4),
-
-        // Stats
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Column(
-              children: [
-                Text('${distance.toStringAsFixed(1)} ${l10n.distanceKm}', style: AppTheme.bodyMedium),
-                Text(l10n.stepsDistanceLabel, style: AppTheme.labelSmall),
-              ],
             ),
-            Column(
-              children: [
-                Text('${calories.toInt()} ${l10n.caloriesUnit}', style: AppTheme.bodyMedium),
-                Text(l10n.stepsCaloriesLabel, style: AppTheme.labelSmall),
-              ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (streak > 0)
+                    Row(
+                      children: [
+                        Icon(Icons.local_fire_department, size: 16, color: context.appColors.warning),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l10n.stepsStreak(streak),
+                            style: AppTheme.labelMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  _stat('${distance.toStringAsFixed(1)} ${l10n.distanceKm}', l10n.stepsDistanceLabel),
+                  _stat('${calories.toInt()} ${l10n.caloriesUnit}', l10n.stepsCaloriesLabel),
+                ],
+              ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _stat(String value, String label) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: value, style: AppTheme.bodyMedium),
+          TextSpan(text: '  $label', style: AppTheme.labelSmall),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

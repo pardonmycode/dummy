@@ -1849,6 +1849,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The entry could not be saved'**
   String get entrySaveFailed;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @importLayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import layout'**
+  String get importLayoutTitle;
+
+  /// No description provided for @pasteLayoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the layout JSON here'**
+  String get pasteLayoutHint;
+
+  /// No description provided for @errorLoadingDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard could not be loaded: {error}'**
+  String errorLoadingDashboard(String error);
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get openMap;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap contributors'**
+  String get mapAttribution;
+
+  /// No description provided for @widgetCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} widget, {state}'**
+  String widgetCardSemantics(String name, String state);
+
+  /// No description provided for @stateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'loading'**
+  String get stateLoading;
+
+  /// No description provided for @stateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'up to date'**
+  String get stateReady;
+
+  /// No description provided for @stateStale.
+  ///
+  /// In en, this message translates to:
+  /// **'showing saved data'**
+  String get stateStale;
+
+  /// No description provided for @stateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'no data'**
+  String get stateEmpty;
+
+  /// No description provided for @stateError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get stateError;
+
+  /// No description provided for @progressSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} percent of goal'**
+  String progressSemantics(int percent);
+
+  /// No description provided for @moveWidgetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and drag to move'**
+  String get moveWidgetHint;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
 }
 
 class _AppLocalizationsDelegate

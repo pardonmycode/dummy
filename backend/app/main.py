@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,8 +14,8 @@ from app.api import dashboard
 from app.api import tracker
 from app.api import notifications
 from app.config import settings
-from app.models import Base, engine
-from app.scheduler import start_scheduler, shutdown_scheduler
+from app.db_migrations import run_migrations
+from app.scheduler import scheduler
 from app.ai.job_queue import job_queue
 
 # Rate limiter
@@ -22,13 +23,16 @@ limiter = Limiter(key_func=get_remote_address, default_limits=[settings.RATE_LIM
 
 @asynccontextmanager
 async def lifespan(app):
-    # Startup
-    Base.metadata.create_all(bind=engine)
-    start_scheduler()
-    await job_queue.start()
+    # Startup: bring the database schema up to date, then start the
+    # workers that run queued jobs and due schedules
+    if settings.AUTO_MIGRATE:
+        await asyncio.to_thread(run_migrations)
+    if settings.RUN_BACKGROUND_WORKERS:
+        await job_queue.start()
+        await scheduler.start()
     yield
     # Shutdown
-    shutdown_scheduler()
+    await scheduler.stop()
     await job_queue.stop()
 
 app = FastAPI(
@@ -76,9 +80,9 @@ app.include_router(tracker.router, prefix="/api/tracker", tags=["tracker"])
 app.include_router(notifications.router, prefix="/api/notifications", tags=["notifications"])
 
 @app.get("/")
-async def root():
+def root():
     return {"message": "Widgetly Backend API"}
 
 @app.get("/health")
-async def health():
+def health():
     return {"status": "ok"}

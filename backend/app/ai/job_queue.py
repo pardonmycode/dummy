@@ -1,8 +1,24 @@
+"""Queue for widget refresh jobs, stored in the database.
+
+Jobs survive restarts and are shared by all backend instances. A worker
+claims a pending job with a conditional UPDATE (plus SKIP LOCKED on
+Postgres), so every job runs once even with several instances. Jobs that
+were running when an instance died go back to "pending" after
+STALE_JOB_MINUTES.
+"""
 import asyncio
+import logging
 import uuid
-import time
-from typing import Dict, Optional, Any
+from datetime import datetime, timedelta, timezone
 from enum import Enum
+from typing import Dict, List, Optional
+
+from sqlalchemy import delete, func, select, update
+
+from app import crypto
+from app.models import AIJob, SessionLocal
+
+logger = logging.getLogger(__name__)
 
 
 class JobStatus(str, Enum):
@@ -12,131 +28,210 @@ class JobStatus(str, Enum):
     FAILED = "failed"
 
 
-class Job:
-    def __init__(self, job_id: str, widget_id: str, user_id: int, params: Dict):
-        self.job_id = job_id
-        self.widget_id = widget_id
-        self.user_id = user_id
-        self.params = params
-        self.status: JobStatus = JobStatus.PENDING
-        self.result: Optional[Dict] = None
-        self.error: Optional[str] = None
-        self.created_at = time.time()
-        self.started_at: Optional[float] = None
-        self.completed_at: Optional[float] = None
+ACTIVE = (JobStatus.PENDING.value, JobStatus.RUNNING.value)
+FINISHED = (JobStatus.COMPLETED.value, JobStatus.FAILED.value)
+FINISHED_JOB_SECONDS = 3600
+STALE_JOB_MINUTES = 10
+MAX_ATTEMPTS = 3
 
-    def to_dict(self) -> Dict:
-        return {
-            "job_id": self.job_id,
-            "widget_id": self.widget_id,
-            "user_id": self.user_id,
-            "status": self.status.value,
-            "result": self.result,
-            "error": self.error,
-            "created_at": self.created_at,
-            "started_at": self.started_at,
-            "completed_at": self.completed_at,
-        }
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(value: Optional[datetime]) -> Optional[str]:
+    return value.isoformat() if value else None
+
+
+def _job_dict(db, job: AIJob) -> Dict:
+    result = None
+    if job.result:
+        try:
+            result = crypto.decrypt_for(db, job.user_id, job.result)
+        except crypto.DataUnreadable:
+            result = None
+    return {
+        "job_id": job.id,
+        "widget_id": job.widget_id,
+        "user_id": job.user_id,
+        "status": job.status,
+        "result": result,
+        "error": job.error,
+        "created_at": _iso(job.created_at),
+        "started_at": _iso(job.started_at),
+        "completed_at": _iso(job.completed_at),
+    }
+
+
+def enqueue(db, widget_id: str, user_id: int, params: Optional[Dict] = None) -> str:
+    """Add a pending job to the session (the caller commits)."""
+    job_id = str(uuid.uuid4())
+    db.add(AIJob(id=job_id, widget_id=widget_id, user_id=user_id, params=params or {},
+                 status=JobStatus.PENDING.value, created_at=_now()))
+    return job_id
+
+
+def prune(max_age_seconds: float = FINISHED_JOB_SECONDS) -> int:
+    """Delete finished jobs after an hour, so the table can't grow forever."""
+    cutoff = _now() - timedelta(seconds=max_age_seconds)
+    with SessionLocal() as db:
+        result = db.execute(delete(AIJob).where(AIJob.status.in_(FINISHED), AIJob.completed_at < cutoff))
+        db.commit()
+        return result.rowcount or 0
+
+
+def recover_stale_jobs() -> int:
+    """Put jobs back that were running when an instance stopped."""
+    cutoff = _now() - timedelta(minutes=STALE_JOB_MINUTES)
+    with SessionLocal() as db:
+        stale = (AIJob.status == JobStatus.RUNNING.value) & (AIJob.started_at < cutoff)
+        retried = db.execute(update(AIJob).where(stale, AIJob.attempts < MAX_ATTEMPTS)
+                             .values(status=JobStatus.PENDING.value, started_at=None))
+        db.execute(update(AIJob).where(stale).values(
+            status=JobStatus.FAILED.value, error="Abgebrochen", completed_at=_now()))
+        db.commit()
+        return retried.rowcount or 0
+
+
+def claim_next() -> Optional[Dict]:
+    """Take the oldest pending job, or None. Safe with several workers."""
+    with SessionLocal() as db:
+        query = (select(AIJob.id).where(AIJob.status == JobStatus.PENDING.value)
+                 .order_by(AIJob.created_at).limit(1))
+        if db.get_bind().dialect.name == "postgresql":
+            query = query.with_for_update(skip_locked=True)
+        job_id = db.scalar(query)
+        if job_id is None:
+            return None
+        claimed = db.execute(
+            update(AIJob)
+            .where(AIJob.id == job_id, AIJob.status == JobStatus.PENDING.value)
+            .values(status=JobStatus.RUNNING.value, started_at=_now(), attempts=AIJob.attempts + 1)
+        )
+        db.commit()
+        if claimed.rowcount != 1:
+            return None  # another worker was faster
+        job = db.get(AIJob, job_id)
+        return {"id": job.id, "user_id": job.user_id, "widget_id": job.widget_id, "params": job.params or {}}
+
+
+def finish(job: Dict, result: Optional[Dict] = None, error: Optional[str] = None) -> None:
+    """Save the outcome. A valid result also becomes the widget's stored data."""
+    from app.widget_results import store_result
+
+    with SessionLocal() as db:
+        values = {"completed_at": _now()}
+        if error is None:
+            values.update(status=JobStatus.COMPLETED.value,
+                          result=crypto.encrypt_for(db, job["user_id"], result))
+        else:
+            values.update(status=JobStatus.FAILED.value, error=error)
+        db.execute(update(AIJob).where(AIJob.id == job["id"]).values(**values))
+        db.commit()
+        if error is None:
+            store_result(db, job["user_id"], job["widget_id"], result,
+                         location=job["params"].get("location"), create=True)
+
+
+def active_jobs_for(user_id: int) -> int:
+    """Number of the user's jobs that are queued or running."""
+    with SessionLocal() as db:
+        return db.scalar(select(func.count()).select_from(AIJob)
+                         .where(AIJob.user_id == user_id, AIJob.status.in_(ACTIVE))) or 0
+
+
+def get_job(job_id: str) -> Optional[Dict]:
+    with SessionLocal() as db:
+        job = db.get(AIJob, job_id)
+        return _job_dict(db, job) if job else None
+
+
+def get_user_jobs(user_id: int, limit: int = 10) -> List[Dict]:
+    """The user's most recent jobs."""
+    with SessionLocal() as db:
+        jobs = db.scalars(select(AIJob).where(AIJob.user_id == user_id)
+                          .order_by(AIJob.created_at.desc()).limit(limit))
+        return [_job_dict(db, job) for job in jobs]
+
+
+def queue_size() -> int:
+    """Number of pending jobs."""
+    with SessionLocal() as db:
+        return db.scalar(select(func.count()).select_from(AIJob)
+                         .where(AIJob.status == JobStatus.PENDING.value)) or 0
 
 
 class JobQueue:
-    """In-memory job queue using asyncio.Queue for managing AI pipeline execution."""
+    """Worker tasks that run queued jobs in this process."""
 
-    def __init__(self, max_concurrent: int = 5):
-        self.queue = asyncio.Queue()
-        self.jobs: Dict[str, Job] = {}
-        self.workers: list = []
-        self.max_concurrent = max_concurrent
-        self._started = False
+    def __init__(self, workers: int = 3, poll_seconds: float = 2.0):
+        self.worker_count = workers
+        self.poll_seconds = poll_seconds
+        self._tasks: List[asyncio.Task] = []
+        self._wake: Optional[asyncio.Event] = None
 
     async def start(self):
-        """Start the worker pool."""
-        if self._started:
+        if self._tasks:
             return
-        for i in range(self.max_concurrent):
-            worker = asyncio.create_task(self._worker(i))
-            self.workers.append(worker)
-        self._started = True
+        self._wake = asyncio.Event()
+        await asyncio.to_thread(recover_stale_jobs)
+        self._tasks = [asyncio.create_task(self._worker()) for _ in range(self.worker_count)]
 
     async def stop(self):
-        """Stop the worker pool."""
-        for _ in self.workers:
-            await self.queue.put(None)  # Sentinel to stop workers
-        for worker in self.workers:
-            worker.cancel()
-        self.workers.clear()
-        self._started = False
+        for task in self._tasks:
+            task.cancel()
+        await asyncio.gather(*self._tasks, return_exceptions=True)
+        self._tasks = []
 
-    async def submit(self, widget_id: str, user_id: int, params: Dict) -> str:
-        """Submit a new job and return its job ID."""
-        self._prune()
-        job_id = str(uuid.uuid4())
-        job = Job(job_id, widget_id, user_id, params)
-        self.jobs[job_id] = job
-        await self.queue.put(job_id)
+    def wake(self):
+        """Start looking for jobs now instead of at the next poll."""
+        if self._wake is not None:
+            self._wake.set()
+
+    async def submit(self, widget_id: str, user_id: int, params: Optional[Dict] = None) -> str:
+        """Queue a job and return its ID."""
+        def add():
+            with SessionLocal() as db:
+                job_id = enqueue(db, widget_id, user_id, params)
+                db.commit()
+                return job_id
+
+        await asyncio.to_thread(prune)
+        job_id = await asyncio.to_thread(add)
+        self.wake()
         return job_id
 
-    async def _worker(self, worker_id: int):
-        """Worker loop that processes jobs from the queue."""
-        from app.ai.pipeline import run_widget_pipeline
+    async def _worker(self):
         while True:
-            job_id = await self.queue.get()
-            if job_id is None:  # Sentinel
-                break
-            job = self.jobs.get(job_id)
-            if not job:
-                continue
-
-            job.status = JobStatus.RUNNING
-            job.started_at = time.time()
             try:
-                job.result = await run_widget_pipeline(
-                    job.widget_id,
-                    {"user_id": job.user_id},
-                    location=job.params.get("location"),
-                    force_refresh=job.params.get("force", False),
-                )
-                job.status = JobStatus.COMPLETED
-            except Exception as e:
-                job.status = JobStatus.FAILED
-                job.error = str(e)
-            finally:
-                job.completed_at = time.time()
-            self.queue.task_done()
+                job = await asyncio.to_thread(claim_next)
+            except Exception:
+                logger.exception("Could not claim a job")
+                job = None
+            if job is None:
+                try:
+                    await asyncio.wait_for(self._wake.wait(), timeout=self.poll_seconds)
+                except asyncio.TimeoutError:
+                    pass
+                self._wake.clear()
+                continue
+            await self.run(job)
 
-    def _prune(self, max_age_seconds: float = 3600):
-        """Forget finished jobs after an hour, so the job list can't grow forever."""
-        cutoff = time.time() - max_age_seconds
-        finished = (JobStatus.COMPLETED, JobStatus.FAILED)
-        for job_id in [
-            j.job_id for j in self.jobs.values()
-            if j.status in finished and (j.completed_at or 0) < cutoff
-        ]:
-            del self.jobs[job_id]
+    async def run(self, job: Dict):
+        from app.ai.pipeline import run_widget_pipeline
 
-    def active_jobs_for(self, user_id: int) -> int:
-        """Number of the user's jobs that are queued or running."""
-        return sum(
-            1 for j in self.jobs.values()
-            if j.user_id == user_id and j.status in (JobStatus.PENDING, JobStatus.RUNNING)
-        )
-
-    def get_job(self, job_id: str) -> Optional[Job]:
-        """Get a job by ID."""
-        return self.jobs.get(job_id)
-
-    def get_user_jobs(self, user_id: int, limit: int = 10) -> list:
-        """Get recent jobs for a user."""
-        user_jobs = [
-            j for j in self.jobs.values() if j.user_id == user_id
-        ]
-        user_jobs.sort(key=lambda j: j.created_at, reverse=True)
-        return [j.to_dict() for j in user_jobs[:limit]]
-
-    def queue_size(self) -> int:
-        """Return the number of pending jobs."""
-        return self.queue.qsize()
+        try:
+            result = await run_widget_pipeline(
+                job["widget_id"],
+                {"user_id": job["user_id"]},
+                location=job["params"].get("location"),
+                force_refresh=job["params"].get("force", False),
+            )
+        except Exception:
+            logger.exception("Job %s failed", job["id"])
+            await asyncio.to_thread(finish, job, None, "Interner Fehler")
+            return
+        await asyncio.to_thread(finish, job, result)
 
 
-# Singleton instance
-job_queue = JobQueue(max_concurrent=5)
+job_queue = JobQueue()

@@ -1,29 +1,22 @@
-import json
+"""Cache for AI results, stored in the database.
+
+The database is shared by all backend instances and survives restarts.
+Public widgets (weather) are cached per location and shared between users.
+Every other widget is cached per user and encrypted with the user's key.
+"""
 import hashlib
-import time
-from collections import OrderedDict
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass
+import json
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Dict, Optional
 
-# Simple in-memory cache with max 500 entries
-cache: OrderedDict[str, Any] = OrderedDict()
-MAX_CACHE_SIZE = 500
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 
-# Request batching: track in-flight requests for deduplication
-pending_requests: Dict[str, Any] = {}
+from app import crypto
+from app.models import AICacheEntry, SessionLocal, as_utc
 
-def get_shared_cache_key(widget_id: str, location: Optional[str] = None) -> str:
-    """Generate a shared cache key (no user_id) for location-based widgets."""
-    params = {"widget_id": widget_id}
-    if location:
-        params["location"] = location.lower().strip()
-    params_str = json.dumps(params, sort_keys=True)
-    return f"shared:{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
-
-def get_cache_key(widget_id: str, params: Dict) -> str:
-    """Generate cache key from widget ID and parameters."""
-    params_str = json.dumps(params, sort_keys=True)
-    return f"{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
+logger = logging.getLogger(__name__)
 
 # Widgets whose data depends only on the location, never on the user.
 # Only these may share a cache entry between users. Everything else
@@ -31,81 +24,102 @@ def get_cache_key(widget_id: str, params: Dict) -> str:
 SHARED_WIDGETS = frozenset({"weather", "weather_summary"})
 
 
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def get_shared_cache_key(widget_id: str, location: Optional[str] = None) -> str:
+    """Cache key without the user, for location-based widgets."""
+    params = {"widget_id": widget_id}
+    if location:
+        params["location"] = location.lower().strip()
+    params_str = json.dumps(params, sort_keys=True)
+    return f"shared:{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
+
+
+def get_cache_key(widget_id: str, params: Dict) -> str:
+    """Cache key from widget ID and parameters (including the user)."""
+    params_str = json.dumps(params, sort_keys=True)
+    return f"{widget_id}:{hashlib.md5(params_str.encode()).hexdigest()}"
+
+
 def _is_shared(widget_id: str) -> bool:
     return widget_id in SHARED_WIDGETS
 
 
-def _read(key: str) -> Optional[Dict]:
-    entry = cache.get(key)
-    if entry and time.time() < entry["expires"]:
-        return entry["data"]
-    return None
-
-
-def _write(key: str, data: Dict, ttl: int):
-    now = time.time()
-    cache[key] = {"data": data, "expires": now + ttl, "created": now}
-    cache.move_to_end(key)
+def _entry(widget_id: str, params: Dict):
+    """(key, user_id) for the entry, or None if it must not be cached."""
+    if _is_shared(widget_id):
+        return get_shared_cache_key(widget_id, params.get("location")), None
+    user_id = params.get("user_id")
+    if not user_id:
+        return None
+    return get_cache_key(widget_id, params), user_id
 
 
 def get_cached(widget_id: str, params: Dict) -> Optional[Dict]:
-    """Get cached data if not expired.
+    """The cached result if it has not expired."""
+    entry = _entry(widget_id, params)
+    if entry is None:
+        return None
+    key, user_id = entry
+    with SessionLocal() as db:
+        row = db.get(AICacheEntry, key)
+        if row is None or as_utc(row.expires_at) <= _now():
+            return None
+        if user_id is None:
+            return json.loads(row.payload)
+        try:
+            return crypto.decrypt_for(db, user_id, row.payload)
+        except crypto.DataUnreadable:
+            return None
 
-    Public widgets are looked up by location only, so users in the same
-    city share one entry. All other widgets are looked up per user.
-    """
-    if _is_shared(widget_id):
-        return _read(get_shared_cache_key(widget_id, params.get("location")))
-    return _read(get_cache_key(widget_id, params))
+
+def set_cached(widget_id: str, params: Dict, data: Dict, ttl: int = 300) -> None:
+    """Cache a result for `ttl` seconds (shared for public widgets, else per user)."""
+    entry = _entry(widget_id, params)
+    if entry is None:
+        return
+    key, user_id = entry
+    now = _now()
+    with SessionLocal() as db:
+        payload = json.dumps(data) if user_id is None else crypto.encrypt_for(db, user_id, data)
+        row = db.get(AICacheEntry, key)
+        if row is None:
+            row = AICacheEntry(key=key, widget_id=widget_id, user_id=user_id)
+            db.add(row)
+        row.payload = payload
+        row.created_at = now
+        row.expires_at = now + timedelta(seconds=ttl)
+        try:
+            db.commit()
+        except IntegrityError:
+            # Another instance cached the same key at the same moment
+            db.rollback()
 
 
-def set_cached(widget_id: str, params: Dict, data: Dict, ttl: int = 300):
-    """Cache data with TTL (shared entry for public widgets, else per user)."""
-    if _is_shared(widget_id):
-        _write(get_shared_cache_key(widget_id, params.get("location")), data, ttl)
-    else:
-        _write(get_cache_key(widget_id, params), data, ttl)
-
-    # Evict oldest entries if over max size
-    while len(cache) > MAX_CACHE_SIZE:
-        cache.popitem(last=False)
-
-def register_pending_request(widget_id: str, location: Optional[str], request_id: str):
-    """Register an in-flight request for deduplication."""
-    key = get_shared_cache_key(widget_id, location)
-    pending_requests[key] = {
-        "request_id": request_id,
-        "registered_at": time.time()
-    }
-
-def get_pending_request(widget_id: str, location: Optional[str]) -> Optional[str]:
-    """Check if another request for same widget/location is already in-flight."""
-    key = get_shared_cache_key(widget_id, location)
-    if key in pending_requests:
-        entry = pending_requests[key]
-        if time.time() - entry["registered_at"] < 5:  # Within 5 seconds
-            return entry["request_id"]
-    return None
-
-def complete_pending_request(widget_id: str, location: Optional[str]):
-    """Mark an in-flight request as complete."""
-    key = get_shared_cache_key(widget_id, location)
-    if key in pending_requests:
-        del pending_requests[key]
-
-def clear_cache(widget_id: Optional[str] = None):
-    """Clear cache for a widget or all."""
+def clear_cache(widget_id: Optional[str] = None) -> None:
+    """Clear the cache for a widget, or all of it."""
+    statement = delete(AICacheEntry)
     if widget_id:
-        prefixes = (f"{widget_id}:", f"shared:{widget_id}:")
-        keys_to_remove = [k for k in cache if k.startswith(prefixes)]
-        for k in keys_to_remove:
-            del cache[k]
-    else:
-        cache.clear()
+        statement = statement.where(AICacheEntry.widget_id == widget_id)
+    with SessionLocal() as db:
+        db.execute(statement)
+        db.commit()
 
-def get_cache_stats():
-    """Get cache statistics."""
-    now = time.time()
-    active = sum(1 for entry in cache.values() if now < entry["expires"])
-    expired = len(cache) - active
-    return {"total": len(cache), "active": active, "expired": expired, "max_size": MAX_CACHE_SIZE}
+
+def purge_expired() -> int:
+    """Delete expired entries. Returns how many were deleted."""
+    with SessionLocal() as db:
+        result = db.execute(delete(AICacheEntry).where(AICacheEntry.expires_at <= _now()))
+        db.commit()
+        return result.rowcount or 0
+
+
+def get_cache_stats() -> Dict:
+    with SessionLocal() as db:
+        total = db.scalar(select(func.count()).select_from(AICacheEntry)) or 0
+        active = db.scalar(
+            select(func.count()).select_from(AICacheEntry).where(AICacheEntry.expires_at > _now())
+        ) or 0
+    return {"total": total, "active": active, "expired": total - active}

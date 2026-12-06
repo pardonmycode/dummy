@@ -72,7 +72,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 @router.post("/register", response_model=dict)
-async def register(request: RegisterRequest, db: Session = Depends(get_db)):
+def register(request: RegisterRequest, db: Session = Depends(get_db)):
     existing = db.query(User).filter(User.email == request.email).first()
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -89,7 +89,7 @@ async def register(request: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/token")
 @auth_limiter.limit("5/minute")
-async def oauth_token(
+def oauth_token(
     request: Request,
     username: str = Form(...),
     password: str = Form(...),
@@ -104,7 +104,7 @@ async def oauth_token(
 
 @router.post("/login", response_model=TokenResponse)
 @auth_limiter.limit("5/minute")
-async def login(
+def login(
     request: Request,
     request_body: LoginRequest,
     db: Session = Depends(get_db),
@@ -117,7 +117,7 @@ async def login(
     return TokenResponse(access_token=token)
 
 @router.get("/me", response_model=dict)
-async def get_me(current_user: User = Depends(get_current_user)):
+def get_me(current_user: User = Depends(get_current_user)):
     return {"id": current_user.id, "email": current_user.email, "name": current_user.name}
 
 # OAuth endpoints (mock) — only active when DEV_OAUTH=1
@@ -129,7 +129,7 @@ def _is_dev_oauth():
     return os.getenv("DEV_OAUTH") == "1"
 
 @router.post("/oauth/{provider}")
-async def oauth_login(provider: str, request: OAuthLoginRequest, db: Session = Depends(get_db)):
+def oauth_login(provider: str, request: OAuthLoginRequest, db: Session = Depends(get_db)):
     """Mock OAuth login for Apple and Google (DEV ONLY)."""
     if not _is_dev_oauth():
         raise HTTPException(status_code=501, detail="OAuth login not configured")
@@ -150,3 +150,22 @@ async def oauth_login(provider: str, request: OAuthLoginRequest, db: Session = D
     
     token = create_access_token(data={"sub": str(user.id), "email": user.email})
     return {"access_token": token, "token_type": "bearer", "provider": provider}
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str
+
+
+@router.delete("/me")
+def delete_me(
+    request_body: DeleteAccountRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete the account and all its data. Needs the password again."""
+    from app.account import delete_account
+
+    if not verify_password(request_body.password, current_user.password_hash):
+        raise HTTPException(status_code=403, detail="Wrong password")
+    delete_account(db, current_user.id)
+    return {"message": "Account deleted"}

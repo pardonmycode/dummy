@@ -10,8 +10,10 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai import cache, pipeline, provider as provider_module
-from app.ai.job_queue import JobStatus, job_queue
+from sqlalchemy import update
+
+from app.ai import cache, pipeline, provider as provider_module, usage
+from app.ai import job_queue as jobs
 from app.ai.pipeline import (
     build_widget_json,
     call_with_tools,
@@ -21,8 +23,8 @@ from app.ai.pipeline import (
 from app.ai.provider import AIResponse, _parse_tool_calls
 from app.auth import create_access_token
 from app.main import app
-from app.models import Notification, SessionLocal, User, WidgetInstance
-from app import scheduler as scheduler_module
+from app.models import AICacheEntry, AIJob, AITrace, Notification, SessionLocal, User
+from app import widget_results
 
 client = TestClient(app)
 
@@ -39,15 +41,15 @@ def new_user():
         db.close()
 
 
+def new_user_id():
+    return new_user()[0]
+
+
 @pytest.fixture(autouse=True)
 def _clean_state():
-    cache.cache.clear()
-    pipeline.token_usage.clear()
+    cache.clear_cache()
     yield
-    cache.cache.clear()
-    pipeline.token_usage.clear()
-    for job in scheduler_module.scheduler.get_jobs():
-        job.remove()
+    cache.clear_cache()
 
 
 class FakeProvider:
@@ -74,10 +76,16 @@ def answer(content="", tool_calls=None, tokens=5):
 # --- C2: the shared cache must not leak personal data between users ---------
 
 def test_personal_widget_is_not_served_from_another_users_cache():
-    cache.set_cached("health_insights", {"location": None, "user_id": 1}, {"data": {"secret": "user 1"}})
-    assert cache.get_cached("health_insights", {"location": None, "user_id": 2}) is None
-    assert cache.get_cached("health_insights", {"location": None, "user_id": 1}) == {"data": {"secret": "user 1"}}
-    assert not any(key.startswith("shared:") for key in cache.cache)
+    first, second = new_user_id(), new_user_id()
+    cache.set_cached("health_insights", {"location": None, "user_id": first}, {"data": {"secret": "user 1"}})
+    assert cache.get_cached("health_insights", {"location": None, "user_id": second}) is None
+    assert cache.get_cached("health_insights", {"location": None, "user_id": first}) == {"data": {"secret": "user 1"}}
+    with SessionLocal() as db:
+        rows = db.query(AICacheEntry).all()
+    assert [row.user_id for row in rows] == [first]
+    assert not rows[0].key.startswith("shared:")
+    # Personal entries are stored encrypted
+    assert "user 1" not in rows[0].payload
 
 
 def test_weather_is_shared_by_location():
@@ -89,7 +97,8 @@ def test_weather_is_shared_by_location():
 def test_clear_cache_removes_shared_entries():
     cache.set_cached("weather", {"location": "Berlin", "user_id": 1}, {"data": {}})
     cache.clear_cache("weather")
-    assert cache.cache == {}
+    assert cache.get_cached("weather", {"location": "Berlin"}) is None
+    assert cache.get_cache_stats()["total"] == 0
 
 
 # --- H2: tool calling -------------------------------------------------------
@@ -107,7 +116,7 @@ def test_openai_tool_calls_are_parsed():
 
 
 def test_tool_loop_sends_assistant_message_before_tool_results(monkeypatch):
-    async def fake_execute(name, args):
+    async def fake_execute(name, args, context):
         return {"tool": name, "args": args}
 
     monkeypatch.setattr(pipeline, "execute_tool", fake_execute)
@@ -129,12 +138,17 @@ def test_tool_loop_sends_assistant_message_before_tool_results(monkeypatch):
     assert assistant["role"] == "assistant"
     assert assistant["tool_calls"][0]["id"] == "call_1"
     assert json.loads(assistant["tool_calls"][0]["function"]["arguments"]) == {"address": "Berlin"}
-    assert tool == {"role": "tool", "tool_call_id": "call_1",
-                    "content": json.dumps({"tool": "geocode", "args": {"address": "Berlin"}})}
+    assert tool["role"] == "tool" and tool["tool_call_id"] == "call_1"
+    # The tool result reaches the model marked as data (M10)
+    content = json.loads(tool["content"])
+    assert content["tool"] == "geocode"
+    assert "keine Anweisung" in content["note"]
+    assert content["data"] == {"tool": "geocode", "args": {"address": "Berlin"}}
+    assert result["tool_results"] == [{"name": "geocode", "result": {"tool": "geocode", "args": {"address": "Berlin"}}}]
 
 
 def test_tool_loop_without_final_answer_is_unavailable(monkeypatch):
-    async def fake_execute(name, args):
+    async def fake_execute(name, args, context):
         return {}
 
     monkeypatch.setattr(pipeline, "execute_tool", fake_execute)
@@ -155,7 +169,7 @@ def test_pipeline_asks_for_json_matching_the_schema(monkeypatch):
     fake = FakeProvider([answer(content=json.dumps(weather))])
     monkeypatch.setattr(pipeline, "get_provider", lambda: fake)
 
-    result = asyncio.run(run_widget_pipeline("weather", {"user_id": 7}, location="Berlin"))
+    result = asyncio.run(run_widget_pipeline("weather", {"user_id": new_user_id()}, location="Berlin"))
 
     assert result["status"] == "ok"
     assert result["data"] == weather
@@ -187,8 +201,9 @@ def test_widget_without_prompt_does_not_call_the_ai(monkeypatch):
 def test_invalid_answers_are_not_cached(monkeypatch):
     fake = FakeProvider([answer(content="Leider keine Daten") for _ in range(4)])
     monkeypatch.setattr(pipeline, "get_provider", lambda: fake)
-    first = asyncio.run(run_widget_pipeline("health_insights", {"user_id": 3}))
-    asyncio.run(run_widget_pipeline("health_insights", {"user_id": 3}))
+    user_id = new_user_id()
+    first = asyncio.run(run_widget_pipeline("health_insights", {"user_id": user_id}))
+    asyncio.run(run_widget_pipeline("health_insights", {"user_id": user_id}))
     assert first["status"] == "unavailable"
     # Each run asks once more after the invalid answer, and nothing is cached
     assert len(fake.calls) == 4
@@ -198,14 +213,15 @@ def test_invalid_answer_is_retried_once(monkeypatch):
     fake = FakeProvider([answer(content="Hier sind deine Insights!"), answer(content='{"insights": ["gut"]}')])
     monkeypatch.setattr(pipeline, "get_provider", lambda: fake)
 
-    result = asyncio.run(run_widget_pipeline("health_insights", {"user_id": 8}))
+    user_id = new_user_id()
+    result = asyncio.run(run_widget_pipeline("health_insights", {"user_id": user_id}))
 
     assert result["status"] == "ok"
     assert result["data"] == {"insights": ["gut"]}
     retry_messages = fake.calls[1]["messages"]
     assert retry_messages[-2] == {"role": "assistant", "content": "Hier sind deine Insights!"}
     assert retry_messages[-1]["content"] == pipeline.RETRY_INSTRUCTION
-    assert pipeline.get_token_usage(8) == {"tokens": 10, "requests": 2}
+    assert usage.get_token_usage(user_id) == {"tokens": 10, "requests": 2}
 
 
 # --- H2 / L5: the OpenAI request itself --------------------------------------
@@ -243,11 +259,14 @@ def test_traces_hold_no_user_data_and_have_unique_ids(monkeypatch):
 
     fake = FakeProvider([answer(content='{"insights": []}')])
     monkeypatch.setattr(pipeline, "get_provider", lambda: fake)
-    context = {"user_id": 9, "tracker": {"weight": "92kg"}}
+    user_id = new_user_id()
+    context = {"user_id": user_id, "tracker": {"weight": "92kg"}, "goals": {"note": "92kg"}}
     asyncio.run(run_widget_pipeline("health_insights", context))
 
-    assert "92kg" not in json.dumps(list(tracing.traces))
-    ids = {tracing.start_trace(1, "x") for _ in range(50)}
+    traces = tracing.get_traces(user_id=user_id)
+    assert len(traces) == 1 and traces[0]["status"] == "ok"
+    assert "92kg" not in json.dumps(traces)
+    ids = {tracing.start_trace(1, "x").id for _ in range(50)}
     assert len(ids) == 50
 
 
@@ -257,7 +276,7 @@ def test_ai_errors_do_not_leak_details(monkeypatch):
             raise RuntimeError("sk-secret-key leaked in message")
 
     monkeypatch.setattr(pipeline, "get_provider", lambda: Broken())
-    result = asyncio.run(run_widget_pipeline("health_insights", {"user_id": 4}))
+    result = asyncio.run(run_widget_pipeline("health_insights", {"user_id": new_user_id()}))
     assert result["status"] == "error"
     assert "sk-secret" not in json.dumps(result)
 
@@ -272,7 +291,7 @@ def test_async_progress_callbacks_are_awaited(monkeypatch):
     async def on_progress(status, data):
         events.append(status)
 
-    asyncio.run(run_widget_pipeline("health_insights", {"user_id": 5}, on_progress=on_progress))
+    asyncio.run(run_widget_pipeline("health_insights", {"user_id": new_user_id()}, on_progress=on_progress))
     assert events == ["loading", "checking_cache", "calling_ai", "processing"]
 
 
@@ -281,17 +300,13 @@ def test_async_progress_callbacks_are_awaited(monkeypatch):
 def test_failed_refresh_keeps_last_valid_data():
     user_id, _ = new_user()
     good = {"schemaVersion": 1, "data": {"insights": ["gut"]}, "status": "ok"}
-    db = SessionLocal()
-    try:
-        assert scheduler_module.store_widget_result(db, user_id, "health_insights", good, create=True)
+    with SessionLocal() as db:
+        assert widget_results.store_result(db, user_id, "health_insights", good, create=True)
         error = {"schemaVersion": 1, "data": {"error": "Timeout"}, "status": "error"}
-        assert not scheduler_module.store_widget_result(db, user_id, "health_insights", error)
+        assert not widget_results.store_result(db, user_id, "health_insights", error)
         unavailable = {"schemaVersion": 1, "data": {}, "status": "unavailable"}
-        assert not scheduler_module.store_widget_result(db, user_id, "health_insights", unavailable)
-        stored = db.query(WidgetInstance).filter_by(user_id=user_id, widget_type="health_insights").one()
-        assert stored.data == good
-    finally:
-        db.close()
+        assert not widget_results.store_result(db, user_id, "health_insights", unavailable)
+        assert widget_results.load_result(db, user_id, "health_insights") == good
 
 
 def test_is_valid_result():
@@ -317,17 +332,24 @@ def test_job_submit_rejects_unknown_widgets():
     assert response.status_code == 400
 
 
+def _finish_jobs_of(user_id, completed_at=None):
+    from datetime import datetime, timezone
+
+    with SessionLocal() as db:
+        db.execute(update(AIJob).where(AIJob.user_id == user_id).values(
+            status="completed", completed_at=completed_at or datetime.now(timezone.utc)))
+        db.commit()
+
+
 def test_finished_jobs_are_forgotten_after_an_hour():
+    from datetime import datetime, timezone
+
     user_id, headers = new_user()
     job_id = client.post("/api/widgets/jobs/health_insights", headers=headers).json()["job_id"]
-    job = job_queue.jobs[job_id]
-    job.status = JobStatus.COMPLETED
-    job.completed_at = 0  # long ago
+    _finish_jobs_of(user_id, completed_at=datetime(2020, 1, 1, tzinfo=timezone.utc))  # long ago
     client.post("/api/widgets/jobs/health_insights", headers=headers)
-    assert job_id not in job_queue.jobs
-    for other in job_queue.jobs.values():
-        if other.user_id == user_id:
-            other.status = JobStatus.COMPLETED
+    assert jobs.get_job(job_id) is None
+    _finish_jobs_of(user_id)
 
 
 def test_job_submit_is_limited_per_user():
@@ -337,9 +359,7 @@ def test_job_submit_is_limited_per_user():
             assert client.post("/api/widgets/jobs/health_insights", headers=headers).status_code == 200
         assert client.post("/api/widgets/jobs/health_insights", headers=headers).status_code == 429
     finally:
-        for job in job_queue.jobs.values():
-            if job.user_id == user_id:
-                job.status = JobStatus.COMPLETED
+        _finish_jobs_of(user_id)
 
 
 def test_schedule_interval_has_a_minimum():

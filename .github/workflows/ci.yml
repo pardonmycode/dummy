@@ -35,16 +35,35 @@ jobs:
 
   backend_test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: widgetly
+          POSTGRES_PASSWORD: widgetly
+          POSTGRES_DB: widgetly_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U widgetly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install dependencies
+      - name: Install dependencies (locked, with hashes)
         run: |
           python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
+          pip install --require-hashes -r backend/requirements.lock
       - name: Run backend tests
+        env:
+          TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://widgetly:widgetly@localhost:5432/widgetly_test' || '' }}
         run: |
           cd backend
           pytest tests/ -v --tb=short
@@ -61,7 +80,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r backend/requirements.txt
+      - run: pip install --require-hashes -r backend/requirements.lock
       - run: flutter pub get
       - run: tool/run_e2e.sh
 

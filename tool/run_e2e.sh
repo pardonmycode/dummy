@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the real app against the real backend with a throwaway database.
-# Needs flutter, and python with backend/requirements.txt installed
+# Needs flutter, and python with backend/requirements.lock installed
 # (uses backend/venv or backend/.venv if present, or set PYTHON).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -29,7 +29,7 @@ E2E_PORT=$("$PYTHON" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1"
 # Explicit (even empty) values also override a local backend/.env
 DATABASE_URL="sqlite:///$tmp/e2e.db" \
 SECRET_KEY="e2e-only-secret-key-not-for-production" \
-ENCRYPTION_KEY="$("$PYTHON" -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
+ENCRYPTION_KEYS="e2e:$("$PYTHON" -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
 ENVIRONMENT="" OPENAI_API_KEY="" \
   "$PYTHON" tool/e2e_backend.py >"$tmp/server.log" 2>&1 &
 server=$!

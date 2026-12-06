@@ -1,85 +1,133 @@
+"""Periodic widget refreshes, stored in the database.
+
+A due schedule queues a job (see app/ai/job_queue.py). Instances claim
+due schedules with a conditional UPDATE, so a schedule fires once even
+with several backend instances. The same loop deletes expired cache
+entries, finished jobs, old traces and expired refresh tokens.
+"""
+import asyncio
 import logging
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from app.models import get_db
-from app.ai.pipeline import run_widget_pipeline
+from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional
+
+from sqlalchemy import func, select, update
+
+from app.ai import cache, job_queue as jobs, tracing
+from app.models import SessionLocal, WidgetSchedule
 
 logger = logging.getLogger(__name__)
 
-scheduler = AsyncIOScheduler()
-
 # Each scheduled refresh can call the AI, so cap them per user
 MAX_SCHEDULES_PER_USER = 10
+TICK_SECONDS = 30
+MAINTENANCE_EVERY_TICKS = 10
 
 
 class ScheduleLimitReached(Exception):
     pass
 
 
-def store_widget_result(db, user_id: int, widget_id: str, result, create: bool = False) -> bool:
-    """Save a pipeline result, but only if it holds valid data.
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
-    An error or "unavailable" result never replaces the last valid data.
-    Returns True if the result was saved.
-    """
-    from app.ai.pipeline import is_valid_result
-    from app.models import WidgetInstance
 
-    if not is_valid_result(result):
-        logger.info("Not storing %s result for %s", (result or {}).get("status"), widget_id)
-        return False
-    widget = db.query(WidgetInstance).filter(
-        WidgetInstance.user_id == user_id,
-        WidgetInstance.widget_type == widget_id
-    ).first()
-    if widget:
-        widget.data = result
-    elif create:
-        db.add(WidgetInstance(user_id=user_id, widget_type=widget_id, data=result))
-    else:
-        return False
-    db.commit()
-    return True
-
-async def scheduled_widget_refresh(widget_id: str, user_id: int):
-    """Scheduled refresh for a widget."""
-    db = get_db().__next__()
-    try:
-        from app.models import WidgetInstance
-        widget = db.query(WidgetInstance).filter(
-            WidgetInstance.user_id == user_id,
-            WidgetInstance.widget_type == widget_id
-        ).first()
-        
-        if widget:
-            data = await run_widget_pipeline(widget_id, {"user_id": user_id})
-            store_widget_result(db, user_id, widget_id, data)
-    except Exception as e:
-        logger.error(f"Scheduled refresh error for {widget_id}: {e}")
-    finally:
-        db.close()
-
-def schedule_widget_refresh(widget_id: str, user_id: str, interval_minutes: int = 30):
-    """Schedule a widget to refresh periodically.
+def schedule_widget_refresh(db, user_id: int, widget_id: str, interval_minutes: int = 30,
+                            location: Optional[str] = None) -> WidgetSchedule:
+    """Create or change the schedule of a widget.
 
     Raises ScheduleLimitReached if the user already has
     MAX_SCHEDULES_PER_USER other schedules.
     """
-    job_id = f"refresh_{user_id}_{widget_id}"
-    prefix = f"refresh_{user_id}_"
-    others = [j for j in scheduler.get_jobs() if j.id.startswith(prefix) and j.id != job_id]
-    if len(others) >= MAX_SCHEDULES_PER_USER:
-        raise ScheduleLimitReached(f"At most {MAX_SCHEDULES_PER_USER} scheduled widgets per user")
-    scheduler.add_job(
-        scheduled_widget_refresh,
-        'interval',
-        minutes=interval_minutes,
-        args=[widget_id, int(user_id)],
-        id=job_id,
-        replace_existing=True
-    )
+    schedule = db.query(WidgetSchedule).filter_by(user_id=user_id, widget_id=widget_id).first()
+    if schedule is None:
+        count = db.scalar(select(func.count()).select_from(WidgetSchedule)
+                          .where(WidgetSchedule.user_id == user_id)) or 0
+        if count >= MAX_SCHEDULES_PER_USER:
+            raise ScheduleLimitReached(f"At most {MAX_SCHEDULES_PER_USER} scheduled widgets per user")
+        schedule = WidgetSchedule(user_id=user_id, widget_id=widget_id)
+        db.add(schedule)
+    schedule.interval_minutes = interval_minutes
+    schedule.params = {"location": location} if location else {}
+    schedule.next_run_at = _now() + timedelta(minutes=interval_minutes)
+    db.commit()
+    return schedule
 
-def start_scheduler():
-    scheduler.start()
 
-def shutdown_scheduler():
-    scheduler.shutdown()
+def unschedule_widget_refresh(db, user_id: int, widget_id: str) -> bool:
+    deleted = db.query(WidgetSchedule).filter_by(user_id=user_id, widget_id=widget_id).delete()
+    db.commit()
+    return deleted > 0
+
+
+def list_schedules(db, user_id: int) -> List[Dict]:
+    return [{
+        "widget_id": s.widget_id,
+        "interval_minutes": s.interval_minutes,
+        "location": (s.params or {}).get("location"),
+        "next_run_at": s.next_run_at.isoformat() if s.next_run_at else None,
+    } for s in db.query(WidgetSchedule).filter_by(user_id=user_id).order_by(WidgetSchedule.id)]
+
+
+def run_due_schedules(now: Optional[datetime] = None) -> int:
+    """Queue a job for every due schedule. Returns how many fired."""
+    now = now or _now()
+    fired = 0
+    with SessionLocal() as db:
+        due = db.execute(
+            select(WidgetSchedule.id, WidgetSchedule.next_run_at, WidgetSchedule.interval_minutes,
+                   WidgetSchedule.user_id, WidgetSchedule.widget_id, WidgetSchedule.params)
+            .where(WidgetSchedule.next_run_at <= now)
+            .order_by(WidgetSchedule.next_run_at)
+            .limit(100)
+        ).all()
+        for row in due:
+            # Only the instance that moves next_run_at on queues the job
+            claimed = db.execute(
+                update(WidgetSchedule)
+                .where(WidgetSchedule.id == row.id, WidgetSchedule.next_run_at == row.next_run_at)
+                .values(next_run_at=now + timedelta(minutes=row.interval_minutes), last_run_at=now)
+            )
+            if claimed.rowcount == 1:
+                jobs.enqueue(db, row.widget_id, row.user_id, row.params or {})
+                fired += 1
+            db.commit()
+    return fired
+
+
+def maintenance() -> None:
+    cache.purge_expired()
+    jobs.prune()
+    jobs.recover_stale_jobs()
+    tracing.purge_old_traces()
+
+
+class Scheduler:
+    def __init__(self, tick_seconds: float = TICK_SECONDS):
+        self.tick_seconds = tick_seconds
+        self._task: Optional[asyncio.Task] = None
+
+    async def start(self):
+        if self._task is None:
+            self._task = asyncio.create_task(self._loop())
+
+    async def stop(self):
+        if self._task is not None:
+            self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+            self._task = None
+
+    async def _loop(self):
+        ticks = 0
+        while True:
+            try:
+                if await asyncio.to_thread(run_due_schedules):
+                    jobs.job_queue.wake()
+                if ticks % MAINTENANCE_EVERY_TICKS == 0:
+                    await asyncio.to_thread(maintenance)
+            except Exception:
+                logger.exception("Scheduler tick failed")
+            ticks += 1
+            await asyncio.sleep(self.tick_seconds)
+
+
+scheduler = Scheduler()

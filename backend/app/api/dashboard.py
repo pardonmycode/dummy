@@ -26,7 +26,7 @@ class DashboardResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 @router.get("/")
-async def list_dashboards(
+def list_dashboards(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -46,7 +46,7 @@ async def list_dashboards(
 
 # ":int" keeps this route from catching /sync and /templates
 @router.get("/{dashboard_id:int}")
-async def get_dashboard(
+def get_dashboard(
     dashboard_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -66,7 +66,7 @@ async def get_dashboard(
     }
 
 @router.post("/")
-async def create_dashboard(
+def create_dashboard(
     request: DashboardCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -87,7 +87,7 @@ async def create_dashboard(
     }
 
 @router.put("/{dashboard_id}")
-async def update_dashboard(
+def update_dashboard(
     dashboard_id: int,
     request: DashboardUpdate,
     current_user: User = Depends(get_current_user),
@@ -115,7 +115,7 @@ async def update_dashboard(
     }
 
 @router.delete("/{dashboard_id}")
-async def delete_dashboard(
+def delete_dashboard(
     dashboard_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -137,7 +137,7 @@ class SyncRequest(BaseModel):
     dashboards: List[dict]
 
 @router.post("/sync")
-async def sync_layouts(
+def sync_layouts(
     request: SyncRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -162,7 +162,7 @@ async def sync_layouts(
     return {"message": "Layouts synced", "count": len(synced)}
 
 @router.get("/sync")
-async def get_synced_layouts(
+def get_synced_layouts(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -223,17 +223,17 @@ TEMPLATES = {
 }
 
 @router.get("/templates")
-async def list_templates():
+def list_templates():
     return {"templates": [TEMPLATES[k] for k in TEMPLATES]}
 
 @router.get("/templates/{template_id}")
-async def get_template(template_id: str):
+def get_template(template_id: str):
     if template_id not in TEMPLATES:
         raise HTTPException(status_code=404, detail="Template not found")
     return TEMPLATES[template_id]
 
 @router.post("/templates/{template_id}/apply")
-async def apply_template(
+def apply_template(
     template_id: str,
     dashboard_id: int,
     current_user: User = Depends(get_current_user),
@@ -266,7 +266,7 @@ class ImportRequest(BaseModel):
     layout: dict
 
 @router.post("/import")
-async def import_layout(
+def import_layout(
     request: ImportRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)

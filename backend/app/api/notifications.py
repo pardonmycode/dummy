@@ -102,6 +102,15 @@ def get_user_preferences(db: Session, user_id: int) -> dict:
     }
 
 
+def create_notification(db: Session, user_id: int, type: str, title: str, message: str,
+                        data: Optional[dict] = None) -> Notification:
+    """Store an in-app notification (committed)."""
+    notification = Notification(user_id=user_id, type=type, title=title, message=message, data=data or {})
+    db.add(notification)
+    db.commit()
+    return notification
+
+
 def _notification_json(n: Notification) -> dict:
     """A stored notification as plain JSON (the ORM object itself is not)."""
     return {
@@ -117,7 +126,7 @@ def _notification_json(n: Notification) -> dict:
 
 # In-app notification endpoints
 @router.get("", response_model=dict)
-async def list_notifications(
+def list_notifications(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     unread_only: bool = Query(False),
@@ -136,7 +145,7 @@ async def list_notifications(
 
 
 @router.post("/{notification_id}/read")
-async def mark_notification_read(
+def mark_notification_read(
     notification_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -154,7 +163,7 @@ async def mark_notification_read(
 
 
 @router.post("/read-all")
-async def mark_all_notifications_read(
+def mark_all_notifications_read(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -168,7 +177,7 @@ async def mark_all_notifications_read(
 
 
 @router.delete("/{notification_id}")
-async def delete_notification(
+def delete_notification(
     notification_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -187,7 +196,7 @@ async def delete_notification(
 
 # Device token management endpoints
 @router.post("/device-tokens")
-async def register_device_token(
+def register_device_token(
     req: DeviceTokenRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -216,7 +225,7 @@ async def register_device_token(
 
 
 @router.get("/device-tokens")
-async def list_device_tokens(
+def list_device_tokens(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -229,7 +238,7 @@ async def list_device_tokens(
 
 
 @router.delete("/device-tokens/{token_id}")
-async def unregister_device_token(
+def unregister_device_token(
     token_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -248,7 +257,7 @@ async def unregister_device_token(
 
 # Push notification trigger endpoints
 @router.post("/push")
-async def send_push_notification(
+def send_push_notification(
     req: PushTriggerRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -317,7 +326,7 @@ async def send_push_notification(
 
 # Convenience endpoints for specific notification types
 @router.post("/push/weather-alert")
-async def trigger_weather_alert(
+def trigger_weather_alert(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -351,7 +360,7 @@ async def trigger_weather_alert(
 
 
 @router.post("/push/party-reminder")
-async def trigger_party_reminder(
+def trigger_party_reminder(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -385,7 +394,7 @@ async def trigger_party_reminder(
 
 
 @router.post("/push/tracker-goal")
-async def trigger_tracker_goal(
+def trigger_tracker_goal(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -420,7 +429,7 @@ async def trigger_tracker_goal(
 
 
 @router.post("/push/ai-insight")
-async def trigger_ai_insight(
+def trigger_ai_insight(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -456,7 +465,7 @@ async def trigger_ai_insight(
 
 # Notification history endpoint
 @router.get("/history")
-async def get_push_notification_history(
+def get_push_notification_history(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     limit: int = Query(50, le=100),
@@ -484,7 +493,7 @@ async def get_push_notification_history(
 
 # Preferences endpoints
 @router.get("/preferences")
-async def get_preferences(
+def get_preferences(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
@@ -494,7 +503,7 @@ async def get_preferences(
 
 
 @router.put("/preferences")
-async def update_preferences(
+def update_preferences(
     prefs_request: NotificationPreferencesRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
@@ -525,7 +534,7 @@ async def update_preferences(
 
 # Test trigger endpoint (for development)
 @router.post("/trigger")
-async def test_trigger_notification(
+def test_trigger_notification(
     req: NotificationCreate,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),

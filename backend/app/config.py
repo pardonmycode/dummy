@@ -42,6 +42,15 @@ class Settings:
     # Tokens one user may spend per day (UTC)
     AI_DAILY_TOKEN_BUDGET = int(os.getenv("AI_DAILY_TOKEN_BUDGET", "50000"))
 
+    # Data API for events, food and news. Without a URL the backend uses
+    # the built-in fake (fake_data_api), which is not allowed in production.
+    DATA_API_URL = os.getenv("DATA_API_URL", "").rstrip("/")
+    DATA_API_KEY = os.getenv("DATA_API_KEY", "")
+    if IS_PRODUCTION and not DATA_API_URL:
+        raise RuntimeError("DATA_API_URL must be set in production")
+    # Links in AI answers must point to one of these domains (or a subdomain)
+    ALLOWED_LINK_DOMAINS = _list("ALLOWED_LINK_DOMAINS", "widgetly.example,openstreetmap.org")
+
     # Weather
     OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "")
 

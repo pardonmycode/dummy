@@ -294,13 +294,14 @@ async def execute_tool(tool_name: str, args: Dict, context: Optional[Dict] = Non
         elif tool_name == "search_events":
             return await search_events(args.get("city", ""), args.get("date"), args.get("type"))
         elif tool_name == "get_tracker_data":
-            return {"data": [], "message": "No tracker data available"}
+            return await get_tracker_data(context.get("user_id"), args.get("type"))
         elif tool_name == "get_food_nutrition":
-            return {"protein": 0, "carbs": 0, "fat": 0, "calories": 0}
+            return await get_food_nutrition(args.get("food", ""), args.get("amount_g", 100))
         elif tool_name == "get_calendar_events":
+            # The calendar lives on the device; the backend has no access to it
             return {"events": [], "message": "No calendar data available"}
         elif tool_name == "get_news":
-            return await web_search(args.get("topic", "") + " news")
+            return await get_news(args.get("topic", ""), args.get("language", "de"))
         else:
             return {"error": f"Unknown tool: {tool_name}"}
     except Exception as e:
@@ -365,11 +366,7 @@ def build_user_message(widget_id: str, user_context: Dict, location: Optional[st
         loc = sanitize_text(location or user_context.get('location', 'Berlin'))
         return f"Partys in {loc} heute Abend."
     elif canonical_id == "health_insights":
-        tracker_data = user_context.get('tracker', {})
-        tracker_json = json.dumps(tracker_data)
-        if len(tracker_json) >= 5000:
-            tracker_json = tracker_json[:5000] + "..."
-        return f"Einsichten für meine Tracker-Daten: {tracker_json}"
+        return "Gib mir Einsichten zu meinen Tracker-Daten der letzten Woche."
     elif canonical_id == "meal_suggestions":
         goals = user_context.get('goals', {})
         goals_json = json.dumps(goals)

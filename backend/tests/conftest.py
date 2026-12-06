@@ -19,6 +19,7 @@ os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
 os.environ["ENCRYPTION_KEYS"] = "test:" + Fernet.generate_key().decode()
 os.environ.pop("ENCRYPTION_KEY", None)
 # Explicit (even empty) values also override a local backend/.env
+os.environ["DATA_API_URL"] = ""
 os.environ["ENVIRONMENT"] = ""
 os.environ["OPENAI_API_KEY"] = ""
 

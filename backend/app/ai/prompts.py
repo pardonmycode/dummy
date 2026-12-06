@@ -8,10 +8,10 @@ PROMPT_REGISTRY: Dict[str, Dict] = {
         "tools": ["weather_api"]
     },
     "party_recommendations": {
-        "version": 1,
+        "version": 2,
         "model": "gpt-4o",
-        "system": "Du bist ein Event-Experte. Finde interessante Partys und Events in der Umgebung des Nutzers. Gib nur Events mit verifizierten Quellen an.",
-        "tools": ["web_search", "geocoding", "events"]
+        "system": "Du bist ein Event-Experte. Suche mit dem Werkzeug search_events nach Partys in der Stadt des Nutzers und stelle die interessantesten vor. Nenne nur Events aus den Werkzeug-Ergebnissen, mit Namen, Ort, Beginn und Link genau wie dort angegeben.",
+        "tools": ["events"]
     },
     "health_insights": {
         "version": 1,

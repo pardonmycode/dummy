@@ -140,26 +140,43 @@ async def test_get_route_missing_addresses():
 
 @pytest.mark.asyncio
 async def test_search_events_valid():
-    """Test event search with mock web search."""
+    """Events come from the Data API (the in-process fake in tests)."""
     from app.ai.tools import search_events
 
-    mock_search_result = {
-        "query": "events party Berlin",
-        "results": [
-            {"title": "Club Night Berlin", "url": "https://example.com/1", "snippet": "DJ party tonight"},
-            {"title": "Concert at Tempelhofer", "url": "https://example.com/2", "snippet": "Live music"}
-        ],
-        "sources": ["DuckDuckGo search: events party Berlin"]
-    }
+    result = await search_events("Berlin", date="2026-12-31", event_type="party")
+    assert "error" not in result
+    assert result["city"] == "Berlin"
+    assert result["type"] == "party"
+    assert 4 <= len(result["events"]) <= 8
+    event = result["events"][0]
+    assert {"name", "venue", "address", "coordinates", "start", "link"} <= set(event)
+    assert event["link"].startswith("https://events.widgetly.example/")
+    assert result["sources"] == [{"name": "Widgetly Data API (Fake)", "url": "https://data.widgetly.example"}]
+    # Deterministic: the same request gives the same events
+    again = await search_events("berlin", date="2026-12-31", event_type="party")
+    assert again["events"] == result["events"]
 
-    with patch("app.ai.tools.web_search", return_value=mock_search_result) as mock_search:
-        result = await search_events("Berlin", event_type="party")
-        assert "error" not in result
-        assert result["city"] == "Berlin"
-        assert result["type"] == "party"
-        assert len(result["events"]) == 2
-        assert result["events"][0]["title"] == "Club Night Berlin"
-        mock_search.assert_called_once()
+
+@pytest.mark.asyncio
+async def test_search_events_unknown_city_has_no_events():
+    from app.ai.tools import search_events
+
+    result = await search_events("Nirgendwo", date="2026-12-31")
+    assert result["events"] == []
+
+
+@pytest.mark.asyncio
+async def test_search_events_reports_data_api_outage(monkeypatch):
+    from app import data_api
+    from app.ai.tools import search_events
+
+    async def broken(*args, **kwargs):
+        raise data_api.DataApiError("down")
+
+    monkeypatch.setattr(data_api, "get_events", broken)
+    result = await search_events("Berlin")
+    assert result["error"] == "Event search failed"
+    assert result["events"] == []
 
 
 @pytest.mark.asyncio

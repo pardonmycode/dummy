@@ -30,7 +30,7 @@ E2E_PORT=$("$PYTHON" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1"
 DATABASE_URL="sqlite:///$tmp/e2e.db" \
 SECRET_KEY="e2e-only-secret-key-not-for-production" \
 ENCRYPTION_KEYS="e2e:$("$PYTHON" -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
-ENVIRONMENT="" OPENAI_API_KEY="" \
+ENVIRONMENT="" OPENAI_API_KEY="" DATA_API_URL="" \
   "$PYTHON" tool/e2e_backend.py >"$tmp/server.log" 2>&1 &
 server=$!
 

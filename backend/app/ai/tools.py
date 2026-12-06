@@ -1,14 +1,15 @@
 """
 AI Tool Definitions and Implementations
 
-Defines tool schemas for the LLM and implements real API-backed
-executions for web search, geocoding, routing, and event search.
+Defines tool schemas for the LLM and their implementations. Events, food
+and news come from the Data API (app/data_api.py); tracker data from the
+user's encrypted entries; web search, geocoding and routing from public
+services.
 
 Rate Limiting Considerations:
 - Nominatim: 1 req/sec, use User-Agent header (required by their TOS)
 - OSRM: No official rate limit, but be reasonable (<10 req/sec)
 - DuckDuckGo: No official API, use sparingly (<1 req/sec)
-- Eventbrite: Public search has rate limits, use sparingly
 """
 import asyncio
 import json
@@ -460,61 +461,88 @@ def _format_duration(seconds: float) -> str:
 
 
 async def search_events(city: str, date: Optional[str] = None, event_type: Optional[str] = None) -> Dict:
-    """
-    Search for events in a city using DuckDuckGo web search.
+    """Events in a city from the Data API (the fake until the real API exists)."""
+    from app import data_api
 
-    Uses web search to find current events (parties, concerts, exhibitions).
-    Rate limiting: inherits DuckDuckGo rate limit (~1 req/sec).
-    Returns: List of events found via web search.
-    """
     if not city or not city.strip():
         return {"error": "Empty city", "events": []}
-
-    # Build search query
-    query_parts = ["events"]
-    if event_type:
-        query_parts.append(event_type)
-    query_parts.append(city)
-    if date:
-        query_parts.append(date)
-    query = " ".join(query_parts)
-
     try:
-        # Use web search to find events
-        search_results = await web_search(query, limit=8)
+        body = await data_api.get_events(city.strip(), date=date, event_type=event_type)
+    except data_api.DataApiError as error:
+        logger.warning("Event search failed: %s", error)
+        return {"error": "Event search failed", "city": city, "events": []}
+    source = body.get("source") or {}
+    return {
+        "city": body.get("city", city),
+        "date": body.get("date"),
+        "type": body.get("type"),
+        "events": body.get("events", []),
+        "count": len(body.get("events", [])),
+        "sources": [source] if source else [],
+    }
 
-        if search_results.get("error"):
-            return {
-                "error": f"Event search failed: {search_results['error']}",
-                "city": city,
-                "events": []
-            }
 
-        # Process search results into event-like objects
-        events = []
-        for result in search_results.get("results", []):
-            events.append({
-                "title": result.get("title", ""),
-                "url": result.get("url", ""),
-                "description": result.get("snippet", ""),
-                "city": city,
-                "type": event_type or "unknown"
-            })
+async def get_food_nutrition(food: str, amount_g: float = 100) -> Dict:
+    """Nutrition facts from the Data API."""
+    from app import data_api
 
-        return {
-            "city": city,
-            "date": date,
-            "type": event_type,
-            "query": query,
-            "events": events,
-            "count": len(events),
-            "sources": search_results.get("sources", [f"Event search: {query}"])
-        }
+    if not food or not food.strip():
+        return {"error": "Empty food name"}
+    try:
+        body = await data_api.get_food(food.strip(), amount_g=amount_g or 100)
+    except data_api.DataApiError as error:
+        logger.warning("Food lookup failed: %s", error)
+        return {"error": "Food lookup failed", "food": food}
+    if body is None:
+        return {"error": "Food not found", "food": food}
+    source = body.pop("source", None)
+    return {**body, "sources": [source] if source else []}
 
-    except Exception as e:
-        logger.error(f"Event search failed: {e}")
-        return {
-            "error": str(e),
-            "city": city,
-            "events": []
-        }
+
+async def get_news(topic: str, language: str = "de") -> Dict:
+    """Recent articles from the Data API."""
+    from app import data_api
+
+    if not topic or not topic.strip():
+        return {"error": "Empty topic", "articles": []}
+    try:
+        body = await data_api.get_news(topic.strip(), lang=language if language in ("de", "en") else "de")
+    except data_api.DataApiError as error:
+        logger.warning("News lookup failed: %s", error)
+        return {"error": "News lookup failed", "articles": []}
+    source = body.get("source") or {}
+    return {"topic": body.get("topic", topic), "articles": body.get("articles", []),
+            "sources": [source] if source else []}
+
+
+TRACKER_DAYS = 7
+
+
+async def get_tracker_data(user_id: int, tracker_type: Optional[str] = None, days: int = TRACKER_DAYS) -> Dict:
+    """The user's tracker entries of the last days, summed per day."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import SessionLocal
+    from app.tracker_store import TRACKER_TYPES, list_entries
+
+    if not user_id:
+        return {"error": "No user", "trackers": {}}
+    types = [tracker_type] if tracker_type in TRACKER_TYPES else list(TRACKER_TYPES)
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    def load():
+        trackers = {}
+        with SessionLocal() as db:
+            for name in types:
+                entries = list_entries(db, user_id, name, since=since)
+                if not entries:
+                    continue
+                per_day: Dict[str, float] = {}
+                for entry in entries:
+                    day = entry["timestamp"].date().isoformat()
+                    per_day[day] = round(per_day.get(day, 0) + (entry["value"] or 0), 1)
+                trackers[name] = {"unit": entries[0]["unit"], "per_day": per_day, "entries": len(entries)}
+        return trackers
+
+    trackers = await asyncio.to_thread(load)
+    return {"days": days, "trackers": trackers, "sources": [{"name": "Widgetly Tracker"}]}

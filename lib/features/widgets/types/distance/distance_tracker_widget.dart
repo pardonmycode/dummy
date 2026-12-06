@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/distance/distance_data.dart';
 
 /// Distance tracker widget - shows daily distance walked/run.
-class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class DistanceTrackerWidget extends WidgetDefinition<DistanceData> {
   @override
   String get id => 'distance_tracker';
 
@@ -40,29 +41,24 @@ class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  DistanceData parseData(WidgetData? data) =>
+      parseTyped(data, DistanceData.fromJson, const DistanceData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    DistanceData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final goal = (data['goal'] as num?)?.toInt() ?? 10000;
-    final distance = (data['distance'] as num?)?.toInt() ?? 0;
+    final goal = data.goal;
+    final distance = data.distance;
     final remaining = goal - distance;
     final progress = distance / goal;
-    final activities = data['activities'] as List? ?? [];
+    final activities = data.activities;
 
     return SingleChildScrollView(
       child: Column(
@@ -153,9 +149,9 @@ class DistanceTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: activities.length,
               itemBuilder: (context, index) {
                 final activity = activities[index];
-                final name = activity['name'] ?? l10n.activityName;
-                final dist = (activity['distance'] as num?)?.toInt() ?? 0;
-                final time = activity['time'] ?? '';
+                final name = activity.name ?? l10n.activityName;
+                final dist = activity.distance;
+                final time = activity.time;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

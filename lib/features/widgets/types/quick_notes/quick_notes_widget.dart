@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/quick_notes/quick_notes_data.dart';
 
 /// Quick notes widget - text, voice, and photo notes.
-class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
+class QuickNotesWidget extends WidgetDefinition<QuickNotesData> {
   @override
   String get id => 'quick_notes';
 
@@ -53,25 +54,20 @@ class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
   Set<WidgetSize> get supportedSizes => {WidgetSize.medium, WidgetSize.large};
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  QuickNotesData parseData(WidgetData? data) =>
+      parseTyped(data, QuickNotesData.fromJson, const QuickNotesData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    QuickNotesData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final notes = data['notes'] as List<dynamic>? ?? [];
+    final notes = data.notes;
 
     return SingleChildScrollView(
       child: Column(
@@ -95,10 +91,10 @@ class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: notes.length,
               itemBuilder: (context, index) {
                 final note = notes[index];
-                final content = note['content']?.toString() ?? '';
-                final type = note['type']?.toString() ?? 'text';
-                final timestamp = note['timestamp']?.toString() ?? '';
-                final tags = note['tags'] as List<dynamic>? ?? [];
+                final content = note.content;
+                final type = note.type;
+                final timestamp = note.timestamp;
+                final tags = note.tags;
 
                 return Card(
                   margin: const EdgeInsets.symmetric(vertical: 4),
@@ -126,7 +122,7 @@ class QuickNotesWidget extends WidgetDefinition<Map<String, dynamic>> {
                             child: Row(
                               children: [
                                 ...tags.map((tag) {
-                                  final tagStr = tag.toString();
+                                  final tagStr = tag;
                                   return Padding(
                                     padding: const EdgeInsets.only(right: 4),
                                     child: Container(

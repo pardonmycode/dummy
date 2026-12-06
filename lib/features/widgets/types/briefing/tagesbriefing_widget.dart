@@ -4,11 +4,12 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/briefing/briefing_data.dart';
 import 'package:widgetly/core/theme/design_system.dart';
 
 /// Tagesbriefing widget - AI-generated daily briefing combining weather,
 /// calendar, tasks, and news.
-class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
+class TagesbriefingWidget extends WidgetDefinition<BriefingData> {
   @override
   String get id => 'tagesbriefing';
 
@@ -52,29 +53,24 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
   Set<WidgetSize> get supportedSizes => {WidgetSize.medium, WidgetSize.large};
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  BriefingData parseData(WidgetData? data) =>
+      parseTyped(data, BriefingData.fromJson, const BriefingData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    BriefingData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final summary = data['summary'] as String? ?? '';
-    final weather = data['weather'] as String? ?? '';
-    final appointments = data['appointments'] as List<dynamic>? ?? [];
-    final tasks = data['tasks'] as List<dynamic>? ?? [];
-    final news = data['news'] as List<dynamic>? ?? [];
+    final summary = data.summary;
+    final weather = data.weather;
+    final appointments = data.appointments;
+    final tasks = data.tasks;
+    final news = data.news;
 
     return SingleChildScrollView(
       child: Column(
@@ -118,7 +114,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.event,
               title: l10n.appointmentsLabel,
               items: appointments
-                  .map((a) => a['title']?.toString() ?? l10n.appointmentName)
+                  .map((a) => a.title ?? l10n.appointmentName)
                   .toList(),
             ),
 
@@ -128,7 +124,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.check_circle,
               title: l10n.tasksToday,
               items: tasks
-                  .map((t) => t['title']?.toString() ?? l10n.taskName)
+                  .map((t) => t.title ?? l10n.taskName)
                   .toList(),
             ),
 
@@ -138,7 +134,7 @@ class TagesbriefingWidget extends WidgetDefinition<Map<String, dynamic>> {
               icon: Icons.newspaper,
               title: l10n.newsLabel,
               items: news
-                  .map((n) => n['headline']?.toString() ?? l10n.newsItem)
+                  .map((n) => n.headline ?? l10n.newsItem)
                   .toList(),
             ),
 

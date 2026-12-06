@@ -5,9 +5,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/weight/weight_data.dart';
 
 /// Weight tracker widget - shows current weight, goal, and progress.
-class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class WeightTrackerWidget extends WidgetDefinition<WeightData> {
   @override
   String get id => 'weight_tracker';
 
@@ -39,29 +40,24 @@ class WeightTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  WeightData parseData(WidgetData? data) =>
+      parseTyped(data, WeightData.fromJson, const WeightData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    WeightData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final current = (data['current'] as num?)?.toDouble() ?? 0.0;
-    final goal = (data['goal'] as num?)?.toDouble() ?? 0.0;
-    final start = (data['start'] as num?)?.toDouble() ?? current;
-    final trend = data['trend'] as String? ?? 'stable';
-    final lastChange = data['lastChange'] as String? ?? '';
+    final current = data.current;
+    final goal = data.goal;
+    final start = data.start ?? current;
+    final trend = data.trend;
+    final lastChange = data.lastChange;
 
     final diff = current - goal;
     final progress = (start - goal) != 0

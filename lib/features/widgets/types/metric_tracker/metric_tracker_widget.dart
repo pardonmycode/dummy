@@ -3,10 +3,11 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/metric_tracker/metric_data.dart';
 
 /// Generic metric tracker widget for goal-based metrics
 /// (sleep, active minutes, distance, body fat, etc.).
-class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class MetricTrackerWidget extends WidgetDefinition<MetricData> {
   final String _id;
   final String _name;
   final String _description;
@@ -68,29 +69,37 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     ),
   ];
   @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  MetricData parseData(WidgetData? data) =>
+      parseTyped(data, _fromJson, const MetricData());
 
-
+  MetricData _fromJson(Map<String, dynamic> json) => MetricData(
+        value: (json[valueKey] as num?)?.toDouble() ?? 0,
+        goal: (json[goalKey] as num?)?.toDouble(),
+        activities: [
+          for (final activity in json['activities'] as List? ?? const [])
+            if (activity is Map)
+              MetricActivity(
+                name: activity['name'] as String?,
+                value: (activity[valueKey] as num?)?.toDouble() ?? 0,
+                time: activity['time'] as String? ?? '',
+              ),
+        ],
+      );
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    MetricData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final goal = (data[goalKey] as num?)?.toDouble() ?? defaultGoal;
-    final value = (data[valueKey] as num?)?.toDouble() ?? 0.0;
+    final goal = data.goal ?? defaultGoal;
+    final value = data.value;
     final remaining = goal - value;
     final progress = (value / goal).clamp(0.0, 1.0);
-    final activities = data['activities'] as List? ?? [];
+    final activities = data.activities;
 
     return SingleChildScrollView(
       child: Column(
@@ -177,9 +186,9 @@ class MetricTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: activities.length,
               itemBuilder: (context, index) {
                 final activity = activities[index];
-                final actName = activity['name'] ?? l10n.activityName;
-                final actValue = (activity[valueKey] as num?)?.toDouble() ?? 0.0;
-                final time = activity['time'] ?? '';
+                final actName = activity.name ?? l10n.activityName;
+                final actValue = activity.value;
+                final time = activity.time;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/calendar/calendar_data.dart';
 
 /// Calendar widget - shows upcoming events and next appointments.
-class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
+class CalendarWidget extends WidgetDefinition<CalendarData> {
   @override
   String get id => 'calendar';
 
@@ -55,27 +56,22 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
   Set<WidgetSize> get supportedSizes => {WidgetSize.medium, WidgetSize.large};
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  CalendarData parseData(WidgetData? data) =>
+      parseTyped(data, CalendarData.fromJson, const CalendarData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    CalendarData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final today = data['today'] as String? ?? '';
-    final events = data['events'] as List<dynamic>? ?? [];
-    final freeSlots = data['freeSlots'] as List<dynamic>? ?? [];
+    final today = data.today;
+    final events = data.events;
+    final freeSlots = data.freeSlots;
 
     return SingleChildScrollView(
       child: Column(
@@ -103,11 +99,11 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: events.length,
               itemBuilder: (context, index) {
                 final event = events[index];
-                final title = event['title']?.toString() ?? l10n.calendarEvent;
-                final startTime = event['start']?.toString() ?? '';
-                final endTime = event['end']?.toString() ?? '';
-                final location = event['location']?.toString() ?? '';
-                final isAllDay = event['allDay'] == true;
+                final title = event.title ?? l10n.calendarEvent;
+                final startTime = event.start;
+                final endTime = event.end;
+                final location = event.location;
+                final isAllDay = event.allDay;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -142,8 +138,8 @@ class CalendarWidget extends WidgetDefinition<Map<String, dynamic>> {
             Text(l10n.calendarFreeSlots, style: AppTheme.labelMedium),
             const SizedBox(height: 4),
             ...freeSlots.map((slot) {
-              final start = slot['start']?.toString() ?? '';
-              final end = slot['end']?.toString() ?? '';
+              final start = slot.start;
+              final end = slot.end;
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(

@@ -5,13 +5,14 @@ import 'package:widgetly/core/models/tracker_base.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/nutrient_tracker/nutrient_data.dart';
 
 /// An example entry for today. [time] is `HH:mm`.
 typedef SampleMeal = ({String time, String name, num value});
 
 /// Generic nutrient/metric tracker widget that can be configured
 /// for any tracker type (protein, carbs, calories, water, etc.).
-class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class NutrientTrackerWidget extends WidgetDefinition<NutrientData> {
   final String nutrient;
   final String unit;
   final String defaultGoalKey;
@@ -93,14 +94,21 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     }
   }
   @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  NutrientData parseData(WidgetData? data) =>
+      parseTyped(data, _fromJson, const NutrientData());
 
-
+  NutrientData _fromJson(Map<String, dynamic> json) => NutrientData(
+        entries: _parseEntries(json[entryKey]),
+        meals: [
+          for (final meal in json['meals'] as List? ?? const [])
+            if (meal is Map)
+              Meal(
+                name: meal['name'] as String?,
+                value: (meal[nutrient] as num?)?.toInt() ?? 0,
+                time: meal['time'] as String? ?? '',
+              ),
+        ],
+      );
 
   /// Skips entries without a number or a full timestamp. Converts to local
   /// time, because "today" means the user's day.
@@ -124,7 +132,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    NutrientData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
@@ -135,7 +143,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
       target: goalKey ?? defaultGoal,
       unit: unit,
       period: TimePeriod.day,
-      entries: _parseEntries(data[entryKey]),
+      entries: data.entries,
     );
 
     final goal = tracker.target;
@@ -143,7 +151,7 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
     final remaining = goal - consumed;
     final progress = tracker.calculateProgress();
     final streak = tracker.calculateStreak();
-    final meals = data['meals'] as List? ?? [];
+    final meals = data.meals;
 
     return SingleChildScrollView(
       child: Column(
@@ -259,9 +267,9 @@ class NutrientTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: meals.length,
               itemBuilder: (context, index) {
                 final meal = meals[index];
-                final mealName = meal['name'] ?? l10n.entryName;
-                final mealValue = (meal[nutrient] as num?)?.toInt() ?? 0;
-                final mealTime = meal['time'] ?? '';
+                final mealName = meal.name ?? l10n.entryName;
+                final mealValue = meal.value;
+                final mealTime = meal.time;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

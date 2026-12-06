@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/tasks/tasks_data.dart';
 
 /// Tasks widget - shows today's important tasks.
-class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
+class TasksWidget extends WidgetDefinition<TasksData> {
   @override
   String get id => 'tasks';
 
@@ -51,26 +52,21 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
   Set<WidgetSize> get supportedSizes => {WidgetSize.medium, WidgetSize.large};
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  TasksData parseData(WidgetData? data) =>
+      parseTyped(data, TasksData.fromJson, const TasksData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    TasksData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final tasks = data['tasks'] as List<dynamic>? ?? [];
-    final completed = (data['completed'] as num?)?.toInt() ?? 0;
+    final tasks = data.tasks;
+    final completed = data.completed;
     final total = tasks.length;
 
     return SingleChildScrollView(
@@ -120,10 +116,10 @@ class TasksWidget extends WidgetDefinition<Map<String, dynamic>> {
               itemCount: tasks.length,
               itemBuilder: (context, index) {
                 final task = tasks[index];
-                final title = task['title']?.toString() ?? l10n.taskName;
-                final priority = task['priority']?.toString() ?? 'normal';
-                final isCompleted = task['completed'] == true;
-                final time = task['time']?.toString() ?? '';
+                final title = task.title ?? l10n.taskName;
+                final priority = task.priority;
+                final isCompleted = task.completed;
+                final time = task.time;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/mood/mood_data.dart';
 
 /// Mood tracker widget - shows current mood and weekly trend.
-class MoodTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class MoodTrackerWidget extends WidgetDefinition<MoodData> {
   @override
   String get id => 'mood_tracker';
 
@@ -36,27 +37,22 @@ class MoodTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  MoodData parseData(WidgetData? data) =>
+      parseTyped(data, MoodData.fromJson, const MoodData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    MoodData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final mood = (data['mood'] as num?)?.toInt() ?? 3;
-    final note = data['note'] as String? ?? '';
-    final week = data['week'] as List<dynamic>? ?? [];
+    final mood = data.mood.clamp(1, 5);
+    final note = data.note;
+    final week = data.week;
 
     final moodIcons = [
       Icons.sentiment_very_dissatisfied,
@@ -125,7 +121,7 @@ class MoodTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: week.map((dayMood) {
-                final dayMoodInt = (dayMood as num).toInt();
+                final dayMoodInt = dayMood.clamp(1, 5);
                 return Icon(
                   moodIcons[dayMoodInt - 1],
                   size: 16,

@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/heart_rate/heart_rate_data.dart';
 
 /// Heart rate tracker widget - shows current and resting heart rate.
-class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class HeartRateTrackerWidget extends WidgetDefinition<HeartRateData> {
   @override
   String get id => 'heart_rate_tracker';
 
@@ -32,28 +33,23 @@ class HeartRateTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  HeartRateData parseData(WidgetData? data) =>
+      parseTyped(data, HeartRateData.fromJson, const HeartRateData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    HeartRateData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final current = (data['current'] as num?)?.toInt() ?? 0;
-    final resting = (data['resting'] as num?)?.toInt() ?? 0;
-    final max = (data['max'] as num?)?.toInt() ?? 0;
-    final trend = data['trend'] as String? ?? 'stable';
+    final current = data.current;
+    final resting = data.resting;
+    final max = data.max;
+    final trend = data.trend;
 
     return SingleChildScrollView(
       child: Column(

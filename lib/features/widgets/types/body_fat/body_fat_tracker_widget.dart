@@ -4,9 +4,10 @@ import 'package:widgetly/generated/app_localizations_extension.dart';
 import 'package:widgetly/core/theme/theme.dart';
 import 'package:widgetly/features/widgets/core/widget_definition.dart';
 import 'package:widgetly/features/widgets/core/widget_data.dart';
+import 'package:widgetly/features/widgets/types/body_fat/body_fat_data.dart';
 
 /// Body fat tracker widget - shows body fat percentage and progress.
-class BodyFatTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
+class BodyFatTrackerWidget extends WidgetDefinition<BodyFatData> {
   @override
   String get id => 'body_fat_tracker';
 
@@ -32,28 +33,23 @@ class BodyFatTrackerWidget extends WidgetDefinition<Map<String, dynamic>> {
   WidgetSize get defaultSize => WidgetSize.medium;
 
   @override
-  @override
-  Map<String, dynamic> parseData(WidgetData? data) {
-    if (data == null) {
-      return {};
-    }
-    return data.data;
-  }
+  BodyFatData parseData(WidgetData? data) =>
+      parseTyped(data, BodyFatData.fromJson, const BodyFatData());
 
 
   @override
   Widget buildView(
     BuildContext context,
-    Map<String, dynamic> data,
+    BodyFatData data,
     WidgetDataState state,
     WidgetConfig config, {
     void Function(String type, Map<String, dynamic> entry)? onQuickAdd,
   }) {
     final l10n = context.l10n;
-    final current = (data['current'] as num?)?.toDouble() ?? 0.0;
-    final goal = (data['goal'] as num?)?.toDouble() ?? 0.0;
-    final start = (data['start'] as num?)?.toDouble() ?? current;
-    final trend = data['trend'] as String? ?? 'stable';
+    final current = data.current;
+    final goal = data.goal;
+    final start = data.start ?? current;
+    final trend = data.trend;
 
     final progress = (start - goal) != 0
         ? (current - start) / (start - goal)

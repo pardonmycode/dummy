@@ -45,7 +45,11 @@ def test_tracker_entries_are_stored_encrypted():
 
     with SessionLocal() as db:
         raw = db.execute(text("SELECT payload FROM tracker_entries WHERE user_id = :u"), {"u": user_id}).scalar()
-    assert "Geheimer" not in raw and "42" not in raw
+        stored = crypto.decrypt_for(db, user_id, raw)
+    # A Fernet token (version byte 0x80) that only the user's key opens.
+    # Not `"42" not in raw`: random base64 contains "42" in about one run of 20.
+    assert raw.startswith("gAAAAA") and "Geheimer" not in raw
+    assert stored == {"value": 42, "unit": "g", "note": "Geheimer Quark", "meal_name": "Frühstück"}
 
     entries = client.get("/api/tracker/protein/entries", headers=headers).json()["entries"]
     assert [(e["value"], e["note"], e["meal_name"]) for e in entries] == [(42, "Geheimer Quark", "Frühstück")]

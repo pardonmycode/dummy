@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 
-from app import auth, scheduler, widget_results
+from app import auth, crypto, scheduler, widget_results
 from app.ai import cache, job_queue as jobs, pipeline, tracing, usage
 from app.ai.provider import AIResponse
 from app.api import dashboard, notifications, tracker
@@ -78,7 +78,11 @@ def test_finished_job_stores_an_encrypted_result_and_the_widget_data(monkeypatch
     assert status["result"]["data"] == {"insights": ["gut"]}
     with SessionLocal() as db:
         raw = db.get(AIJob, job_id).result
-    assert "gut" not in raw
+        stored = crypto.decrypt_for(db, user_id, raw)
+    # A Fernet token that only the user's key opens (not `"gut" not in raw`:
+    # random base64 can contain any short word)
+    assert raw.startswith("gAAAAA")
+    assert stored["data"] == {"insights": ["gut"]}
     data = client.get("/api/widgets/health_insights/data", headers=headers).json()
     assert data["data"] == {"insights": ["gut"]}
 

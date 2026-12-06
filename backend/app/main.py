@@ -4,7 +4,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from fastapi.responses import JSONResponse
 
@@ -18,8 +17,8 @@ from app.db_migrations import run_migrations
 from app.scheduler import scheduler
 from app.ai.job_queue import job_queue
 
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address, default_limits=[settings.RATE_LIMIT])
+# Rate limiter: per user when logged in, otherwise per IP address
+limiter = Limiter(key_func=auth.rate_limit_key, default_limits=[settings.RATE_LIMIT])
 
 @asynccontextmanager
 async def lifespan(app):

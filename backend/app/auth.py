@@ -10,6 +10,7 @@ import bcrypt
 from sqlalchemy.orm import Session
 import logging
 from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app import refresh_tokens
 from app.config import settings
@@ -44,6 +45,20 @@ def decode_token(token: str) -> dict:
     except InvalidTokenError as e:
         logger.warning(f"JWT decode error: {e}")
         raise HTTPException(status_code=401, detail="Invalid token")
+
+def rate_limit_key(request: Request) -> str:
+    """Rate limit key (H7): logged-in requests count per user, so users
+    behind one IP address (office, mobile network) do not share a limit.
+    Requests without a valid access token count per IP address."""
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer" and token:
+        try:
+            payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        except InvalidTokenError:
+            payload = {}
+        if payload.get("sub"):
+            return f"user:{payload['sub']}"
+    return f"ip:{get_remote_address(request)}"
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     payload = decode_token(token)

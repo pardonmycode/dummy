@@ -22,7 +22,7 @@ git config core.hooksPath   # must print: .githooks
 |------|---------|-------|
 | Flutter Analyzer | `flutter analyze --no-fatal-infos` | Pre-push (if enabled) + CI |
 | Flutter Tests | `flutter test` | Pre-push (if enabled) + CI |
-| Coverage (critical packages, at least 40%) | `flutter test --coverage && python3 tool/check_coverage.py` | CI |
+| Coverage (critical packages, at least 60%) | `flutter test --coverage && python3 tool/check_coverage.py` | CI |
 | Backend Tests | `pytest` (in `backend/`) | Pre-push (if enabled) + CI |
 | App + backend together | `tool/run_e2e.sh` | CI |
 | Generated code is up to date | `build_runner build` + `git diff --exit-code` | CI |
@@ -31,8 +31,12 @@ git config core.hooksPath   # must print: .githooks
 ## Conventions
 
 - German UI strings for all user-facing text
-- Theme follows the system setting (light and dark)
-- Riverpod for state management
+- Theme follows the system setting (light and dark). Take colors from the
+  theme: `context.colors` (the `ColorScheme`, for example `error` and
+  `onSurfaceVariant`) and `context.appColors` (`success`, `warning`). Fixed
+  `Colors.*` values are only for a widget's own color (`definition.color`).
+- Riverpod 3 for state management (`Notifier`/`AsyncNotifier`, no legacy
+  `StateNotifier`/`StateProvider`)
 - Freezed for immutable data classes
 - Always use `package:widgetly/` imports (never relative)
 - Generated files in `lib/generated/` are excluded from analyzer
@@ -66,6 +70,8 @@ lib/
 3. Register it in `registry.dart`.
 
 `test/sample_data_test.dart` then renders it in every supported size.
+The smallest tile is about 260 × 260 pixels (three columns at 800 pixels),
+including a source line below the widget, so keep small layouts compact.
 For real data, the backend must also support the ID
 (`backend/app/api/widgets.py`). A tracker that saves entries must also be added
 to `_trackerTypes` in `api_widget_data_repository.dart`.

@@ -13,7 +13,7 @@ CRITICAL = ("lib/features/dashboard/", "lib/features/widgets/core/", "lib/featur
 
 def main() -> int:
     path = sys.argv[1] if len(sys.argv) > 1 else "coverage/lcov.info"
-    minimum = float(sys.argv[2]) if len(sys.argv) > 2 else 40.0
+    minimum = float(sys.argv[2]) if len(sys.argv) > 2 else 60.0
 
     total = hit = 0
     critical = False

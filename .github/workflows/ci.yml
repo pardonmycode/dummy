@@ -31,7 +31,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test --coverage
       - name: Check coverage of critical packages
-        run: python3 tool/check_coverage.py coverage/lcov.info 40
+        run: python3 tool/check_coverage.py coverage/lcov.info 60
 
   backend_test:
     runs-on: ubuntu-latest

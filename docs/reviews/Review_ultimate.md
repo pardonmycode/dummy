@@ -6,29 +6,30 @@
 
 ---
 
-## 0. Status on 2026-12-05
+## 0. Status on 2026-12-06
 
-All findings were checked again against the current code: branch `review-fixes`, based on `origin/main` at `61430ce`. Many were already fixed on `main`. Where a fix was still possible in code, I made it on the branch. The original review below is unchanged and documents the state on 2026-11-27.
+All findings were checked again against the current code: branch `review-fixes`, based on `origin/main` at `61430ce`. Many were already fixed on `main`. Where a fix was possible in code, I made it on the branch; on 2026-12-06 the owner decided the open design questions (Postgres, per-widget sync, envelope encryption, a separate data API with a fake for now, a scripted model for evals), and those are built too. The original review below is unchanged and documents the state on 2026-11-27.
 
 **How it was verified (locally, the same steps as CI):**
 
-- `pytest`: 115 passed. That is the 87 existing tests plus 28 new ones in `backend/tests/test_review_fixes.py`.
-- Flutter 3.50.1:
+- `pytest`: 209 passed on SQLite and 209 on Postgres 17.
+- Flutter 3.50.2, as in CI; the golden images on Linux (Docker):
   - `flutter analyze`: 0 issues.
-  - `flutter test`: all tests pass. The new ones are in `test/review_fixes_test.dart` and `test/no_hardcoded_text_test.dart`.
-  - Coverage of the critical packages is 82%, and the CI minimum is raised to 60%.
-- `tool/run_e2e.sh` (real app against real backend) and `flutter build web --release`: both pass.
-- I also ran some of the new tests against the old code, and they failed as expected.
+  - `flutter test`: 362 passed; the 146 golden tests run on Linux only.
+  - Coverage of the critical packages is 85%; the CI minimum is 60%.
+  - `build_runner` produces no changes.
+- `tool/run_e2e.sh` (real app against real backend: login, token refresh, per-widget sync between two devices, logout, account deletion) and `flutter build web --release`: both pass.
+- I also ran some of the new tests against broken code (no link filter, no event check, no shared refresh, no text cap), and they failed as expected.
 
-**Still to do:** run CI after a push, and test on a real device.
+**Still to do:** run CI after a push, test on a real device, and decide 3.5 (whether similar trackers should look the same).
 
 | ID | Status | What was done / what is open |
 |---|---|---|
 | C1 | Fixed on `main` | The mock OAuth endpoint returns 501 unless `DEV_OAUTH=1`, and OAuth users get an unusable password hash. `backend/app/api/auth.py` is deleted. Real Sign in with Apple/Google is still to be built. |
 | C2 | Fixed now | Only `weather` shares cache entries, by location. Everything else is cached per user. Invalid answers are not cached. |
 | C3 | Fixed on `main` | The tracker API requires login, uses the database, filters by user and validates the tracker type. |
-| C4 | Mostly fixed | **On `main`:** allow-list of widget types (400 for unknown types) and rate limiting. **Now:** widgets without a prompt never call the AI. Tokens are counted on every path. Schedules need an interval of at least 15 minutes, with at most 10 per user. At most 5 queued jobs per user. **Open:** the budget is still in memory (H9). |
-| H1 | Fixed on `main` | bcrypt is used directly and pinned. **Open:** a lock file for indirect dependencies. |
+| C4 | Fixed | **On `main`:** allow-list of widget types (400 for unknown types) and rate limiting. **Now:** widgets without a prompt never call the AI. Tokens are counted on every path, against a daily budget per user in the database. Schedules need an interval of at least 15 minutes, with at most 10 per user. At most 5 queued jobs per user. |
+| H1 | Fixed | bcrypt is used directly and pinned. `requirements.lock` pins every package with hashes; CI installs with `--require-hashes`. |
 | H2 | Fixed now | `chat()` accepts `tools` and `json_output` and returns `tool_calls`. The assistant message goes before the tool results, and the chosen model is passed on. The `MockProvider` special case is gone. |
 | H3 | Fixed now | The model must answer in JSON (JSON mode, with the widget schema in the system prompt). The answer is checked against `WIDGET_SCHEMAS`, small slips are repaired, and an invalid answer gets one retry. Results are `ok`, `invalid` or `unavailable`. Wrapping text as `{"data": "..."}` no longer counts as data. |
 | H4 | Fixed now | Refresh, scheduler and SSE store only `ok` results. Errors keep the last valid data. |
@@ -36,45 +37,45 @@ All findings were checked again against the current code: branch `review-fixes`,
 | H6 | Fixed on `main` | Route order; `{dashboard_id:int}`. |
 | H7 | Fixed | **On `main`:** `SlowAPIMiddleware` and the login limiter. **Now:** the `RATE_LIMIT` environment variable is read. **Open:** limit by user ID when logged in (today it limits by IP). |
 | H8 | Fixed now | Another user's job returns 404. Job submission checks the widget type. Finished jobs are deleted after one hour. |
-| H9 | Partly | **On `main`:** production requires `SECRET_KEY`. **Open:** cache, budget, traces, jobs and schedules still live in memory. Moving them to Redis/Postgres with a worker is an infrastructure decision. |
-| H10 | Partly | The app sends the widget configuration, such as the location, with each request. **Open:** AI results are still stored per user and widget type, not per widget instance. |
+| H9 | Fixed now | **On `main`:** production requires `SECRET_KEY`. **Now:** cache, budget, traces, jobs and schedules live in the database (Postgres in production). Jobs and schedules are claimed with conditional updates, so several instances do not run them twice, and a restart loses nothing. |
+| H10 | Fixed now | AI results are stored per user, widget type and location. Data, stream, refresh, schedules and jobs pass the location on. |
 | H11 | Fixed on `main` | Every widget has sample data, the map uses `flutter_map`, and quick entries are saved through the API. |
 | H12 | Fixed on `main` | CI uses Flutter 3.50.1 and runs backend `pytest`, the e2e test, the coverage gate and the web build. |
 | M1 | Fixed now | Progress callbacks can be async, and the pipeline awaits them. |
 | M2 | Fixed now | Notifications are turned into JSON field by field. |
-| M3 | Open | Sync still replaces all dashboards. It needs version numbers and conflict handling, which is a design decision. |
-| M4 | Open | The source check is still only logged. This depends on the data-source decision (M6). |
-| M5 | Open | Real evals need an API key, golden inputs and a budget. |
-| M6 | Open | Product decision: where party data comes from. |
+| M3 | Fixed now | Sync merges per widget: the newer change wins, deletions stay as tombstones for 90 days, the order comes from the device that sorted last, and two syncs at the same time do not overwrite each other. The app has one "Sync" button. |
+| M4 | Fixed now | Answers without sources are invalid. Party events that are not in the tool data are dropped; if none are left, the answer is invalid. The retry tells the model what was wrong. |
+| M5 | Fixed now | 12 eval cases run through the real pipeline with a scripted model (`python -m app.ai.evals`, also in pytest); `--real` uses OpenAI for the good cases. |
+| M6 | Decided | Facts come from a separate data API, which will be built later. Until then a fake with the same contract is used (`docs/DATA_API.md`). |
 | M7 | Partly | Map tiles now follow the OSM tile policy: one host, User-Agent and visible attribution. **Open:** providers for tiles, geocoding and routing in production. |
-| M8 | Partly | **On `main`:** `SECRET_KEY`. **Now:** traces no longer store the user's message. **Open:** `ENCRYPTION_KEY` handling, and actually encrypting health data. |
-| M9 | Mostly fixed on `main` | PyJWT and newer pins. **Open:** a lock file. Alembic is configured, but the app still calls `create_all`. |
-| M10 | Partly | The answer must be JSON that matches the schema. **Open:** treat tool output strictly as data, and allow-list link domains. |
+| M8 | Fixed now | Envelope encryption: one data key per user, wrapped with a master key from `ENCRYPTION_KEYS`. Tracker entries, AI results, job results and the personal cache are encrypted. Keys can be rotated, and deleting an account deletes its data key (crypto-shredding). **Open:** a cloud KMS once the hosting is chosen. |
+| M9 | Fixed | PyJWT, newer pins and a hashed lock file. The app runs Alembic migrations instead of `create_all`, and a test checks that models and migrations match. |
+| M10 | Fixed now | Tool results reach the model as data with a note that they are not instructions, shortened and cleaned. Links must point to `ALLOWED_LINK_DOMAINS`; others are removed. |
 | M11 | Fixed on `main` | The old framework is gone: typed parsing, `debugPrint`, cache cleared per instance. |
 | M12 | Fixed | **On `main`:** folder structure, one notifier, no singletons. **Now:** Riverpod 3, `dashboard_view.dart` split up (176 lines), no `as flutter` aliases. |
 | M13 | Fixed in the app | The timer is gone, and the app refreshes when it returns to the foreground. **Open:** push notifications for real background updates. |
 | M14 | Fixed on `main` | No API keys in the app configuration. |
-| M15 | Open | Routes are still `async def` but call SQLAlchemy synchronously. |
+| M15 | Fixed now | Routes without `await` are plain `def`, so FastAPI runs them in its thread pool; the async widget routes use `run_in_threadpool`. A test checks it. |
 | L1 | Fixed on `main` | — |
-| L2 | Mostly fixed | `api/auth.py` was removed on `main`. Now the broken duplicate `app/models/tracker.py` is removed too. **Open:** the `WidgetRun` model is unused. |
-| L3 | Mostly fixed on `main` | `tokenUrl` works, invalid tokens get a generic message, emails are validated and passwords need 8 characters. **Open:** token refresh and revocation. |
+| L2 | Fixed | `api/auth.py` was removed on `main`, the duplicate `app/models/tracker.py` and the unused `WidgetRun` model are removed now. |
+| L3 | Fixed now | **On `main`:** `tokenUrl`, generic messages, email validation, 8-character passwords. **Now:** 30-minute access tokens and refresh tokens that work once; reusing one revokes the whole login. Logout and "log out everywhere" end sessions on the server. |
 | L4 | Fixed now | Trace IDs are UUIDs. |
 | L5 | Fixed now | The model comes from the prompt (default `gpt-4o-mini`), with temperature 0.2 for JSON answers. |
 | L6 | Fixed now | A device token moves to whichever account is logged in on the device. |
 | L7 | Open | Push notifications are still mocked. |
 | L8 | Fixed on `main` | The tests use a temporary database (`conftest.py`). |
-| L9 | Open | `docs/reviews/` still holds 9 files. Merging or deleting them is the owner's decision. |
+| L9 | Fixed | The 8 old review files are deleted; only this one is left. |
 | L10 | Not checked again | The tracker layout has changed since. Small tiles are now tested at their real size (261 px). |
 
 **Cannot be fixed in code:**
 
 - Legal: data processing agreement with the AI provider, impact assessment (DPIA), consent screens.
-- Data sources for parties (M6).
+- The real data API (M6); the contract is in `docs/DATA_API.md`.
 - HealthKit and Health Connect on a real device.
 - Choosing production providers for tiles, geocoding and routing.
 - Crash reporting: needs a provider and a privacy check.
 
-The Flutter findings and their status are in [TODO_Review.md](../todo/TODO_Review.md).
+What is still open is in [TODO_Offen.md](../todo/TODO_Offen.md).
 
 ---
 

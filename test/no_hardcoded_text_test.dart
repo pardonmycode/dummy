@@ -1,4 +1,4 @@
-// Phase 5 of docs/todo/TODO_Review.md: user-facing text comes from the ARB
+// Phase 5 of the Flutter review: user-facing text comes from the ARB
 // files. This test works like a lint rule: it fails on `Text('Some words')`
 // in the app code. Values such as `Text('$steps ${l10n.stepsLabel}')` are fine.
 import 'dart:io';

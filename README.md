@@ -91,10 +91,11 @@ Keep the master keys in a secrets manager and back them up separately from the d
 
 ### Dependencies
 
-`requirements.txt` lists the direct dependencies, `requirements.lock` pins everything with hashes. After changing `requirements.txt`:
+`requirements.txt` lists the direct dependencies, `requirements.lock` pins everything with hashes. After changing `requirements.txt`, generate the lock file on Linux like CI. pip-compile only locks what the current platform needs; on a Mac it leaves out `greenlet`, which SQLAlchemy needs on Linux, and CI fails.
 
 ```bash
-pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.lock requirements.txt
+docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work python:3.12-slim \
+  sh -c "pip install -q pip-tools && pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.lock requirements.txt"
 ```
 
 ## Build

@@ -1,6 +1,7 @@
 """Data API (fake and client), tools on top of it, source and link checks (F, G, M4, M10)."""
 import asyncio
 import importlib
+import os
 import json
 import uuid
 
@@ -95,14 +96,17 @@ def test_client_reports_failures(monkeypatch):
 def test_production_needs_a_data_api(monkeypatch):
     from app import config
 
+    database_url = os.environ["DATABASE_URL"]
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("SECRET_KEY", "x" * 40)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db/widgetly")
     monkeypatch.setenv("DATA_API_URL", "")
     try:
         with pytest.raises(RuntimeError, match="DATA_API_URL"):
             importlib.reload(config)
     finally:
         monkeypatch.setenv("ENVIRONMENT", "")
+        monkeypatch.setenv("DATABASE_URL", database_url)
         importlib.reload(config)
 
 

@@ -143,7 +143,7 @@ def headers():
         user = User(email=f"{uuid.uuid4().hex}@example.com", password_hash="x", name="Sync")
         db.add(user)
         db.commit()
-        return {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
+        return {"Authorization": f"Bearer {create_access_token({'sub': str(user.id), 'ver': user.token_version})}"}
 
 
 def sync(headers, *dashboards):

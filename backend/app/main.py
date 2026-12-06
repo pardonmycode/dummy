@@ -1,6 +1,8 @@
 import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter
 from slowapi.middleware import SlowAPIMiddleware
@@ -50,6 +52,13 @@ async def rate_limit_handler(request, exc):
         status_code=429,
         content={"detail": "Rate limit exceeded"}
     )
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    # Without the rejected input: it may be health data, and NaN or Infinity
+    # cannot be sent back as JSON at all (R2-H2)
+    errors = [{key: value for key, value in error.items() if key != "input"} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 app.add_middleware(
     CORSMiddleware,

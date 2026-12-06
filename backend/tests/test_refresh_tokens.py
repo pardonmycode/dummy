@@ -2,11 +2,12 @@
 import uuid
 from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 
 from app import refresh_tokens
-from app.auth import create_access_token, get_password_hash
+from app.auth import create_access_token, decode_token, get_password_hash
 from app.main import app
 from app.models import RefreshToken, SessionLocal, User, utcnow
 from app.scheduler import maintenance
@@ -110,8 +111,9 @@ def test_logout_everywhere_invalidates_access_and_refresh_tokens():
     assert refresh(other_refresh).status_code == 401
     # Tokens with the new version work; old ones and those without "ver" do not
     with SessionLocal() as db:
-        assert db.get(User, user_id).token_version == 1
-    assert me(create_access_token({"sub": str(user_id), "ver": 1})).status_code == 200
+        version = db.get(User, user_id).token_version
+    assert version == decode_token(tokens["access_token"])["ver"] + 1
+    assert me(create_access_token({"sub": str(user_id), "ver": version})).status_code == 200
     assert me(create_access_token({"sub": str(user_id)})).status_code == 401  # no "ver" counts as 0
 
 
@@ -147,3 +149,45 @@ def test_oauth_token_endpoint_returns_a_refresh_token_too():
     body = client.post("/api/auth/token", data={"username": email, "password": PASSWORD}).json()
     assert body["refresh_token"] and body["access_token"]
     assert refresh(body["refresh_token"]).status_code == 200
+
+
+def test_token_of_a_deleted_account_does_not_open_a_new_one():
+    """SQLite gives the next signup the ID of a deleted account (R2-H4).
+    The old access token must not work for the new account."""
+    old = login()
+    old_id = decode_token(old["access_token"])["sub"]
+    password = {"password": PASSWORD}
+    response = client.request("DELETE", "/api/auth/me", json=password,
+                              headers={"Authorization": f"Bearer {old['access_token']}"})
+    assert response.status_code == 200
+
+    new = login()
+    if decode_token(new["access_token"])["sub"] == old_id:
+        # The case the fix is for: same ID, but a different token version
+        assert decode_token(new["access_token"])["ver"] != decode_token(old["access_token"])["ver"]
+    assert me(old["access_token"]).status_code == 401
+    assert me(new["access_token"]).status_code == 200
+
+
+def test_new_users_start_with_different_token_versions():
+    versions = {decode_token(login()["access_token"])["ver"] for _ in range(5)}
+    assert len(versions) == 5
+
+
+def test_production_refuses_sqlite(monkeypatch):
+    import importlib
+    import os
+
+    from app import config
+
+    database_url = os.environ["DATABASE_URL"]
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("SECRET_KEY", "x" * 40)
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///widgetly.db")
+    try:
+        with pytest.raises(RuntimeError, match="Postgres"):
+            importlib.reload(config)
+    finally:
+        monkeypatch.setenv("ENVIRONMENT", "")
+        monkeypatch.setenv("DATABASE_URL", database_url)
+        importlib.reload(config)

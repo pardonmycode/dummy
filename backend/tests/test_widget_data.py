@@ -11,6 +11,7 @@ from app.ai.pipeline import build_widget_json
 from app.auth import create_access_token
 from app.main import app
 from app.models import SessionLocal, User
+from app.tracker_store import TRACKER_UNITS
 
 FORECAST = {
     "current": {"temperature_2m": 1.8, "weather_code": 3},
@@ -38,7 +39,7 @@ def new_user_headers():
         )
         db.add(user)
         db.commit()
-        return {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
+        return {"Authorization": f"Bearer {create_access_token({'sub': str(user.id), 'ver': user.token_version})}"}
     finally:
         db.close()
 
@@ -110,13 +111,10 @@ def test_weather_outage_is_502(headers, monkeypatch):
     assert r.status_code == 502
 
 
-@pytest.mark.parametrize(
-    "tracker",
-    ["protein", "carbs", "fat", "calories", "fiber", "sugar", "caffeine", "water"],
-)
-def test_tracker_entries_show_up_in_widget(headers, tracker):
+@pytest.mark.parametrize("tracker,unit", sorted(TRACKER_UNITS.items()))
+def test_tracker_entries_show_up_in_widget(headers, tracker, unit):
     r = client.post(
-        f"/api/tracker/{tracker}/entries", json={"value": 20, "unit": "g"}, headers=headers
+        f"/api/tracker/{tracker}/entries", json={"value": 20, "unit": unit}, headers=headers
     )
     assert r.status_code == 200
     data = client.get(f"/api/widgets/{tracker}_tracker/data", headers=headers).json()["data"]

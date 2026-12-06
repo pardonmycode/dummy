@@ -83,7 +83,10 @@ def set_cached(widget_id: str, params: Dict, data: Dict, ttl: int = 300) -> None
     key, user_id = entry
     now = _now()
     with SessionLocal() as db:
-        payload = json.dumps(data) if user_id is None else crypto.encrypt_for(db, user_id, data)
+        try:
+            payload = json.dumps(data) if user_id is None else crypto.encrypt_for(db, user_id, data)
+        except crypto.DataUnreadable:
+            return  # the user was deleted meanwhile
         row = db.get(AICacheEntry, key)
         if row is None:
             row = AICacheEntry(key=key, widget_id=widget_id, user_id=user_id)

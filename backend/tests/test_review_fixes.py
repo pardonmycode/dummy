@@ -35,7 +35,7 @@ def new_user():
         user = User(email=f"{uuid.uuid4().hex}@example.com", password_hash="x", name="Test")
         db.add(user)
         db.commit()
-        headers = {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
+        headers = {"Authorization": f"Bearer {create_access_token({'sub': str(user.id), 'ver': user.token_version})}"}
         return user.id, headers
     finally:
         db.close()

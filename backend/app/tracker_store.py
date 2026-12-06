@@ -3,6 +3,8 @@
 Only user, tracker type and time are stored in clear text, because the
 queries filter by them. Value, unit, note and meal name are encrypted.
 """
+import logging
+import math
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
@@ -11,8 +13,21 @@ from sqlalchemy.orm import Session
 from app import crypto
 from app.models import TrackerEntry, as_utc
 
-# Trackers whose entries the backend stores (also the API path names)
-TRACKER_TYPES = ("protein", "carbs", "fat", "calories", "fiber", "sugar", "caffeine", "water")
+logger = logging.getLogger(__name__)
+
+# Trackers whose entries the backend stores (also the API path names), with
+# the one unit each accepts. The app uses the same units.
+TRACKER_UNITS = {
+    "protein": "g",
+    "carbs": "g",
+    "fat": "g",
+    "calories": "kcal",
+    "fiber": "g",
+    "sugar": "g",
+    "caffeine": "mg",
+    "water": "ml",
+}
+TRACKER_TYPES = tuple(TRACKER_UNITS)
 
 
 def add_entry(
@@ -55,11 +70,23 @@ def entry_dict(db: Session, entry: TrackerEntry) -> Dict:
 def list_entries(
     db: Session, user_id: int, tracker_type: str, since: Optional[datetime] = None,
 ) -> List[Dict]:
-    """The user's entries of one tracker, newest first."""
+    """The user's entries of one tracker, newest first.
+
+    Entries without a finite number (stored before values were checked)
+    are left out: JSON cannot carry them, so one would break every read.
+    """
     query = db.query(TrackerEntry).filter(
         TrackerEntry.user_id == user_id,
         TrackerEntry.tracker_type == tracker_type,
     )
     if since is not None:
         query = query.filter(TrackerEntry.timestamp >= since)
-    return [entry_dict(db, e) for e in query.order_by(TrackerEntry.timestamp.desc()).all()]
+    entries = []
+    for row in query.order_by(TrackerEntry.timestamp.desc()).all():
+        entry = entry_dict(db, row)
+        value = entry["value"]
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+            logger.warning("Skipping tracker entry %s without a finite value", row.id)
+            continue
+        entries.append(entry)
+    return entries

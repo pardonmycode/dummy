@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -60,6 +61,13 @@ __all__ = [
 ]
 
 
+def _first_token_version() -> int:
+    """A random start, so a token of a deleted account never matches a new
+    account that gets the same ID (SQLite reuses IDs, R2-H4). Below 2**30,
+    so logging out everywhere can raise it many times within an integer."""
+    return secrets.randbelow(2**30)
+
+
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
@@ -68,7 +76,7 @@ class User(Base):
     name = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow)
     # Raising it ends every session of the user at once (access tokens carry it)
-    token_version = Column(Integer, nullable=False, default=0, server_default="0")
+    token_version = Column(Integer, nullable=False, default=_first_token_version, server_default="0")
     dashboards = relationship("Dashboard", back_populates="user", cascade="all, delete-orphan")
     tracker_entries = relationship("TrackerEntry", back_populates="user", cascade="all, delete-orphan")
     device_tokens = relationship("DeviceToken", back_populates="user", cascade="all, delete-orphan")

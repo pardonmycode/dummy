@@ -47,6 +47,8 @@ _user_keys = sa.table(
     sa.column("rotated_at", sa.DateTime(timezone=True)),
 )
 
+_users = sa.table("users", sa.column("id", sa.Integer))
+
 _DEV_KEY_FILE = os.path.expanduser("~/.widgetly/encryption.key")
 
 
@@ -197,15 +199,23 @@ def _unwrap(wrapped: str, key_id: str) -> Fernet:
     return fernet
 
 
+def _user_exists(conn, user_id: int) -> bool:
+    return conn.execute(sa.select(_users.c.id).where(_users.c.id == user_id)).first() is not None
+
+
 def user_cipher(conn, user_id: int, create: bool = True) -> Fernet:
     """The user's data key. Created on first use for users from before
-    encryption (new users get one when they are inserted)."""
+    encryption (new users get one when they are inserted).
+
+    Never for a user who does not exist (any more): a job that finishes
+    after the account was deleted must not leave a key behind (R2-L1).
+    """
     row = conn.execute(
         sa.select(_user_keys.c.wrapped_key, _user_keys.c.master_key_id)
         .where(_user_keys.c.user_id == user_id)
     ).first()
     if row is None:
-        if not create:
+        if not create or not _user_exists(conn, user_id):
             raise DataUnreadable(f"User {user_id} has no data key")
         create_user_key(conn, user_id)
         return user_cipher(conn, user_id, create=False)

@@ -14,6 +14,9 @@ class Settings:
     # SQLite for local development and tests, Postgres in production:
     # DATABASE_URL=postgresql://user:password@host:5432/widgetly
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///widgetly.db")
+    # SQLite reuses the IDs of deleted rows and has one writer at a time
+    if os.getenv("ENVIRONMENT") == "production" and DATABASE_URL.startswith("sqlite"):
+        raise RuntimeError("Production needs Postgres: set DATABASE_URL=postgresql://...")
     # Apply database migrations on startup. Turn off when the deployment
     # runs `alembic upgrade head` itself.
     AUTO_MIGRATE = os.getenv("AUTO_MIGRATE", "true").lower() != "false"

@@ -20,7 +20,7 @@ def new_user():
         user = User(email=f"{uuid.uuid4().hex}@example.com", password_hash="x", name="Test")
         db.add(user)
         db.commit()
-        return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
+        return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id), 'ver': user.token_version})}"}
 
 
 @pytest.fixture

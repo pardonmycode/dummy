@@ -122,8 +122,13 @@ def finish(job: Dict, result: Optional[Dict] = None, error: Optional[str] = None
     with SessionLocal() as db:
         values = {"completed_at": _now()}
         if error is None:
-            values.update(status=JobStatus.COMPLETED.value,
-                          result=crypto.encrypt_for(db, job["user_id"], result))
+            try:
+                encrypted = crypto.encrypt_for(db, job["user_id"], result)
+            except crypto.DataUnreadable:
+                # The account was deleted while the job ran: keep nothing
+                logger.info("Dropping the result of job %s: the user is gone", job["id"])
+                return
+            values.update(status=JobStatus.COMPLETED.value, result=encrypted)
         else:
             values.update(status=JobStatus.FAILED.value, error=error)
         db.execute(update(AIJob).where(AIJob.id == job["id"]).values(**values))
@@ -215,7 +220,21 @@ class JobQueue:
                     pass
                 self._wake.clear()
                 continue
-            await self.run(job)
+            # One failing job must not end the worker (R2-H3): it would not
+            # come back, and the instance would stop running jobs
+            try:
+                await self.run(job)
+            except Exception:
+                logger.exception("Job %s could not be finished", job["id"])
+                await self._mark_failed(job)
+
+    @staticmethod
+    async def _mark_failed(job: Dict) -> None:
+        """Best effort; if this fails too, the job counts as stale later."""
+        try:
+            await asyncio.to_thread(finish, job, None, "Interner Fehler")
+        except Exception:
+            logger.exception("Job %s could not be marked as failed", job["id"])
 
     async def run(self, job: Dict):
         from app.ai.pipeline import run_widget_pipeline

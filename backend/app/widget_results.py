@@ -77,7 +77,11 @@ def store_result(
     row = _find(db, user_id, widget_type, location)
     if row is None and not create:
         return False
-    payload = crypto.encrypt_for(db, user_id, result)
+    try:
+        payload = crypto.encrypt_for(db, user_id, result)
+    except crypto.DataUnreadable:
+        logger.info("Not storing %s result: user %s has no data key", widget_type, user_id)
+        return False
     if row is None:
         row = WidgetInstance(user_id=user_id, widget_type=widget_type, params_key=params_key(widget_type, location))
         db.add(row)

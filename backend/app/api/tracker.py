@@ -1,14 +1,14 @@
 from enum import Enum
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from app.auth import get_current_user
-from app.models import User, TrackerEntry, get_db
+from app.models import User, TrackerEntry, as_utc, get_db, utcnow
 from app import tracker_store
-from app.tracker_store import TRACKER_TYPES
+from app.tracker_store import TRACKER_TYPES, TRACKER_UNITS
 
 router = APIRouter()
 
@@ -16,12 +16,27 @@ router = APIRouter()
 TrackerType = Enum("TrackerType", {name: name for name in TRACKER_TYPES}, type=str)
 
 
+# Far above any real entry (100 l of water, 100,000 kcal), far below what breaks
+MAX_VALUE = 100_000
+# A device clock that is a bit ahead is fine; a date next year is not
+MAX_FUTURE = timedelta(days=1)
+
+
 class TrackerEntryRequest(BaseModel):
-    value: float
-    unit: str
+    # NaN and Infinity are not JSON: stored once, they broke every read (R2-H2)
+    value: float = Field(..., gt=0, le=MAX_VALUE, allow_inf_nan=False)
+    # Must be the tracker's unit (TRACKER_UNITS); missing means that unit
+    unit: Optional[str] = Field(None, max_length=10)
     timestamp: Optional[datetime] = None
-    note: Optional[str] = None
-    meal_name: Optional[str] = None
+    note: Optional[str] = Field(None, max_length=500)
+    meal_name: Optional[str] = Field(None, max_length=200)
+
+    @field_validator("timestamp")
+    @classmethod
+    def not_in_future(cls, value: Optional[datetime]) -> Optional[datetime]:
+        if value is not None and as_utc(value) > utcnow() + MAX_FUTURE:
+            raise ValueError("timestamp is in the future")
+        return value
 
 
 class TrackerEntryResponse(BaseModel):
@@ -55,9 +70,12 @@ def get_summary(tracker_type: TrackerType, current_user: User = Depends(get_curr
 
 @router.post("/{tracker_type}/entries")
 def add_entry(tracker_type: TrackerType, entry: TrackerEntryRequest, current_user: User = Depends(get_current_user), db=Depends(get_db)):
+    unit = TRACKER_UNITS[tracker_type.value]
+    if entry.unit not in (None, unit):
+        raise HTTPException(status_code=422, detail=f"The unit for {tracker_type.value} is {unit}")
     new_entry = tracker_store.add_entry(
         db, current_user.id, tracker_type.value,
-        value=entry.value, unit=entry.unit, timestamp=entry.timestamp,
+        value=entry.value, unit=unit, timestamp=entry.timestamp,
         note=entry.note, meal_name=entry.meal_name,
     )
     db.commit()

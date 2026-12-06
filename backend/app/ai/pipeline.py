@@ -99,6 +99,16 @@ RETRY_INSTRUCTION = (
 )
 
 
+def _retry_instruction(errors: List[str]) -> str:
+    if not errors:
+        return RETRY_INSTRUCTION
+    return (
+        RETRY_INSTRUCTION
+        + " Fehler: " + "; ".join(errors[:5])
+        + ". Nutze nur Daten aus den Werkzeug-Ergebnissen."
+    )
+
+
 def _output_instruction(canonical_id: str) -> str:
     """Tell the model to answer with the JSON object the widget expects."""
     schema = WIDGET_SCHEMAS.get(canonical_id)
@@ -107,7 +117,7 @@ def _output_instruction(canonical_id: str) -> str:
     )
     if schema:
         text += " Es muss diesem JSON-Schema entsprechen: " + json.dumps(schema, ensure_ascii=False)
-    return text
+    return text + " " + grounding.SYSTEM_TOOL_RULE
 
 
 class _Run:
@@ -201,6 +211,7 @@ async def _run_pipeline(widget_id, user_id, user_context, location, force_refres
     await _record_tokens(user_id, result, trace, run)
 
     await _emit(on_progress, "processing", {"widget_id": widget_id})
+    tool_results = list(result.get("tool_results", []))
     widget_json, errors = _build(widget_id, result, tool_results)
 
     # One retry if the answer was not valid JSON for the widget
@@ -214,6 +225,7 @@ async def _run_pipeline(widget_id, user_id, user_context, location, force_refres
             trace.step("retry_error", {"error": type(e).__name__})
         else:
             await _record_tokens(user_id, retry, trace, run)
+            tool_results += retry.get("tool_results", [])
             widget_json, errors = _build(widget_id, retry, tool_results)
 
     if errors:
@@ -238,9 +250,12 @@ async def call_with_tools(provider, messages, tools, model: Optional[str] = None
     """
     Call the AI and run the tools it asks for, until it answers without
     tool calls. Each round adds the assistant's tool calls and then one
-    "tool" message per call, as the OpenAI API requires.
+    "tool" message per call, as the OpenAI API requires. Tool results are
+    passed as data (see grounding.tool_message) and returned in
+    "tool_results" for the source checks.
     """
     total_tokens = 0
+    tool_results: List[Dict] = []
     for _ in range(max_iterations):
         response = await asyncio.wait_for(
             provider.chat(messages, model=model, tools=tools or None, json_output=True),
@@ -249,8 +264,9 @@ async def call_with_tools(provider, messages, tools, model: Optional[str] = None
         total_tokens += response.tokens_used or 0
 
         if not response.tool_calls:
-            return {"content": response.content, "sources": response.sources, "tokens_used": total_tokens}
-        
+            return {"content": response.content, "sources": response.sources,
+                    "tokens_used": total_tokens, "tool_results": tool_results}
+
         messages.append({
             "role": "assistant",
             "content": response.content or None,
@@ -269,14 +285,15 @@ async def call_with_tools(provider, messages, tools, model: Optional[str] = None
         for tool_call in response.tool_calls:
             tool_name = tool_call["name"]
             result = await execute_tool(tool_name, tool_call.get("arguments", {}), context or {})
+            tool_results.append({"name": tool_name, "result": result})
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call["id"],
-                "content": json.dumps(result)
+                "content": json.dumps(grounding.tool_message(tool_name, result), ensure_ascii=False),
             })
 
     # No final answer: build_widget_json reports this as "unavailable"
-    return {"content": "", "sources": [], "tokens_used": total_tokens}
+    return {"content": "", "sources": [], "tokens_used": total_tokens, "tool_results": tool_results}
 
 
 async def execute_tool(tool_name: str, args: Dict, context: Optional[Dict] = None) -> Dict:
@@ -401,8 +418,17 @@ def _build(widget_id: str, result: Dict, tool_results: List[Dict]) -> Tuple[Dict
     if not isinstance(content, dict):
         status = "unavailable"
     else:
+        # Links to unknown domains are removed before anything else (M10)
+        content, removed = grounding.strip_disallowed_links(content)
+        if removed:
+            logger.warning("Removed %d link(s) to domains that are not allowed", removed)
         validation = validate_widget_data(canonical_id, content)
         errors += validation["errors"]
+        schema = WIDGET_SCHEMAS.get(canonical_id)
+        errors += grounding.check_sources(schema, content)
+        if canonical_id == "party_recommendations" and not errors:
+            content, grounding_errors = grounding.ground_events(content, tool_results)
+            errors += grounding_errors
         if errors:
             logger.warning("Invalid data for %s: %s", widget_id, errors[:5])
             status = "invalid"

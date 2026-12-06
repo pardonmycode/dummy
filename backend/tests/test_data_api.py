@@ -156,3 +156,74 @@ def test_the_pipeline_passes_the_user_to_the_tracker_tool(monkeypatch):
     assert seen == {"user_id": 42}
 
 
+# --- Grounding: sources, invented events, links, tool data as data -------------------------
+
+def test_tool_data_is_shortened_and_cleaned():
+    cleaned = grounding.clean_tool_data({"text": "a\x00b\x1b" + "x" * 600, "items": list(range(50))})
+    assert cleaned["text"].startswith("ab") and len(cleaned["text"]) == grounding.MAX_TEXT + 1
+    assert len(cleaned["items"]) == grounding.MAX_ITEMS
+
+
+def test_links_to_foreign_domains_are_removed_everywhere():
+    data = {
+        "events": [{"name": "A", "link": "https://evil.example/x", "url": "https://events.widgetly.example/e/1"}],
+        "note": "Mehr unter https://evil.example/y und https://news.widgetly.example/a/1",
+    }
+    cleaned, removed = grounding.strip_disallowed_links(data)
+    assert removed == 2
+    assert "link" not in cleaned["events"][0]
+    assert cleaned["events"][0]["url"] == "https://events.widgetly.example/e/1"
+    assert cleaned["note"] == "Mehr unter [Link entfernt] und https://news.widgetly.example/a/1"
+
+
+def test_invented_events_are_dropped_and_all_invented_is_invalid():
+    tools = [{"name": "search_events", "result": {"events": [{"name": "Techno Night"}]}}]
+    data = {"events": [{"name": "techno night "}, {"name": "Erfunden"}], "sources": ["x"]}
+    kept, errors = grounding.ground_events(data, tools)
+    assert [e["name"] for e in kept["events"]] == ["techno night "] and errors == []
+    _, errors = grounding.ground_events({"events": [{"name": "Erfunden"}]}, tools)
+    assert errors
+
+
+def test_sources_are_required_when_the_schema_requires_them():
+    schema = {"required": ["events", "sources"]}
+    assert grounding.check_sources(schema, {"sources": []})
+    assert grounding.check_sources(schema, {})
+    assert grounding.check_sources(schema, {"sources": [{"name": "API"}]}) == []
+    assert grounding.check_sources({"required": ["x"]}, {}) == []
+
+
+def test_party_answer_without_tool_call_is_rejected(monkeypatch):
+    """M4: a model that skips the tool and makes up events gets nothing through."""
+    invented = {"events": [{"name": "Phantasie-Party", "location": "Irgendwo", "start": "2026-12-31T22:00"}],
+                "sources": [{"name": "Ausgedacht"}]}
+
+    class NoTools:
+        calls = 0
+
+        async def chat(self, messages, model=None, tools=None, json_output=False):
+            NoTools.calls += 1
+            return AIResponse(content=json.dumps(invented), model="fake", tokens_used=1, sources=[], tool_calls=[])
+
+    monkeypatch.setattr(pipeline, "get_provider", lambda: NoTools())
+    result = asyncio.run(pipeline.run_widget_pipeline("parties", {"user_id": new_user_id()},
+                                                      location="Berlin", force_refresh=True))
+    assert result["status"] == "invalid"
+    assert result["data"] == {}
+    assert NoTools.calls == 2  # one retry with the reason
+
+
+def test_retry_tells_the_model_what_was_wrong():
+    text = pipeline._retry_instruction(["Keine Quellen angegeben"])
+    assert text.startswith(pipeline.RETRY_INSTRUCTION)
+    assert "Keine Quellen angegeben" in text and "Werkzeug-Ergebnissen" in text
+
+
+def test_schema_checks_nested_fields_and_types():
+    from app.ai.validation import validate_widget_data
+
+    bad = {"events": [{"name": "A", "location": "B"}], "sources": []}
+    errors = validate_widget_data("party_recommendations", bad)["errors"]
+    assert "Missing required field: events[0].start" in errors
+    wrong_type = {"location": "Berlin", "current": {"temperature": "warm", "condition": "x"}, "sources": []}
+    assert "current.temperature: expected number" in validate_widget_data("weather_summary", wrong_type)["errors"]

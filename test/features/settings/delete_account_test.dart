@@ -93,12 +93,8 @@ void main() {
       expect(await auth.getToken(), 'abc');
     });
 
-    test('the real cleanup removes the dashboard and its sync data', () async {
-      SharedPreferences.setMockInitialValues({
-        'dashboard_widgets': '[]',
-        'dashboard_sync_meta': '{}',
-        'other': 'bleibt',
-      });
+    /// Deletes the account with the cleanup the app uses.
+    Future<void> deleteWithRealCleanup() async {
       final container = ProviderContainer(
         overrides: [
           appConfigProvider.overrideWithValue(
@@ -114,11 +110,38 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-
       await container.read(accountServiceProvider).deleteAccount('geheim');
+    }
+
+    test('the real cleanup removes the dashboard and its sync data', () async {
+      SharedPreferences.setMockInitialValues({
+        'dashboard_widgets': '[]',
+        'dashboard_sync_meta': '{}',
+        'other': 'bleibt',
+      });
+
+      await deleteWithRealCleanup();
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getKeys(), {'other'});
+    });
+
+    test('the cleanup leaves the dashboards of other users alone', () async {
+      FlutterSecureStorage.setMockInitialValues({_tokenKey: jwtFor('5')});
+      SharedPreferences.setMockInitialValues({
+        'dashboard_widgets.user.5': '[]',
+        'dashboard_sync_meta.user.5': '{}',
+        'dashboard_widgets.user.6': '[]',
+        'dashboard_sync_meta.user.6': '{}',
+      });
+
+      await deleteWithRealCleanup();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {
+        'dashboard_widgets.user.6',
+        'dashboard_sync_meta.user.6',
+      });
     });
   });
 

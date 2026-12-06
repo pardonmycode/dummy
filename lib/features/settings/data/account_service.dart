@@ -8,6 +8,7 @@ import 'package:widgetly/core/config/app_config.dart';
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/core/services/auth_client.dart';
 import 'package:widgetly/core/services/auth_service.dart';
+import 'package:widgetly/features/dashboard/data/dashboard_owner.dart';
 import 'package:widgetly/features/dashboard/data/dashboard_repository.dart';
 import 'package:widgetly/features/dashboard/data/sync_metadata.dart';
 
@@ -74,9 +75,11 @@ final accountServiceProvider = Provider<AccountService>((ref) {
     baseUrl: ref.watch(appConfigProvider).apiBaseUrl,
     client: ref.watch(authClientProvider),
     auth: ref.watch(authServiceProvider),
+    // Only the deleted user's dashboard; other users' stay on the device
     clearLocalData: () async {
-      await LocalDashboardRepository().clear();
-      await ref.read(syncMetadataStoreProvider).clear();
+      final owner = await ref.read(dashboardOwnerProvider.future);
+      await LocalDashboardRepository(owner: owner).clear();
+      await SyncMetadataStore(owner: owner).clear();
     },
   );
 });

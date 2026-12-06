@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,13 +16,20 @@ class _InMemoryRepository implements DashboardRepository {
   List<WidgetInstance>? saved;
   Object? loadError;
 
+  /// The first load reads at once but answers when this completes.
+  Completer<void>? firstLoad;
+
   /// The delay of each save, in order.
   final saveDelays = <Duration>[];
 
   @override
   Future<List<WidgetInstance>?> load() async {
+    final read = saved;
+    final wait = firstLoad?.future;
+    firstLoad = null;
+    if (wait != null) await wait;
     if (loadError case final error?) throw error;
-    return saved;
+    return read;
   }
 
   @override
@@ -139,6 +148,29 @@ void main() {
     await pumpEventQueue();
 
     expect(repository.saved, [_b]);
+  });
+
+  test('a load that a newer one overtook changes nothing', () async {
+    final firstLoad = Completer<void>();
+    final repository = _InMemoryRepository()..firstLoad = firstLoad;
+    final container = ProviderContainer(
+      overrides: [dashboardRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(dashboardWidgetsProvider, (_, _) {});
+    await pumpEventQueue();
+
+    // For example the user changes while the first load still runs
+    container.invalidate(dashboardWidgetsProvider);
+    final shown = await container.read(dashboardWidgetsProvider.future);
+    firstLoad.complete();
+    await pumpEventQueue();
+
+    final notifier = container.read(dashboardWidgetsProvider.notifier);
+    expect(repository.saved, shown.widgets);
+    expect(notifier.syncMetadata.provisional, {
+      for (final widget in shown.widgets) widget.id,
+    });
   });
 
   group('DashboardState', () {

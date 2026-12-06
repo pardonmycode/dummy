@@ -75,6 +75,34 @@ class AuthService extends ChangeNotifier {
   /// Get the stored access token, or null if not logged in.
   Future<String?> getToken() => _storage.read(key: _tokenKey);
 
+  /// The logged-in user's ID, or null if nobody is logged in.
+  Future<String?> userId() async {
+    final token = await getToken();
+    return token == null ? null : userIdFromToken(token);
+  }
+
+  /// The `sub` claim of an access token. Not verified here; the backend
+  /// checks every token. Null if [token] is no JWT.
+  static String? userIdFromToken(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) return null;
+    try {
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      final sub = payload is Map ? payload['sub'] : null;
+      return sub == null ? null : '$sub';
+    } on FormatException {
+      return null;
+    }
+  }
+
+  bool _loggedInThisRun = false;
+
+  /// False while the session is the one restored from secure storage at
+  /// startup, true after a login in this app run.
+  bool get loggedInThisRun => _loggedInThisRun;
+
   /// The access token for the next request. Refreshes it first when it
   /// expires within [refreshMargin]; if that fails the old one is returned
   /// and the backend decides.
@@ -175,6 +203,7 @@ class AuthService extends ChangeNotifier {
       'password': password,
     });
     await _storeTokens(response.body);
+    _loggedInThisRun = true;
     notifyListeners();
   }
 

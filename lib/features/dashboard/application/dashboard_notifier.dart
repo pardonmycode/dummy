@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:widgetly/core/models/result.dart';
 import 'package:widgetly/features/dashboard/application/dashboard_state.dart';
+import 'package:widgetly/features/dashboard/data/dashboard_owner.dart';
 import 'package:widgetly/features/dashboard/data/dashboard_repository.dart';
 import 'package:widgetly/features/dashboard/data/dashboard_sync_service.dart';
 import 'package:widgetly/features/dashboard/data/sync_metadata.dart';
@@ -25,6 +26,13 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
   DateTime? _lastStamp;
   int _revision = 0;
 
+  // Counts the loads; a load or sync started before the latest load (for
+  // example of the previous user's dashboard) must not change anything
+  int _loads = 0;
+
+  // Changes wait until the dashboard is loaded, so they cannot overwrite it
+  bool _loaded = false;
+
   // Saves run one after another, so an older one cannot overwrite a newer one
   Future<void> _saveQueue = Future.value();
 
@@ -33,29 +41,50 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
 
   @override
   Future<DashboardState> build() async {
-    _repository = ref.watch(dashboardRepositoryProvider);
-    _metadataStore = ref.watch(syncMetadataStoreProvider);
+    final load = ++_loads;
+    _loaded = false;
+    // Each user has their own dashboard; it reloads when the user changes
+    await ref.watch(dashboardOwnerProvider.future);
+    final repository = ref.watch(dashboardRepositoryProvider);
+    final metadataStore = ref.watch(syncMetadataStoreProvider);
+    final (widgets, metadata, :isNew) = await _load(repository, metadataStore);
+    final loaded = DashboardState(widgets: widgets);
+    // A newer load runs; Riverpod discards this result
+    if (load != _loads) return loaded;
+
+    _repository = repository;
+    _metadataStore = metadataStore;
+    _metadata = metadata;
+    _loaded = true;
+    // Keep the generated IDs, because cached data is stored per ID
+    if (isNew) await _save(widgets);
+    return loaded;
+  }
+
+  /// The saved dashboard, or new default widgets ([isNew]).
+  Future<(List<WidgetInstance>, SyncMetadata, {bool isNew})> _load(
+    DashboardRepository repository,
+    SyncMetadataStore metadataStore,
+  ) async {
     try {
-      final saved = await _repository.load();
-      _metadata = await _loadMetadata();
-      if (saved != null) return DashboardState(widgets: saved);
+      final saved = await repository.load();
+      final metadata = await _loadMetadata(metadataStore);
+      if (saved != null) return (saved, metadata, isNew: false);
 
       final defaults = _defaultWidgets();
-      _metadata = SyncMetadata(provisional: {for (final w in defaults) w.id});
-      // Keep the generated IDs, because cached data is stored per ID
-      await _save(defaults);
-      return DashboardState(widgets: defaults);
+      final provisional = {for (final w in defaults) w.id};
+      return (defaults, SyncMetadata(provisional: provisional), isNew: true);
     } catch (e) {
       debugPrint('[Dashboard] Loading failed: $e');
-      return DashboardState(widgets: _defaultWidgets());
+      return (_defaultWidgets(), const SyncMetadata(), isNew: false);
     }
   }
 
   /// Without metadata the next sync treats every widget as old, which
   /// loses nothing; so a read error must not cost the dashboard.
-  Future<SyncMetadata> _loadMetadata() async {
+  Future<SyncMetadata> _loadMetadata(SyncMetadataStore store) async {
     try {
-      return await _metadataStore.load();
+      return await store.load();
     } catch (e) {
       debugPrint('[Dashboard] Loading sync metadata failed: $e');
       return const SyncMetadata();
@@ -142,7 +171,9 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
   /// Sends this device's dashboard to the backend and takes over the merged
   /// result. If the user changes something meanwhile, syncs again with that.
   Future<Result<void, String>> sync() async {
+    if (!_loaded) return const Err('The dashboard is still loading');
     final service = ref.read(dashboardSyncServiceProvider);
+    final load = _loads;
     for (var attempt = 0; attempt < _syncAttempts; attempt++) {
       final revision = _revision;
       final widgets = _current.widgets;
@@ -150,7 +181,9 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
       final result = await service.sync([
         metadata.toSyncRequest(widgets, DateTime.now().toUtc()),
       ]);
-      if (!ref.mounted) return const Err('Cancelled');
+      // Reloaded meanwhile, for example after a logout: the answer belongs
+      // to the dashboard before
+      if (!ref.mounted || load != _loads) return const Err('Cancelled');
       switch (result) {
         case Err(:final error):
           return Err(error);
@@ -175,6 +208,7 @@ class DashboardWidgetsNotifier extends AsyncNotifier<DashboardState> {
   }
 
   void _update(DashboardState next, {bool stamp = true}) {
+    if (!_loaded) return;
     if (stamp) {
       _metadata = _metadata.recordChange(
         _current.widgets,

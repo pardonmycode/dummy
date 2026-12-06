@@ -20,6 +20,7 @@ import 'package:widgetly/features/widgets/core/widget_type_ids.dart';
 import 'package:widgetly/main.dart' show WidgetlyApp;
 
 const _email = 'e2e@example.com';
+const _nextEmail = 'e2e-next@example.com';
 const _password = 'e2e-password';
 const _storage = FlutterSecureStorage();
 
@@ -47,8 +48,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  Future<void> submitLogin(WidgetTester tester, String password) async {
-    await tester.enterText(find.byKey(const Key('login_email')), _email);
+  Future<void> submitLogin(
+    WidgetTester tester,
+    String password, {
+    String email = _email,
+  }) async {
+    await tester.enterText(find.byKey(const Key('login_email')), email);
     await tester.enterText(find.byKey(const Key('login_password')), password);
     await tap(tester, find.byKey(const Key('login_submit')));
   }
@@ -201,9 +206,25 @@ void main() {
     );
     expect(await restarted.read(authServiceProvider).getToken(), isNull);
 
+    // The next user on this device gets their own dashboard: nothing of the
+    // previous user's is shown or synced into the new account
+    await tap(tester, find.byKey(const Key('login_toggle')));
+    await tester.enterText(find.byKey(const Key('login_name')), 'Next');
+    await submitLogin(tester, _password, email: _nextEmail);
+    await pumpUntil(tester, find.text('0g of 150g'));
+    expect(find.text('30g of 200g'), findsNothing);
+    final next = restarted.read(dashboardWidgetsProvider.notifier);
+    expect(await next.sync(), isA<Ok<void, String>>());
+    final nextIds = [
+      for (final w
+          in restarted.read(dashboardWidgetsProvider).requireValue.widgets)
+        w.id,
+    ];
+    expect(nextIds, hasLength(2));
+    expect(nextIds, isNot(contains(protein.id)));
+    expect(nextIds, isNot(contains(weather.id)));
+
     // Deleting the account needs the password; afterwards login fails
-    await submitLogin(tester, _password);
-    await pumpUntil(tester, find.byType(DashboardView));
     await tap(tester, find.byKey(const Key('open_settings')));
     await tap(tester, find.byKey(const Key('delete_account')));
     await tester.enterText(
@@ -219,7 +240,13 @@ void main() {
     await tap(tester, find.byKey(const Key('delete_account_confirm')));
     await pumpUntil(tester, find.byType(LoginPage));
     expect(await restarted.read(authServiceProvider).getToken(), isNull);
-    await submitLogin(tester, _password);
+    await submitLogin(tester, _password, email: _nextEmail);
     await pumpUntil(tester, find.text('Wrong email or password'));
+
+    // Only the deleted user's dashboard is gone; the first user's stays
+    expect(
+      prefs.getKeys().where((key) => key.startsWith('dashboard_widgets.user.')),
+      hasLength(1),
+    );
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

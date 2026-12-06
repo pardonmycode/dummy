@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as fl;
@@ -37,6 +39,13 @@ AuthService createAuthService({
     onLogout: onLogout,
     clock: clock,
   );
+}
+
+/// An access token for [userId], like the backend issues (unsigned here).
+String jwtFor(String userId) {
+  String part(Map<String, Object> json) =>
+      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  return '${part({'alg': 'HS256'})}.${part({'sub': userId})}.signature';
 }
 
 /// Pump a widget with all required localization delegates and test binding setup.

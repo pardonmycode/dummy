@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:widgetly/features/dashboard/data/dashboard_owner.dart';
 import 'package:widgetly/features/widgets/core/widget_instance.dart';
 
 /// The key of the synced dashboard on the backend.
@@ -186,13 +187,18 @@ class SyncMetadata {
       value is String ? DateTime.tryParse(value) : null;
 }
 
-/// Stores the [SyncMetadata] of the dashboard on the device.
+/// Stores the [SyncMetadata] of the dashboard on the device, separately for
+/// each [owner].
 class SyncMetadataStore {
+  SyncMetadataStore({this.owner = DashboardOwner.nobody});
+
   static const _key = 'dashboard_sync_meta';
+
+  final DashboardOwner owner;
 
   Future<SyncMetadata> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final json = prefs.getString(_key);
+    final json = await owner.read(prefs, _key);
     if (json == null) return const SyncMetadata();
     try {
       return SyncMetadata.fromJson(jsonDecode(json) as Map<String, dynamic>);
@@ -204,15 +210,17 @@ class SyncMetadataStore {
 
   Future<void> save(SyncMetadata metadata) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(metadata.toJson()));
+    await prefs.setString(owner.keyFor(_key), jsonEncode(metadata.toJson()));
   }
 
   Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    await prefs.remove(owner.keyFor(_key));
   }
 }
 
 final syncMetadataStoreProvider = Provider<SyncMetadataStore>(
-  (ref) => SyncMetadataStore(),
+  (ref) => SyncMetadataStore(
+    owner: ref.watch(dashboardOwnerProvider).value ?? DashboardOwner.nobody,
+  ),
 );
